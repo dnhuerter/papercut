@@ -102,6 +102,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     return a;
   }
   function draw() {
+    const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name);
     const a = current(),
       ctx = canvas.getContext("2d")!,
       from = Math.max(0, edgeTime(a, active) - 3),
@@ -111,7 +112,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     ctx.clearRect(0, 0, w, h);
     if (decoded) {
       const samples = decoded.getChannelData(0);
-      ctx.fillStyle = "#8f8d86";
+      ctx.fillStyle = css("--wave");
       for (let x = 0; x < w; x++) {
         const lo = Math.floor((from - offset + ((to - from) * x) / w) * decoded.sampleRate),
           hi = Math.ceil((from - offset + ((to - from) * (x + 1)) / w) * decoded.sampleRate);
@@ -120,9 +121,9 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
         ctx.fillRect(x, h / 2 - (peak * h) / 2, 1, Math.max(1, peak * h));
       }
     }
-    ctx.fillStyle = "rgba(201,100,66,0.18)";
+    ctx.fillStyle = css("--accent-soft");
     for (const p of parts(a)) ctx.fillRect(((p.start - from) / (to - from)) * w, 0, ((p.end - p.start) / (to - from)) * w, h);
-    ctx.fillStyle = "#c96442";
+    ctx.fillStyle = css("--accent");
     for (const t of [edgeTime(a, "start"), edgeTime(a, "end")]) ctx.fillRect(((t - from) / (to - from)) * w - 2, 0, 4, h);
   }
   function render() {
@@ -649,7 +650,6 @@ function beginWordDrag(view: EditorView, payload: DragPayload) {
       borderRadius: computed.borderRadius,
       padding: computed.padding,
       font: computed.font,
-      boxShadow: "0 8px 24px #0003",
     });
     overlay.append(ghost);
     if (!payload.whole) {

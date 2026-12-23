@@ -3,7 +3,7 @@
 import type { Editor } from "@tiptap/core";
 import { api, detect, health, hms, type QueueStatus, type Listing, type Marker, type Recording, type Word } from "./api";
 import { speakerLabel, type ClipAttrs } from "./clip";
-import { folderMark, recordingMark, scan, photo, glyph, speakerColor } from "./tiles";
+import { folderMark, recordingMark, photo, glyph, speakerColor } from "./tiles";
 import { beginClipDrag } from "./pill";
 import { uid, type SourcesView, type State } from "./store";
 
@@ -1069,6 +1069,27 @@ function showHit() {
 }
 
 // ---------- overview canvas ----------
+const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name);
+
+/** The waveform as one calm filled shape: the loudest peak per 2 px, joined by soft curves. */
+function envelope(values: number[], width: number, mid: number, height: number): Path2D {
+  const n = Math.max(2, Math.min(values.length, Math.round(width / 2)));
+  const step = width / (n - 1);
+  const half = Array.from({ length: n }, (_, i) => {
+    const from = Math.floor((i * values.length) / n);
+    const to = Math.max(from + 1, Math.floor(((i + 1) * values.length) / n));
+    return Math.max(0.5, (Math.max(...values.slice(from, to)) * height) / 2);
+  });
+  const p = new Path2D();
+  p.moveTo(0, mid - half[0]);
+  for (let i = 1; i < n; i++) p.quadraticCurveTo((i - 1) * step, mid - half[i - 1], (i - 0.5) * step, mid - (half[i - 1] + half[i]) / 2);
+  p.lineTo(width, mid - half[n - 1]);
+  p.lineTo(width, mid + half[n - 1]);
+  for (let i = n - 1; i > 0; i--) p.quadraticCurveTo(i * step, mid + half[i], (i - 0.5) * step, mid + (half[i - 1] + half[i]) / 2);
+  p.lineTo(0, mid + half[0]);
+  p.closePath();
+  return p;
+}
 function drawOverview() {
   const cv = document.getElementById("ovCanvas") as HTMLCanvasElement | null;
   if (!cv || !duration) return;
@@ -1095,7 +1116,7 @@ function drawOverview() {
     }
   g.globalAlpha = 1;
   // used passages
-  g.fillStyle = "rgba(201,100,66,0.16)";
+  g.fillStyle = css("--accent-soft");
   for (const [s, e] of usedRanges) g.fillRect(x(s), 0, Math.max(2, x(e) - x(s)), H - band - 2);
   // visible transcript window
   const box = document.getElementById("transcript");
@@ -1106,37 +1127,41 @@ function drawOverview() {
       g.fillRect(x(vis[0]), 0, Math.max(3, x(vis[1]) - x(vis[0])), H - band - 2);
     }
   }
-  // live text selection: salmon band, waveform inside it drawn in salmon too
+  // live text selection: a band in the accent colour, the waveform inside it too
   let s0 = -1,
     s1 = -1;
   if (sel && words[sel.i0] && words[sel.i1]) {
     s0 = x(words[sel.i0][1]);
     s1 = Math.max(s0 + 3, x(words[sel.i1][2]));
-    g.fillStyle = "rgba(236,128,104,0.30)";
+    g.fillStyle = css("--accent-mid");
     g.fillRect(s0, 0, s1 - s0, H - band - 2);
-    g.fillStyle = "#d9705a";
+    g.fillStyle = css("--accent");
     g.fillRect(s0, 0, 1.5, H - band - 2);
     g.fillRect(s1 - 1.5, 0, 1.5, H - band - 2);
   }
   // waveform
   const mid = top + wh / 2;
-  g.fillStyle = "#8f8d86";
+  g.fillStyle = css("--wave");
   if (peaks.length) {
-    const bw = W / peaks.length;
-    for (let i = 0; i < peaks.length; i++) {
-      const h = Math.max(1, peaks[i] * wh);
-      const bx = i * bw;
-      g.fillStyle = s0 >= 0 && bx + bw > s0 && bx < s1 ? "#c4583c" : "#8f8d86";
-      g.fillRect(bx, mid - h / 2, Math.max(1, bw - 0.25), h);
+    const shape = envelope(peaks, W, mid, wh);
+    g.fill(shape);
+    if (s0 >= 0) {
+      g.save();
+      g.beginPath();
+      g.rect(s0, 0, s1 - s0, H);
+      g.clip();
+      g.fillStyle = css("--accent");
+      g.fill(shape);
+      g.restore();
     }
   } else {
     g.fillRect(0, mid, W, 1);
   }
   // search hits
-  g.fillStyle = "#2f4f7f";
+  g.fillStyle = "#c99118";
   for (const h of hits) g.fillRect(x(words[h][1]) - 0.75, 0, 1.5, 8);
   // markers
-  g.fillStyle = "#c96442";
+  g.fillStyle = css("--accent");
   for (const m of markers) {
     const mx = x(m.t);
     g.beginPath();
@@ -1147,7 +1172,7 @@ function drawOverview() {
     g.fillRect(mx - 0.5, 0, 1, H - band - 2);
   }
   // playhead
-  g.fillStyle = "#141413";
+  g.fillStyle = css("--accent");
   g.fillRect(x(audio.currentTime) - 0.75, 0, 1.5, H);
 }
 

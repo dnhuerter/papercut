@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23
+
+**Same design language as avmapper**
+- Fonts: Inter, Instrument Serif for the italic accents, IBM Plex Mono for small labels.
+- Paper, sand and ink with hairlines, square buttons, one strong colour: blue here, red in avmapper.
+- New logo: "sp" on a blue square.
+- Start screen with two numbered steps, waveforms as one filled shape, search hits in ochre.
+
 ## 2026-12-18
 
 **Rough cut for the audio editor**
