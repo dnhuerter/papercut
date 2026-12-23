@@ -8,7 +8,7 @@ import { load, normalize, save, uid, useRemote, type Script, type State } from "
 import { api, detect, health } from "./api";
 import { parts, playItems, stopPlayback, active as playbackActive, type PlayItem } from "./audio";
 import { searchTranscripts, importRecordings, initSources, pauseSources, refreshUsed, toggleSources } from "./sources";
-import { logo, glyph, wordmark } from "./tiles";
+import { logo, glyph } from "./tiles";
 import { exportRoughCut } from "./roughcut";
 
 // ---------- helpers ----------
@@ -72,7 +72,7 @@ const active = () => state.scripts.find((s) => s.id === state.activeId) || null;
 $("#app").innerHTML = `
 <header class="top">
   <div class="topLeft">
-    <span class="wordmark" title="Build ${__BUILD__}">${wordmark(19)}</span>
+    <span class="wordmark" title="Build ${__BUILD__}">script<i>to</i>pod</span>
   </div>
 </header>
 <div class="body">
@@ -93,7 +93,7 @@ $("#app").innerHTML = `
     <!-- Corner controls: small round buttons on the background. Left = script and text, right = audio.
          New tools are added as another .corner button in the matching column. -->
     <div class="cornerCol left" role="group" aria-label="Script actions">
-      <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(24)}</button>
+      <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(32)}</button>
       <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${glyph("download", 18)}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
       <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true">${glyph("type", 18)}</button>
       <div class="menuWrap">
@@ -151,10 +151,10 @@ $("#app").innerHTML = `
         <aside class="comments" id="comments" aria-label="Comments"></aside>
       </div>
       <div class="empty" id="empty" hidden>
-        <div class="emptyLogo">${logo(120)}</div>
-        <h2>Space for your next story.</h2>
+        <h2>Space for your <i>next story.</i></h2>
         <p>Write a new script or drop a .docx, .md or .txt file anywhere.</p>
-        <div class="emptyActions"><button class="pill dark" id="emptyNew">+ New script</button><label class="pill">Import file<input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label></div>
+        <button class="choose" id="emptyNew"><span class="mono">01</span><span>Write a new script</span><span aria-hidden="true">→</span></button>
+        <label class="choose"><span class="mono">02</span><span>Import a file<input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></span><span aria-hidden="true">→</span></label>
       </div>
     </div>
   </main>
@@ -970,7 +970,7 @@ $("#scroller").addEventListener("click", (e) => {
   if (document.body.classList.contains("srcOpen")) toggleSources(false);
 });
 
-// Keep the panel's lines level with the editor's: the panel head band ends where the formatting bar ends.
+// The formatting bar folds up by its own height, which depends on how it wraps.
 {
   const fb = $("#formatbar");
   const setFb = () => document.documentElement.style.setProperty("--fbH", `${fb.offsetHeight}px`);

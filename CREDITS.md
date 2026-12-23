@@ -15,11 +15,11 @@ To use your own, drop PNG or JPG files with these names into `assets/scans/` (22
 
 ## Fonts
 
-Hanken Grotesk, Source Serif 4 and IBM Plex Mono, all under the SIL Open Font License, via Fontsource.
+Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, via Fontsource.
 
-## Logo and wordmark
+## Logo
 
-Drawn for ScriptToPod (`src/tiles.ts`, `assets/logo.svg`).
+The letters "sp" set in Inter on a blue square (`src/tiles.ts`, `assets/logo.svg`).
 
 ## Libraries for the audio export
 

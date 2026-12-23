@@ -50,20 +50,6 @@ export function tile(seed: string, size = 32, style: TileStyle = "field", kind?:
 }
 
 /**
- * A framed picture from assets/scans (served by the local server), printed like a
- * photocopy, with one flat muted shape on top. Removes itself if the file is missing,
- * so the pictures can be swapped or left out freely.
- */
-export type ScanName = "board" | "wiring" | "crossover";
-/**
- * A picture block like the reference site: borderless, a flat muted ground, the scan printed
- * on it in ink (multiply) and one flat colour shape. Local placeholder pictures.
- */
-export function scan(name: ScanName, ground = PALETTE[0], accent = "#d47a6a", pos = "50% 50%", cls = ""): string {
-  return `<figure class="scan ${cls}" data-scan="${name}" style="--ground:${ground};--accent-shape:${accent}"><i class="scanShape"></i><img src="/scans/${name}.png" alt="" style="object-position:${pos}" onerror="this.closest('figure').remove()"></figure>`;
-}
-
-/**
  * One system of marks for the whole app. The shape says what a thing is, the colour
  * says which one: areas have a fixed colour, folders and recordings get theirs from the name.
  *   scripts = page (clay) · contents/chapters = lines (sage) · recordings = half (slate)
@@ -112,7 +98,7 @@ const G: Record<string, (c: string) => string> = {
   upload: (c) => `<rect x="30" y="40" width="40" height="40" fill="${c}"/>${INKS("M50 60V16m-11 11 11-11 11 11", 5)}`,
   wave: (c) => `<g fill="${c}"><rect x="16" y="42" width="9" height="16"/><rect x="32" y="26" width="9" height="48"/><rect x="48" y="16" width="9" height="68"/><rect x="64" y="32" width="9" height="36"/><rect x="80" y="44" width="6" height="12"/></g>`,
   folderPlus: (c) => `<rect x="14" y="30" width="60" height="44" fill="${c}"/>${INKS("M74 50v28M60 64h28", 5)}`,
-  type: (c) => `<rect x="18" y="70" width="64" height="10" fill="${c}"/><text x="50" y="60" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-weight="600" font-size="46" fill="${INK}">Aa</text>`,
+  type: (c) => `<rect x="18" y="70" width="64" height="10" fill="${c}"/><text x="50" y="60" text-anchor="middle" font-family="Inter Variable, sans-serif" font-weight="600" font-size="46" fill="${INK}">Aa</text>`,
   close: (c) => `<circle cx="50" cy="50" r="22" fill="${c}"/>${INKS("M28 28l44 44M72 28 28 72")}`,
 };
 function INKS(d: string, w = 6) { return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; }
@@ -156,7 +142,7 @@ export function glyph(name: string, size = 18): string {
 
 // Speakers: one fixed colour each, from the muted palette. SPEAKER_00 → first colour, and so on;
 // named speakers (e.g. from script roles) get a stable colour from their name.
-export const SPEAKERS = ["#8fa3b8", "#5b7356", "#b39a5e", "#cfaeb0", "#7d7f9e", "#9a9a7f"]; // clay stays for "no speaker known"
+export const SPEAKERS = ["#8fa3b8", "#5b7356", "#b39a5e", "#cfaeb0", "#7d7f9e", "#9a9a7f"]; // unknown speakers stay neutral (see .audioPill)
 export function speakerColor(id: string | null | undefined): string | null {
   if (!id) return null;
   const m = /^SPEAKER_(\d+)$/.exec(id);
@@ -181,12 +167,8 @@ export function photo(cls = "", key = ""): string {
   return `<figure class="photo baked ${cls}" data-bw="${n}"><img src="/scans/bw-${n}.png" alt="" onerror="this.closest('figure').remove()"></figure>`;
 }
 
-/** The ScriptToPod logo: a pencil whose single line runs into a waveform, printed with a lino grain. */
-const LOGO = `<defs><filter id="stpLino" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs><g filter="url(#stpLino)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"><path d="M1.0 66.0 L4.6 59.0 L8.2 73.0 L11.4 50.0 L15.1 82.0 L18.3 56.0 L21.9 76.0 L25.1 43.0 L28.7 89.0 L31.9 53.0 L35.5 79.0 L38.8 60.0 L42.4 72.0 L46.0 66.0" stroke="#c8735a" stroke-width="3"/><g transform="translate(46 66) rotate(40) scale(1.12)" stroke="#1f1e1b"><path d="M0 0 L-11 -27 L-11 -44 L11 -44 L11 -27 L0 0 L-3.8 -9.3 Q0 -11 3.8 -9.3 M-11 -27 Q-7.3 -30.5 -3.7 -27 Q0 -30.5 3.7 -27 Q7.3 -30.5 11 -27"/></g></g>`;
+/** The app logo: two letters on a square, like avmapper's, in ScriptToPod's blue. Same drawing as assets/logo.svg. */
+const LOGO = `<path d="M353 642Q313 642 281 630Q249 617 230 593Q211 568 208 533H287Q289 557 306 570Q322 583 351 583Q379 583 395 572Q411 561 411 544Q411 529 400 520Q388 511 367 507L311 496Q264 486 240 462Q216 438 216 401Q216 371 232 348Q248 326 278 313Q308 300 348 300Q388 300 418 314Q448 327 466 351Q483 376 484 409H409Q409 388 393 374Q376 359 350 359Q324 359 310 371Q295 382 295 398Q295 413 306 422Q318 431 338 435L397 448Q446 458 469 480Q492 502 492 538Q492 570 474 593Q456 616 425 629Q393 642 353 642ZM497 764V307H575V353H576Q586 335 601 324Q616 312 635 307Q654 301 675 301Q717 301 749 322Q780 344 798 382Q816 420 816 471Q816 521 798 560Q781 598 749 620Q717 641 674 641Q653 641 635 635Q616 629 602 616Q587 604 577 585H576V764ZM655 575Q680 575 697 563Q715 551 725 527Q735 504 735 471Q735 437 725 414Q715 391 697 379Q680 367 655 367Q630 367 611 379Q593 392 582 416Q572 439 572 471Q572 502 582 526Q593 549 611 562Q630 575 655 575Z" fill="var(--surface)"/>`;
+/** Cropped to the square itself; the outer margin is only needed for the icon file. */
 export const logo = (size = 26) =>
-  `<svg class="logo" viewBox="0 0 100 100" style="width:${size}px;height:${size}px" aria-hidden="true">${LOGO}</svg>`;
-
-/** The hand-lettered wordmark, single-stroke capitals like the labels on old schematics. */
-const WORDMARK = `<defs><filter id="stpWm" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="2" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.0 1.85" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs><g filter="url(#stpWm)" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 C8 0.3 1.2 0 1 3.6 C0.8 7 9.2 6.4 9.2 10.4 C9.2 14.6 1.4 14.2 0.8 11" transform="translate(0.0 -0.32) rotate(-0.84 5.0 7)"/><path d="M9.2 3.2 C7.6 -0.2 1 0 1 7 C1 14 7.6 14.2 9.2 10.8" transform="translate(13.2 -0.28) rotate(-0.33 5.0 7)"/><path d="M1 14 V0 H5.8 C10 0 10 7 5.8 7 H1 M5.4 7 L9.6 14" transform="translate(26.4 -0.08) rotate(-1.39 5.25 7)"/><path d="M1.5 0 V14" transform="translate(40.1 0.24) rotate(1.34 1.5 7)"/><path d="M1 14 V0 H5.8 C10 0 10 7.4 5.8 7.4 H1" transform="translate(46.3 -0.22) rotate(0.85 5.0 7)"/><path d="M0 0 H10 M5 0 V14" transform="translate(59.5 -0.18) rotate(0.12 5.0 7)"/><path d="M0 0 H10 M5 0 V14" transform="translate(72.7 -0.32) rotate(-1.05 5.0 7)"/><path d="M5.5 0 C11 0 11 14 5.5 14 C0 14 0 0 5.5 0 Z" transform="translate(85.9 0.34) rotate(-0.91 5.5 7)"/><path d="M1 14 V0 H5.8 C10 0 10 7.4 5.8 7.4 H1" transform="translate(100.1 0.25) rotate(1.05 5.0 7)"/><path d="M5.5 0 C11 0 11 14 5.5 14 C0 14 0 0 5.5 0 Z" transform="translate(113.3 -0.25) rotate(0.96 5.5 7)"/><path d="M1 0 V14 H4.6 C10.6 14 10.6 0 4.6 0 Z" transform="translate(127.5 0.10) rotate(-0.61 5.25 7)"/></g>`;
-export const wordmark = (h = 20) =>
-  `<svg class="wordmarkSvg" viewBox="-1.5 -1.5 141.0 17" style="height:${h}px;width:${(h * 141.0) / 17}px" role="img" aria-label="ScriptToPod">${WORDMARK}</svg>`;
+  `<svg class="logo" viewBox="74 74 876 876" style="width:${size}px;height:${size}px" aria-hidden="true"><rect x="74" y="74" width="876" height="876" rx="192" fill="var(--accent)"/>${LOGO}</svg>`;
