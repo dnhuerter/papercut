@@ -190,7 +190,19 @@ run(async () => {
     await pause(300);
   };
   const s0 = await cut();
+  await p.evaluate(() => {
+    const { start } = AudioBufferSourceNode.prototype;
+    window.__sounds = 0;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.__sounds++;
+      return start.apply(this, args);
+    };
+  });
   await scrubTo(0.49);
+  const sounds = () => p.evaluate(() => window.__sounds);
+  const scrubbed = await sounds();
+  await pause(500);
+  ok("scrubbing is heard and ends when the mouse is released", scrubbed > 0 && (await sounds()) === scrubbed, String(scrubbed));
   const s1 = await cut();
   ok("end before the cut changes", s1[0][1] < s0[0][1] && s1[1][0] === s0[1][0], JSON.stringify([s0, s1]));
   ok("panel stays open in cut mode", await isOpen(pill));

@@ -47,6 +47,8 @@ long before the real mix.
 **Audio clips in the script**
 - Select words in a transcript and drag them into the script. They become a clip ("pill").
 - Drag a whole audio file (a gong, a music bed) into the script as a clip.
+- Write before, between and after clips like around any other word. Typing never overwrites a clip, and
+  Backspace selects it before it deletes it.
 - Space plays the clip you are on. Select words inside a clip and press Backspace to cut them.
 - Open a cut to adjust both edges with a waveform, scrubbing and a ▶ Preview of the transition.
 
@@ -159,7 +161,7 @@ Tests (also run on GitHub for every push):
 
 ```sh
 npm test            # typecheck, build, unit tests, browser tests
-npm run test:unit   # server and export timeline, takes a second
+npm run test:unit   # server, export timeline and clip times, takes a second
 npm run test:e2e    # browser tests against separate services with temporary data
 npm run test:e2e pills.cjs   # only one of them
 npm run lint        # Biome and ruff (pip install ruff); npm run format fixes what it can
@@ -172,7 +174,7 @@ new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skippe
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: smoother clips and semantic search.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: semantic search and writing like in Word.
 
 ## License
 

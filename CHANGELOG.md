@@ -10,6 +10,21 @@
 
 ## 2026-12-24
 
+**Writing around clips**
+- Typing, pasting or pressing Enter while a clip is selected goes on after it. Before, the clip was
+  overwritten, for example right after dropping it.
+- Backspace and Delete next to a clip select it first; pressing again deletes it. Holding the key
+  down stops at the clip.
+- The arrow keys walk through the words of a clip and out into the script. Typing or Enter inside a
+  clip goes on after it.
+- The cursor before, after and between clips is no longer hidden behind the handles. A click on the
+  page margin puts it before a clip.
+- Selecting across clips marks them as a whole, also when the selection starts inside one.
+- A click on a clip's border selects it.
+- Copied clips keep their inner cuts. Selected words can be dragged out across a cut.
+- Scrubbing at an inner cut goes silent when the mouse is released.
+- The clip and audio code is rebuilt in small modules, with unit tests for the clip times.
+
 **Speaker names**
 - After a transcription, the voices are told apart and named: from the conversation, the file's name
   and tags, and the script's roles. The tooltip of a name says where it comes from.

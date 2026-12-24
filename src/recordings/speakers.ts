@@ -1,6 +1,6 @@
 // The speakers of the open recording: their names, recognising them, and correcting one.
 import { api, health, type Recording } from "../api";
-import { setSourceWords } from "../audio";
+import { setRecordingWords } from "../audio/recordings";
 import { setClipSpeakers } from "../script/clipSpeakers";
 import { isNamed, speakerColor, speakerLabel } from "../speakers";
 import { toast } from "../ui";
@@ -67,7 +67,7 @@ async function watch(file: Recording, job: string) {
 async function refresh(file: Recording) {
   const { transcript } = await api.recording(file.path);
   if (!transcript) return;
-  setSourceWords(file.path, transcript.words);
+  setRecordingWords(file.path, transcript.words);
   setClipSpeakers(file.path, transcript.words);
   if (open?.file !== file) return;
   file.transcript = transcript;

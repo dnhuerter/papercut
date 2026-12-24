@@ -161,6 +161,7 @@ class TellingApart(unittest.TestCase):
     def tell_apart(self, *pieces):
         """Each piece is a direction (its voice) and its length in seconds."""
         import numpy as np
+
         import speakers_worker
 
         prints = np.array([[np.cos(np.radians(d)), np.sin(np.radians(d))] for d, _ in pieces])

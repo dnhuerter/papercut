@@ -5,7 +5,8 @@ import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
-import { Clip } from "./clip";
+import { WritingAroundClips } from "./clip/around";
+import { Clip } from "./clip/node";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -76,6 +77,7 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
       CharacterCount,
       CommentMark,
       Clip,
+      WritingAroundClips,
     ],
     editorProps: {
       attributes: { class: "prose", spellcheck: "true" },

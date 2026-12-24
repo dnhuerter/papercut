@@ -2,9 +2,9 @@
 // the clips of that recording up to date, in every script.
 import type { JSONContent } from "@tiptap/core";
 import type { Word } from "../api";
-import { parts } from "../audio";
+
 import { save } from "../store";
-import type { ClipAttrs } from "./clip";
+import { type ClipAttrs, parts } from "./clip/model";
 import { active, editor, state } from "./session";
 
 export function setClipSpeakers(source: string, words: Word[]) {

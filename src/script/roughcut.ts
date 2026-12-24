@@ -2,9 +2,9 @@
 // them) to the local service, which writes an AAF, one WAV per track, a mix and a cut list.
 import type { Editor } from "@tiptap/core";
 import { api } from "../api";
-import { parts } from "../audio";
 import { toast } from "../ui";
 import { baseName, esc, message, pad } from "../util";
+import { type ClipAttrs, parts } from "./clip/model";
 
 export type RoughCutItem =
   { type: "text"; text: string } | { type: "clip"; source: string; name: string; speaker: string | null; text: string; parts: [number, number][] };
@@ -39,7 +39,7 @@ export function collectItems(editor: Editor): RoughCutItem[] {
         name: a.name,
         speaker: a.speaker,
         text: a.text,
-        parts: parts(a).map((p) => [p.start, p.end] as [number, number]),
+        parts: parts(a as ClipAttrs).map((p) => [p.start, p.end] as [number, number]),
       });
     } else if (node.isBlock) text += " ";
     return true;

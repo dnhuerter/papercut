@@ -9,6 +9,7 @@ Status: December 2026. Order reflects priority.
 - Search what was said across all transcripts of a folder.
 - Live selection on the waveform, resizable split view, breadcrumbs back to every folder.
 - Clips in the script: drag passages or whole files in, play, cut words, adjust both edges of a cut with preview.
+- Writing around clips: the cursor beside, between and inside them, and clips are never overwritten by typing.
 - Speakers told apart and named after the transcription, easy to correct, names follow into clips.
 - Rough cut for the audio editor: AAF with embedded recordings, one WAV per track, a mix WAV and a
   cut list. Checks for passages used twice, duplicate recordings and drift.
@@ -16,28 +17,20 @@ Status: December 2026. Order reflects priority.
 
 ## Next
 Every step is its own pull request against `main`, with browser or unit tests, and follows the
-rules in [CLAUDE.md](CLAUDE.md). Steps in the same round touch different modules, so they can be
+rules in [CLAUDE.md](CLAUDE.md). The first two steps touch different modules, so they can be
 built side by side. The field test with a real episode is postponed until these are in.
 
-### Round 1 (side by side)
-1. **Clip and audio code, rebuilt, with smoother clips.** One step, because both change the same
-   files. First write down the behaviour and add the missing tests, then split
-   `src/script/pill.ts` (drawing, word selection, edge drag, cut panel) and `src/audio.ts`, then
-   make writing around clips effortless: caret before and after a clip, Enter, Backspace, new
-   paragraphs, selecting across clips. Ends with the lint exceptions for both files removed.
-   *Where: `src/script/clip.ts`, `pill.ts`, `playback.ts`, `src/audio.ts`.*
-
-### Round 2 (side by side)
-2. **Semantic search.** Find a moment by what it means, not only by its words, also across
+### Side by side
+1. **Semantic search.** Find a moment by what it means, not only by its words, also across
    languages. It extends the queue and the setup, like the speakers do.
    *Where: a new server module next to `server/transcripts.py`, `src/recordings/search.ts`.*
-3. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
+2. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
    behaviour that feels natural: paragraphs, lists, tabs, page view, keyboard habits. After the
    clips, because both change how the caret moves.
    *Where: `src/script/editor.ts`, `page.ts`, `formats.ts`.*
 
 ### Then
-4. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
+3. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
    export. Note everything that gets in the way.
 
 ## Later
