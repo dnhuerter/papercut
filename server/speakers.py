@@ -18,7 +18,7 @@ import jobs
 from files import CACHE, ROOT, STATE, key_for, read_cache, read_json, speakers_file, write_json
 from speaker_names import Clues, Turn, suggest
 from transcripts import load_transcript
-from whisper_setup import whisper_setup
+from whisper_setup import whisper_setup, worker_error
 
 LONGEST = 6  # seconds of a piece, so that it rarely holds two voices
 PAUSE = 0.5  # seconds of silence after which someone else may speak
@@ -73,16 +73,9 @@ def find_voices(p: Path, spoken: list[list[float]]) -> list[list]:
         command = [setup["python"], str(ROOT / "server" / "speakers_worker.py"), str(plan)]
         proc = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
         if proc.returncode:
-            raise RuntimeError(worker_error(proc.stdout, setup["python"]))
+            raise RuntimeError(worker_error(proc.stdout, "Recognising speakers", setup["python"]))
         voices = json.loads(out.read_text("utf-8"))
     return [[start, end, f"SPEAKER_{voice:02}"] for (start, end), voice in zip(spoken, voices)]
-
-
-def worker_error(output: str, python: str) -> str:
-    last = (output.strip().splitlines() or ["Recognising speakers failed"])[-1]
-    if last.startswith("ModuleNotFoundError"):
-        return f"The packages for recognising speakers are missing in {python} ({last}). The README says how to install them."
-    return last[:400]
 
 
 # ---------- words, pieces, turns ----------
