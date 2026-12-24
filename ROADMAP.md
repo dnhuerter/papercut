@@ -12,6 +12,7 @@ Status: December 2026. Order reflects priority.
 - Speakers told apart and named after the transcription, easy to correct, names follow into clips.
 - Rough cut for the audio editor: AAF with embedded recordings, one WAV per track, a mix WAV and a
   cut list. Checks for passages used twice, duplicate recordings and drift.
+- Import from public media links: paste a link in a folder, get the audio and its transcript.
 
 ## Next
 Every step is its own pull request against `main`, with browser or unit tests, and follows the
@@ -25,21 +26,18 @@ built side by side. The field test with a real episode is postponed until these 
    make writing around clips effortless: caret before and after a clip, Enter, Backspace, new
    paragraphs, selecting across clips. Ends with the lint exceptions for both files removed.
    *Where: `src/script/clip.ts`, `pill.ts`, `playback.ts`, `src/audio.ts`.*
-2. **Import from public media links.** Paste a link, get the audio and its transcript.
-   *Where: a new server module, one route in `server/scripttopod.py`,
-   `src/recordings/folder.ts`.*
 
 ### Round 2 (side by side)
-3. **Semantic search.** Find a moment by what it means, not only by its words, also across
+2. **Semantic search.** Find a moment by what it means, not only by its words, also across
    languages. It extends the queue and the setup, like the speakers do.
    *Where: a new server module next to `server/transcripts.py`, `src/recordings/search.ts`.*
-4. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
+3. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
    behaviour that feels natural: paragraphs, lists, tabs, page view, keyboard habits. After the
    clips, because both change how the caret moves.
    *Where: `src/script/editor.ts`, `page.ts`, `formats.ts`.*
 
 ### Then
-5. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
+4. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
    export. Note everything that gets in the way.
 
 ## Later
