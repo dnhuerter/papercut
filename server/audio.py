@@ -47,16 +47,25 @@ def duration(p: Path) -> float | None:
     info = wav_info(p)
     if info and info["rate"]:
         return info["frames"] / info["rate"]
+    m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", describe(p))
+    return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else None
+
+
+def tags(p: Path) -> dict[str, str]:
+    """Artist, comment, title … as far as the file has them."""
+    return {name.lower(): text for name, text in re.findall(r"^ {4,}(\w+) *: (\S.*)$", describe(p), re.M)}
+
+
+def describe(p: Path) -> str:
+    """What ffmpeg says about a file: its tags, length and streams."""
     ff = ffmpeg()
     if not ff:
-        return None
+        return ""
     try:
-        out = subprocess.run([ff, "-hide_banner", "-i", str(p)], capture_output=True, text=True, errors="replace", timeout=20).stderr
+        return subprocess.run([ff, "-hide_banner", "-i", str(p)], capture_output=True, text=True, errors="replace", timeout=20).stderr
     except (OSError, subprocess.TimeoutExpired) as e:
-        print(f"Could not read the length of {p.name}: {e}", flush=True)
-        return None
-    m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", out)
-    return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else None
+        print(f"Could not read the file info of {p.name}: {e}", flush=True)
+        return ""
 
 
 def peaks(p: Path) -> dict:

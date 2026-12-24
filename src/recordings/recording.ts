@@ -1,16 +1,16 @@
 // One recording: overview, chapters, transcript and player.
 import { api, type Recording } from "../api";
 import { icon } from "../icons";
-import { speakerColor, speakerLabel } from "../speakers";
 import { $, esc, hms, message, withoutExtension } from "../util";
 import { initChapters } from "./chapters";
 import { audio, type OpenRecording, open, saveView, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
 import { initFind } from "./find";
 import { drawOverview } from "./overview";
-import { buildChapters, buildParagraphs } from "./paragraphs";
+import { readTranscript } from "./paragraphs";
 import { initPlayer, seek } from "./player";
 import { dragSelection, insertSelection } from "./selection";
+import { initSpeakers } from "./speakers";
 import { showTranscription } from "./transcribe";
 import { renderTranscript } from "./transcript";
 import { usedRanges } from "./used";
@@ -46,18 +46,15 @@ export async function openRecording(path: string, at?: number) {
   if (!recording.words.length) return showTranscription(file, () => openRecording(path));
   renderTranscript();
   initWords();
+  initSpeakers();
   if (at !== undefined) setTimeout(seek, 60, at, true);
 }
 
 function prepare(file: Recording): OpenRecording {
   const words = file.transcript?.words || [];
-  const paragraphs = buildParagraphs(words);
   return {
     file,
-    words,
-    paragraphs,
-    chapters: buildChapters(words, paragraphs),
-    speakers: [...new Set(words.flatMap((w) => w[3] || []))],
+    ...readTranscript(words),
     duration: file.duration || words.at(-1)?.[2] || 0,
     peaks: [],
     markers: file.markers || [],
@@ -69,25 +66,19 @@ function prepare(file: Recording): OpenRecording {
   };
 }
 
-function html({ file, words, speakers, duration }: OpenRecording) {
-  const facts = [
-    hms(duration),
-    `${words.length.toLocaleString()} words`,
-    speakers.length && `${speakers.length} speakers`,
-    esc(file.transcript?.language || ""),
-  ];
-  const legend = speakers.length > 1 ? speakers.map((s) => `<span class="spk" style="color:${speakerColor(s)}">${esc(speakerLabel(s))}</span>`) : [];
+function html({ file, words, duration }: OpenRecording) {
+  const facts = [hms(duration), `${words.length.toLocaleString()} words`, esc(file.transcript?.language || "")];
   return `
     <div class="recHead">
       <div>
         <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
-        <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}</div>
+        <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
       </div>
       <label class="search recSearch">${icon("search", 16)}<input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
     </div>
     <div class="overview" id="overview" title="Click to jump">
       <canvas id="ovCanvas"></canvas>
-      <div class="ovLegend">${legend.join("")}</div>
+      <div class="ovLegend" id="ovLegend"></div>
     </div>
     <div class="recMain">
       <nav class="chapters" id="chapters" aria-label="Chapters and markers"></nav>
