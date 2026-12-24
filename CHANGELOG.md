@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Folder or files**
+- The Mac dialog for recordings now takes single audio files as well as folders, also several at
+  once. One file opens right away. Picked files stay on the list at the start of Recordings until
+  you take them off with ×; the file itself is never touched.
+
 **Writing like in Word**
 - The script is shown on A4 pages. Lines and clips are never cut, headings stay with the text below,
   and the first or last line of a paragraph never stands alone. The number of pages is in the bar.

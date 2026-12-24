@@ -1,5 +1,6 @@
 // Everything around the clips: writing, comments, scripts and folders, browsing recordings,
 // searching and markers. Run it with `npm run test:e2e`.
+const fs = require("node:fs");
 const path = require("node:path");
 const { ok, openApp, run } = require("./lib.cjs");
 const REC = process.env.REC;
@@ -134,6 +135,29 @@ run(async () => {
       .waitFor()
       .then(() => count("tr[data-file]"))) === 2,
   );
+
+  // single files from the Mac's dialog; the dialog itself only exists on a Mac, so its answer is made up here
+  const elsewhere = path.join(path.dirname(REC), "elsewhere");
+  const takes = ["Take 1.wav", "Take 2.wav"].map((name) => path.join(elsewhere, name));
+  fs.mkdirSync(elsewhere);
+  for (const take of takes) fs.copyFileSync(path.join(REC, "Gong.wav"), take);
+  const pick = async (files) => {
+    const config = path.join(path.dirname(REC), "data", "config.json");
+    fs.writeFileSync(config, JSON.stringify({ ...JSON.parse(fs.readFileSync(config, "utf8")), recordings: files }));
+    await p.route("**/api/pick-recordings", (r) => r.fulfill({ json: { folders: [], files } }), { times: 1 });
+    await p.click("#addRecBtn");
+  };
+  await pick(takes.slice(0, 1));
+  await until("one picked file opens", () => /Take 1/.test(document.querySelector(".recHead h2")?.textContent || ""));
+  await p.click('.crumb[data-path=""]');
+  await p.waitForSelector("#openBtn");
+  await pick(takes);
+  await until("several picked files are listed", () => document.querySelectorAll("tr[data-file]").length === 2);
+  await p.click(`tr[data-file="${takes[0]}"] .unlist`);
+  await until("a picked file can be taken off the list", () => document.querySelectorAll("tr[data-file]").length === 1);
+  ok("the file itself stays", fs.existsSync(takes[0]));
+  await p.click(`tr[data-dir="${REC}"]`);
+  await p.click('tr[data-name="interviews"]');
 
   // everything is still there after a reload
   await p.waitForTimeout(1200);

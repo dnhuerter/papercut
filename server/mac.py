@@ -1,28 +1,39 @@
-"""What only macOS can do: its folder dialog and showing a file in the Finder."""
+"""What only macOS can do: its open dialog and showing a file in the Finder."""
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
-PROMPT = 'choose folder with prompt "Choose a folder with recordings"'
-PLAIN = f"POSIX path of ({PROMPT})"
-VIA_SYSTEM_EVENTS = f'tell application "System Events"\nactivate\nset f to {PROMPT}\nend tell\nreturn POSIX path of f'
-CANCELLED = "-128"  # AppleScript's error number
+from files import AUDIO_EXT
+
+# AppleScript's own dialogs offer either folders or files. The Mac's open panel takes both.
+OPEN_PANEL = """
+ObjC.import("AppKit");
+function run(extensions) {
+  const app = $.NSApplication.sharedApplication;
+  app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
+  const panel = $.NSOpenPanel.openPanel;
+  panel.canChooseDirectories = true;
+  panel.canChooseFiles = true;
+  panel.allowsMultipleSelection = true;
+  panel.allowedFileTypes = $(extensions);
+  panel.message = "Choose a folder or audio files";
+  app.activateIgnoringOtherApps(true);
+  const chosen = panel.runModal == $.NSModalResponseOK;
+  return JSON.stringify(chosen ? ObjC.deepUnwrap(panel.URLs.valueForKey("path")) : []);
+}
+"""
 
 
-def choose_folder() -> Path | None:
-    """The folder picked in the Mac's own dialog, None if it was cancelled."""
-    error = ""
-    for script in (PLAIN, VIA_SYSTEM_EVENTS):
-        r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=600)
-        if r.returncode == 0:
-            return Path(r.stdout.strip()).resolve()
-        if CANCELLED in r.stderr:
-            return None
-        error = r.stderr.strip()
-        print("Folder dialog failed:", error, flush=True)
-    raise RuntimeError("Folder dialog failed: " + (error or "unknown error"))
+def choose_recordings() -> list[Path]:
+    """The folders and audio files picked in the Mac's own dialog, none if it was cancelled."""
+    extensions = sorted(ext[1:] for ext in AUDIO_EXT)
+    r = subprocess.run(["osascript", "-l", "JavaScript", "-e", OPEN_PANEL, *extensions], capture_output=True, text=True, timeout=600)
+    if r.returncode:
+        raise RuntimeError("Open dialog failed: " + (r.stderr.strip() or "unknown error"))
+    return [Path(p).resolve() for p in json.loads(r.stdout)]
 
 
 def show_in_finder(p: Path) -> None:

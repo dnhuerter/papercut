@@ -62,10 +62,19 @@ def add_root(folder: Path) -> None:
     write_json(CONFIG, {**cfg, "roots": [*(cfg.get("roots") or [str(Path.home())]), str(folder)]})
 
 
+def picked() -> list[Path]:
+    """Single recordings the user picked. They are allowed without the rest of their folder."""
+    return [Path(p) for p in config().get("recordings") or []]
+
+
+def set_picked(recordings: list[Path]) -> None:
+    write_json(CONFIG, {**config(), "recordings": [str(p) for p in recordings]})
+
+
 def allowed(p: Path) -> bool:
     p = p.resolve()
     examples = ROOT / "examples"  # the example episode always works
-    return any(p == r or r in p.parents for r in roots()) or examples in p.parents
+    return any(p == r or r in p.parents for r in roots()) or examples in p.parents or p in picked()
 
 
 # ---------- recordings ----------
