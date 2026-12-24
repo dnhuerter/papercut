@@ -18,6 +18,7 @@ run(async () => {
   await p.click('#emptyNew');
   await p.keyboard.type('My script');
   await p.keyboard.press('Enter');
+  await p.waitForSelector('.prose.ProseMirror-focused');
   await p.keyboard.type('Hello there');
   await p.keyboard.press('Shift+Home');
   await p.click('[data-cmd="bold"]');
