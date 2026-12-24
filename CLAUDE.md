@@ -17,6 +17,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/keys.ts` | Tab and other keys as in a word processor |
 | `src/script/pages/model.ts` | Every rule for where a page ends, as pure functions |
 | `src/script/pages/measure.ts`, `space.ts`, `view.ts` | Reads the heights of the text, pushes lines to the next page, draws the sheets |
+| `src/script/pages/scale.ts` | Makes the pages smaller in a narrow column |
 | `src/script/pages/break.ts` | Page breaks by hand |
 | `src/script/clip/model.ts` | Every rule for a clip's times and words, as pure functions |
 | `src/script/clip/view.ts` | Puts one clip together from `label`, `words`, `panel`, `waveform` and `drag` |

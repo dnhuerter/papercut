@@ -1,5 +1,5 @@
 // Finding words inside a clip: the selected ones, the nearest one, and the cursor between them.
-import { coversText } from "../../util";
+import { coversText, scaleOf } from "../../util";
 
 const allWords = (label: HTMLElement) => [...label.querySelectorAll<HTMLElement>(".inlineWord")];
 
@@ -13,17 +13,19 @@ export function selectedWords(label: HTMLElement) {
 }
 
 /** Whether a point is on one of these elements' text, with a little room around it. */
-export function isOnText(target: Element | Range, x: number, y: number) {
-  return [...target.getClientRects()].some((r) => x >= r.left - 5 && x <= r.right + 5 && y >= r.top - 4 && y <= r.bottom + 4);
+export function isOnText(target: Element | Range, x: number, y: number, scale = 1) {
+  const [beside, above] = [5 * scale, 4 * scale];
+  return [...target.getClientRects()].some((r) => x >= r.left - beside && x <= r.right + beside && y >= r.top - above && y <= r.bottom + above);
 }
 
 /** Whether a point is on the words. The line with speaker and time does not count. */
 export function isOnWords(label: HTMLElement, x: number, y: number) {
+  const scale = scaleOf(label);
   const text = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
   while (text.nextNode()) {
     const range = document.createRange();
     range.selectNodeContents(text.currentNode);
-    if (isOnText(range, x, y)) return true;
+    if (isOnText(range, x, y, scale)) return true;
   }
   return false;
 }
@@ -65,7 +67,9 @@ export class WordCursor {
     this.dom.dataset.seekStart = word.dataset.start;
     const r = word.getBoundingClientRect();
     const box = this.dom.getBoundingClientRect();
-    Object.assign(this.line.style, { left: `${r.left - box.left - 3}px`, top: `${r.top - box.top}px`, height: `${r.height}px` });
+    const scale = scaleOf(this.dom);
+    const [left, top, height] = [r.left - box.left, r.top - box.top, r.height].map((length) => length / scale);
+    Object.assign(this.line.style, { left: `${left - 3}px`, top: `${top}px`, height: `${height}px` });
     this.dom.append(this.line);
     this.label.focus({ preventScroll: true });
   }

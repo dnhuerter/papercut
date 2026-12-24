@@ -31,3 +31,6 @@ export function coversText(range: Range, word: HTMLElement) {
   text.selectNodeContents(word.firstChild || word);
   return range.compareBoundaryPoints(Range.END_TO_START, text) < 0 && range.compareBoundaryPoints(Range.START_TO_END, text) > 0;
 }
+
+/** How large an element is drawn compared to its own pixels. Pages get smaller in a narrow window, and with them all in them. */
+export const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth || 1;

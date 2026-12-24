@@ -11,7 +11,7 @@ export const PageBreak = Extension.create({
       default: false,
       keepOnSplit: false,
       parseHTML: (el: HTMLElement) => el.style.breakBefore === "page",
-      renderHTML: (a: Record<string, unknown>) => (a.pageBreak ? { "data-page-break": "", style: "page-break-before: always" } : {}),
+      renderHTML: (a: Record<string, unknown>) => (a.pageBreak ? { style: "page-break-before: always" } : {}),
     };
     return [{ types: ["paragraph", "heading"], attributes: { pageBreak } }];
   },

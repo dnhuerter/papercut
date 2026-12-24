@@ -220,20 +220,18 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 /* ---------- page ---------- */
 .scroller { flex: 1; overflow-y: auto; position: relative; scroll-behavior: auto; }
-.pageRow { display: flex; justify-content: center; align-items: flex-start; gap: 28px; padding: 44px 32px 120px; }
+.pageRow { display: flex; justify-content: safe center; align-items: flex-start; padding: 44px clamp(12px, 4%, 32px) 120px; }
 .page {
   position: relative; container-type: inline-size;
-  width: 794px; max-width: 100%; min-height: 1122px; /* A4; sizes and margins as in PAPER, script/pages/model.ts */
+  flex: none; width: 794px; min-height: 1122px; /* A4; sizes and margins as in PAPER, script/pages/model.ts */
+  transform-origin: 0 0; /* gets smaller in a narrow column, see script/pages/scale.ts */
   padding: 88px 96px 96px;
 }
-.sheet, .page.continuous { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
-.page.continuous { padding-inline: clamp(28px, 9%, 96px); }
-.sheet { position: absolute; left: 0; right: 0; pointer-events: none; }
+.sheet { position: absolute; left: 0; right: 0; pointer-events: none; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .sheet .label { position: absolute; right: 32px; bottom: 28px; font-size: 11px; color: var(--ink-3); }
 .sheet:only-child .label { display: none; }
 /* above the first line of a page; as a float it does not end the line before it */
 .pageSpace::before { content: ""; float: left; width: 100%; height: var(--space); }
-.continuous [data-page-break] { border-top: 1px dashed var(--line); padding-top: 0.75em; }
 .pageMeta { position: absolute; top: 28px; right: 32px; font-size: 11px; color: var(--ink-3); }
 .docTitle {
   position: relative; margin: 0 0 28px; outline: 0;
@@ -265,7 +263,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 /* ---------- comments ---------- */
 .comments { width: 0; flex: none; transition: width 0.2s var(--ease); position: sticky; top: 24px; }
-.comments.has { width: 280px; }
+.comments.has { width: 280px; margin-left: 28px; }
 .commentsHead { padding: 4px 2px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 .commentCard {
   background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
@@ -364,7 +362,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .cutStatus { display: block; font: 11px/1.4 var(--mono); letter-spacing: 0.02em; color: var(--ink-2); margin-top: 6px; }
 .audioDragOverlay { position: fixed; inset: 0; z-index: 100000; cursor: grabbing; touch-action: none; }
 .audioDropCaret { position: fixed; display: none; width: 3px; pointer-events: none; background: var(--accent); border-radius: 2px; }
-.audioDragGhost { position: fixed; visibility: hidden; pointer-events: none; user-select: none; box-sizing: border-box; overflow: hidden; opacity: 0.5; }
+.audioDragGhost { position: fixed; visibility: hidden; pointer-events: none; user-select: none; box-sizing: border-box; overflow: hidden; opacity: 0.5; transform-origin: 0 0; }
 .audioDragGhost button { display: none; }
 .audioDragGhost.external {
   max-width: 360px; max-height: 140px;
@@ -561,14 +559,13 @@ button.spk:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rcActions { display: flex; justify-content: flex-end; gap: 10px; }
 
 /* ---------- printing: the pages as on screen, without the app around them ---------- */
-.printing .page { flex: none; max-width: none; }
 @page { size: A4; margin: 88px 96px 60px; } /* less at the bottom than on screen: a line drawn below the last text must not make an extra page */
 @media print {
   html, body, .body, .scroller { height: auto; overflow: visible; }
   body { background: none; }
   .body, .pageRow { display: block; padding: 0; }
   .workspace > :not(.scroller), .body > :not(.workspace), body > :not(#app), #app > :not(.body), .comments, #sheets, .pageMeta { display: none !important; }
-  .page { width: auto; min-height: 0 !important; padding: 0; }
+  .page { width: auto; min-height: 0 !important; margin: 0 !important; padding: 0; transform: none !important; }
   .prose { min-height: 0; }
   /* a page starts with a whole paragraph, or in the middle of one */
   .prose .pageSpace:not(span) { break-before: page; margin-top: 0; }
