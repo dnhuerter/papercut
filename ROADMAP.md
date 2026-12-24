@@ -6,6 +6,7 @@ Status: December 2026. Order reflects priority.
 - Script editor: import DOCX/MD/TXT/HTML, page view, outline, comments, folders, word count, running time.
 - Recordings panel: folder browser, projects, waveform overview, chapters, markers, transcript with playback.
 - Local transcription with Whisper, single file or a whole folder as an overnight queue.
+- Transcription on the graphics chip of Macs with Apple silicon, fast or accurate, without long pauses.
 - Search what was said across all transcripts of a folder.
 - Live selection on the waveform, resizable split view, breadcrumbs back to every folder.
 - Clips in the script: drag passages or whole files in, play, cut words, adjust both edges of a cut with preview.

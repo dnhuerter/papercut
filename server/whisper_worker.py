@@ -83,8 +83,7 @@ def on_cpu():
 
 def transcribe() -> dict:
     samples, whisper = on_gpu() if a.gpu_model else on_cpu()
-    # Without the text before it, a mistake cannot repeat itself through the rest of the recording.
-    options = {"language": a.language, "word_timestamps": True, "condition_on_previous_text": False, "verbose": False}
+    options = {"language": a.language, "word_timestamps": True, "verbose": False}
     if not a.voice_model:
         return whisper(samples, **options)
     try:

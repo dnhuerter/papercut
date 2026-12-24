@@ -8,7 +8,7 @@ from __future__ import annotations
 RATE = 16000
 STEP = 512  # samples the voice detector (Silero) looks at, 32 ms
 BEFORE = 64  # samples it wants to see again from the step before
-VOICE = 0.35  # how sure it must be. Low: a missed sentence is worse than a noise too many
+VOICE = 0.3  # how sure it must be. Low: a missed sentence is worse than a noise too many
 PAUSE = 2.0  # seconds; shorter pauses stay, they belong to the rhythm of the sentence
 MARGIN = 0.4  # seconds kept around speech, so no word loses its edges
 
