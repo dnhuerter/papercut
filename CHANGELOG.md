@@ -12,6 +12,7 @@
   and the first or last line of a paragraph never stands alone. The number of pages is in the bar.
 - In a column narrower than a page, for example beside the recordings, the pages get smaller, as if
   zoomed out. The page breaks stay the same.
+- Making the window smaller no longer moves the script sideways for a moment.
 - ⌘Enter or the new button starts a new page, Backspace at its top takes the break away. Page breaks
   from Word files are kept, and go out again with the export for Word.
 - Print or save as PDF (⌘P): the same pages as on screen, without the app around them.
