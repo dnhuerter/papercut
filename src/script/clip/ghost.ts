@@ -1,4 +1,5 @@
 // What follows the mouse while a clip is dragged.
+import { scaleOf } from "../../util";
 
 const MAX_HEIGHT = 400;
 const WORDS_WIDTH = 360;
@@ -23,12 +24,13 @@ export function cardGhost(text: string): Ghost {
 export function clipGhost(pill: HTMLElement, text: string | null): Ghost {
   const element = createGhost("audioDragGhost", text ?? "");
   if (text === null) element.append(pill.querySelector(".pillLabel")!.cloneNode(true));
-  const { width, height } = pill.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = pill;
   const { backgroundColor, color, border, borderRadius, padding, font } = getComputedStyle(pill);
   Object.assign(element.style, { backgroundColor, color, border, borderRadius, padding, font });
   element.style.width = text === null ? `${width}px` : "max-content";
   element.style.maxWidth = text === null ? "none" : `${WORDS_WIDTH}px`;
   element.style.maxHeight = `${Math.min(height, MAX_HEIGHT)}px`;
+  element.style.transform = `scale(${scaleOf(pill)})`; // as small as on the page
   const moveTo = (x: number, y: number) => {
     element.style.visibility = "visible";
     place(element, x + 12, y + 12);

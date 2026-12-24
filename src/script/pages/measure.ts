@@ -1,6 +1,7 @@
 // Reads the heights of the text from the window, as input for the rules in model.ts.
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
+import { scaleOf } from "../../util";
 import type { Block, Line } from "./model";
 import { SPACE, spaceOf } from "./space";
 
@@ -11,20 +12,25 @@ interface Box {
   bottom: number;
 }
 
+/** Turns a height in the window into one on the page. */
+type OnPage = (y: number) => number;
+
 /** Every block of text, with the spaces that page starts added so far taken out again. */
 export function measure(view: EditorView, page: HTMLElement): Block[] {
-  let offset = page.getBoundingClientRect().top; // of the page in the window, plus all spaces above
+  const [origin, scale] = [page.getBoundingClientRect().top, scaleOf(page)];
+  const onPage: OnPage = (y) => (y - origin) / scale;
+  let spaces = 0; // the sum of all so far
   const blocks: Block[] = [];
   view.state.doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
     const el = view.nodeDOM(pos) as HTMLElement;
-    const above = offset;
-    offset += spaceOf(el);
-    for (const start of el.querySelectorAll(`.${SPACE}`)) offset += spaceOf(start);
+    const above = spaces;
+    spaces += spaceOf(el);
+    for (const start of el.querySelectorAll(`.${SPACE}`)) spaces += spaceOf(start);
     const box = el.getBoundingClientRect();
-    const block = { pos: pos + 1, top: box.top - above, bottom: box.bottom - offset };
+    const block = { pos: pos + 1, top: onPage(box.top) - above, bottom: onPage(box.bottom) - spaces };
     const heading = node.type.name === "heading"; // is never split
-    const lines = () => (heading ? [block] : linesOf(view, node, el, block, above));
+    const lines = () => (heading ? [block] : linesOf(view, node, el, block, (y) => onPage(y) - above));
     blocks.push({ ...block, heading, pageBreak: node.attrs.pageBreak, lines });
     return false;
   });
@@ -32,16 +38,16 @@ export function measure(view: EditorView, page: HTMLElement): Block[] {
 }
 
 /** The lines of a paragraph. Each one starts halfway between its text and the line above. */
-function linesOf(view: EditorView, node: PMNode, el: HTMLElement, first: Line, offset: number): Line[] {
-  const rows = rowsOf(el, offset);
+function linesOf(view: EditorView, node: PMNode, el: HTMLElement, first: Line, onPage: OnPage): Line[] {
+  const rows = rowsOf(el, onPage);
   const end = first.pos + node.content.size;
   return rows.map((row, i) => (i ? { pos: lineStart(view, first.pos, end, row.y), top: (rows[i - 1].bottom + row.top) / 2 } : first));
 }
 
 /** Groups everything in a paragraph into rows. What has its middle beside a row belongs to it. */
-function rowsOf(el: HTMLElement, offset: number) {
+function rowsOf(el: HTMLElement, onPage: OnPage) {
   const rows: Box[] = [];
-  for (const box of inlineBoxes(el, offset).sort((a, b) => a.top - b.top)) {
+  for (const box of inlineBoxes(el, onPage).sort((a, b) => a.top - b.top)) {
     const row = rows[rows.length - 1];
     if (row && (box.top + box.bottom) / 2 < row.bottom) row.bottom = Math.max(row.bottom, box.bottom);
     else rows.push(box);
@@ -50,16 +56,17 @@ function rowsOf(el: HTMLElement, offset: number) {
 }
 
 /** One box per piece of text in a line. A clip is one box, whatever is inside. */
-function inlineBoxes(el: HTMLElement, offset: number): Box[] {
+function inlineBoxes(el: HTMLElement, onPage: OnPage): Box[] {
+  let spaces = 0; // inside this paragraph
   const boxes: Box[] = [];
-  const add = ({ top, bottom }: DOMRect) => boxes.push({ y: top, top: top - offset, bottom: bottom - offset });
+  const add = ({ top, bottom }: DOMRect) => boxes.push({ y: top, top: onPage(top) - spaces, bottom: onPage(bottom) - spaces });
   const range = document.createRange();
   const walk = (node: Node) => {
     if (!(node instanceof HTMLElement)) {
       range.selectNodeContents(node);
       return [...range.getClientRects()].forEach(add);
     }
-    offset += spaceOf(node); // pushes down all that follows
+    spaces += spaceOf(node); // pushes down all that follows
     if (node.contentEditable === "false" || node.tagName === "BR") add(node.getBoundingClientRect());
     else node.childNodes.forEach(walk);
   };

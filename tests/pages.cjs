@@ -35,7 +35,7 @@ run(async () => {
   };
   const position = () => p.evaluate(() => window.__stp.editor.state.selection.head);
   const size = () => p.evaluate(() => window.__stp.editor.state.doc.content.size);
-  const html = () => p.evaluate(() => window.__stp.editor.getHTML().replace(/ data-page-break="" style="[^"]*"/g, " break"));
+  const html = () => p.evaluate(() => window.__stp.editor.getHTML().replace(/ style="break-before: page;"/g, " break"));
   const expect = async (name, wanted) => {
     const found = await html();
     ok(name, found === wanted, found === wanted ? "" : `wanted ${wanted}, found ${found}`);
@@ -84,11 +84,21 @@ run(async () => {
   ok("nothing stands outside the margins", (await outside()) === 0, `${await outside()} pieces`);
   ok("the number of pages is shown", (await p.textContent("#pageCount")).includes(`${count} pages`));
   ok("print has the same pages", (await pdfPages()) === count, `${await pdfPages()} in print`);
+  const firstLetters = () => p.evaluate(() => [...document.querySelectorAll(".pageSpace")].map((el) => el.textContent.slice(0, 30)).join("/"));
+  const letters = await firstLetters();
+  await p
+    .locator(".sheet")
+    .nth(3)
+    .evaluate((el) => el.scrollIntoView());
   await resize(900);
-  ok("a narrow window shows no pages", (await pages()) === 0 && (await p.locator(".page.continuous").isVisible()));
+  const column = await p.locator("#scroller").boundingBox();
+  const sheet = await p.locator(".sheet").nth(3).boundingBox();
+  ok("a narrow window makes the pages smaller", sheet.width < 640 && sheet.x >= column.x && sheet.x + sheet.width <= column.x + column.width);
+  ok("page breaks stay where they are", (await pages()) === count && (await firstLetters()) === letters);
+  ok("the same page stays in view", Math.abs(sheet.y - column.y) < 60, String(sheet.y - column.y));
   ok("print from a narrow window has the same pages", (await pdfPages()) === count);
   await resize(1600);
-  ok("the pages come back with more room", (await pages()) === count);
+  ok("the pages grow again with more room", (await p.locator(".sheet").first().boundingBox()).width === 794);
 
   // every line more moves the breaks, so pages end in all kinds of places
   const differing = [];
@@ -98,6 +108,26 @@ run(async () => {
     if (screen !== print || (await outside())) differing.push(`${lines} lines: ${screen} and ${print}`);
   }
   ok("print and screen agree wherever the pages end", differing.length === 0, differing.join(", "));
+
+  // the cursor in a clip and a dragged clip have to fit the smaller page
+  await write([paragraph(clip("I knew every hum of")), ...long]);
+  await resize(900);
+  await p
+    .locator(".audioPill")
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await p.locator(".inlineWord").nth(2).click();
+  const [caret, third] = [await p.locator(".audioSeekCaret").boundingBox(), await p.locator(".inlineWord").nth(2).boundingBox()];
+  ok("the cursor stands at the word", Math.abs(caret.y - third.y) < 2 && Math.abs(caret.x - third.x) < 4, JSON.stringify([caret, third]));
+  const pill = await p.locator(".audioPill").first().boundingBox();
+  await p.mouse.move(pill.x + pill.width / 2, pill.y + 2);
+  await p.mouse.down();
+  await p.mouse.move(pill.x + 30, pill.y + 60, { steps: 4 });
+  const ghost = await p.locator(".audioDragGhost").boundingBox();
+  await p.keyboard.press("Escape");
+  await p.mouse.up();
+  ok("a dragged clip is as small as on the page", Math.abs(ghost.width - pill.width) < 2, `${ghost.width} and ${pill.width}`);
+  await resize(1600);
 
   // 2. keys at the first letter of a page, in the middle of a paragraph
   const across = async (key) => {

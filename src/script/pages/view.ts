@@ -1,12 +1,12 @@
 // Shows the script on pages. The text stays one flow and the script itself is not changed: an empty space
 // above the first line of a page pushes it down, and the sheets are drawn behind the text.
-// In a window narrower than a page the text runs on without pages.
 import { Extension } from "@tiptap/core";
 import { type EditorState, Plugin, PluginKey } from "@tiptap/pm/state";
 import { type Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { $ } from "../../util";
 import { measure } from "./measure";
-import { PAPER, type PageStart, paginate, type Sheet } from "./model";
+import { type PageStart, paginate, type Sheet } from "./model";
+import { fitPage } from "./scale";
 import { spaceAbove } from "./space";
 
 const key = new PluginKey<DecorationSet>("pages");
@@ -34,9 +34,8 @@ class PageView {
   private resized = new ResizeObserver(() => this.schedule());
 
   constructor(private view: EditorView) {
-    for (const el of [this.page, $("#docTitle"), view.dom]) this.resized.observe(el);
+    for (const el of [this.page, $("#docTitle"), view.dom, $(".pageRow"), $("#comments")]) this.resized.observe(el);
     window.addEventListener("beforeprint", this.beforePrint);
-    window.addEventListener("afterprint", this.afterPrint);
     this.schedule();
   }
 
@@ -48,7 +47,6 @@ class PageView {
     cancelAnimationFrame(this.frame);
     this.resized.disconnect();
     window.removeEventListener("beforeprint", this.beforePrint);
-    window.removeEventListener("afterprint", this.afterPrint);
   }
 
   /** Once per frame, before it is painted, so the text never shows in the wrong place. */
@@ -63,10 +61,9 @@ class PageView {
 
   private layout() {
     if (this.page.hidden) return;
-    const paged = this.page.offsetWidth >= PAPER.width;
-    this.page.classList.toggle("continuous", !paged);
-    const { sheets, starts } = paged ? paginate(measure(this.view, this.page)) : { sheets: [], starts: [] };
+    const { sheets, starts } = paginate(measure(this.view, this.page));
     drawSheets(this.page, sheets);
+    fitPage(this.page);
     this.setSpaces(starts);
   }
 
@@ -79,23 +76,16 @@ class PageView {
     this.view.dispatch(tr.setMeta(key, DecorationSet.create(doc, wanted)));
   }
 
-  /** Prints the pages as they are on screen, also from a narrow window. */
-  private beforePrint = () => {
-    document.body.classList.add("printing");
-    this.layout();
-  };
-  private afterPrint = () => {
-    document.body.classList.remove("printing");
-    this.schedule();
-  };
+  /** The last change may not be laid out yet. */
+  private beforePrint = () => this.layout();
 }
 
 function drawSheets(page: HTMLElement, sheets: Sheet[]) {
   const last = sheets[sheets.length - 1];
-  page.style.minHeight = last ? `${last.top + last.height}px` : "";
+  page.style.minHeight = `${last.top + last.height}px`;
   const html = sheets
     .map(({ top, height }, i) => `<div class="sheet" style="top:${top}px;height:${height}px"><span class="label">${i + 1}</span></div>`)
     .join("");
   if ($("#sheets").innerHTML !== html) $("#sheets").innerHTML = html;
-  $("#pageCount").textContent = last ? ` · ${sheets.length} ${sheets.length === 1 ? "page" : "pages"}` : "";
+  $("#pageCount").textContent = ` · ${sheets.length} ${sheets.length === 1 ? "page" : "pages"}`;
 }
