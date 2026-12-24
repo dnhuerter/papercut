@@ -1,6 +1,6 @@
 /* ---------- recordings panel ---------- */
 /* Slides in from the right exactly like the script sidebar slides in from the left, and reaches
-   up over the top bar. Its width comes from --srcW (vw): opens at 50, draggable 30-70. */
+   up over the top bar. Its width comes from --srcW (% of the window): opens at 50, draggable 30-70. */
 .sources { position: relative; z-index: 5; flex: none; align-self: flex-start; height: 100vh; margin-top: calc(-1 * var(--top)); width: var(--srcW, 50%); border-left: 1px solid var(--line); background: var(--surface); min-width: 0;
   margin-right: calc(-1 * var(--srcW, 50%)); visibility: hidden;
   transition: margin 0.25s var(--ease), visibility 0s linear 0.25s; }
