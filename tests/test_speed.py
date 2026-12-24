@@ -13,10 +13,11 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import files  # noqa: E402
-import scripttopod  # noqa: E402
+import params  # noqa: E402
 import transcription  # noqa: E402
 import transcripts  # noqa: E402
 import whisper_speed  # noqa: E402
+from answers import transcribing  # noqa: E402
 
 CPU = ("cpu", "small")
 
@@ -79,10 +80,10 @@ class Speed(unittest.TestCase):
     def test_the_choice_is_kept_beside_the_other_settings(self):
         files.write_json(files.CONFIG, {"roots": ["~/Music"]})
         self.assertEqual(whisper_speed.chosen_speed(), "fast")
-        self.assertEqual(scripttopod.put_speed({"speed": "accurate"})["chosen"], "accurate")
+        self.assertEqual(transcribing.put_speed({"speed": "accurate"})["chosen"], "accurate")
         self.assertEqual(files.config(), {"roots": ["~/Music"], "speed": "accurate"})
-        with self.assertRaises(scripttopod.Refused):
-            scripttopod.put_speed({"speed": "warp"})
+        with self.assertRaises(params.Refused):
+            transcribing.put_speed({"speed": "warp"})
 
     def transcribe(self):
         recording = self.folder / "Take.wav"

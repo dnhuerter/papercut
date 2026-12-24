@@ -1,0 +1,51 @@
+/* ---------- workspace ---------- */
+.workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.formatbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 10px 24px; border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.formatbar.off { visibility: hidden; }
+/* folds up like the sidebar slides away */
+.formatbar { transition: margin 0.25s var(--ease), opacity 0.2s; }
+.noFormat .formatbar { margin-top: calc(-1 * var(--fbH, 92px)); opacity: 0; pointer-events: none; }
+.formatbar .group { display: flex; align-items: center; gap: 2px; }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 8px; }
+.stats { margin-left: auto; color: var(--ink-3); }
+.selectPill {
+  position: relative; display: inline-flex; align-items: center;
+  height: 32px; border: 1px solid var(--line); border-radius: 6px;
+}
+.selectPill:hover { background: var(--hover); }
+.selectPill select {
+  appearance: none; border: 0; background: none; outline: 0;
+  height: 100%; padding: 0 28px 0 13px; font-size: 13.5px; cursor: pointer; width: 64px;
+}
+.selectPill.wide select { width: 132px; }
+.selectPill svg { position: absolute; right: 8px; width: 15px; height: 15px; pointer-events: none; color: var(--ink-3); }
+.colorA { position: relative; font: var(--heavy) 15px var(--sans); line-height: 1; padding-bottom: 3px; }
+.colorBar { position: absolute; left: -2px; right: -2px; bottom: -2px; height: 3px; border-radius: 2px; background: var(--ink); }
+
+/* ---------- corner controls: small square buttons on the background ---------- */
+.workspace { position: relative; }
+.cornerCol { position: absolute; bottom: 20px; z-index: 6; display: flex; flex-direction: column; gap: 8px; width: 32px; }
+.cornerCol.left { left: 20px; }
+.cornerCol.right { right: 20px; }
+.corner {
+  position: relative; box-sizing: border-box; width: 32px; height: 32px; padding: 0;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
+  color: var(--ink); transition: border-color 0.13s, background 0.13s, color 0.13s;
+}
+.corner svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.corner:hover, .corner:focus-visible { border-color: var(--ink); }
+.corner.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.corner .aa { font: var(--regular) 14px/1 var(--sans); letter-spacing: -0.04em; }
+.corner::after {
+  content: attr(data-label); position: absolute; top: 50%; transform: translateY(-50%);
+  font: var(--regular) 12px/1.4 var(--sans); color: var(--ink-2); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+}
+.cornerCol.left .corner::after { left: calc(100% + 10px); }
+.cornerCol.right .corner::after { right: calc(100% + 10px); }
+.corner:hover::after, .corner:focus-visible::after { opacity: 0.85; transition-duration: 0s; }

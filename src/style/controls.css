@@ -1,0 +1,26 @@
+/* ---------- buttons ---------- */
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 36px; padding: 0 15px;
+  border: 1px solid var(--line); border-radius: 7px;
+  background: transparent; color: var(--ink);
+  font-size: 14.5px; white-space: nowrap;
+  transition: background 0.13s, border-color 0.13s;
+  cursor: pointer;
+}
+.pill:hover:not(:disabled) { background: var(--hover); }
+.pill.dark { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.pill.dark:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+.pill.small { height: 30px; padding: 0 11px; font-size: 13.5px; border-radius: 6px; }
+.pill.ghost { border-color: transparent; }
+.pill svg { width: 16px; height: 16px; }
+.iconBtn {
+  display: inline-grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 6px; color: var(--ink-2);
+  transition: background 0.13s, color 0.13s;
+}
+.iconBtn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.iconBtn.on { background: var(--ink); color: var(--surface); }
+.iconBtn.txt { font: var(--regular) 15px var(--sans); }
+.iconBtn.txt b { font-weight: 700; }
+.iconBtn.txt i { font: italic 400 1.25em/1 var(--serif); }

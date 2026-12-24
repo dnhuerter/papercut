@@ -24,10 +24,15 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/clip/around.ts`, `inside.ts` | Keys and selection next to clips, and with the cursor in one |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/*` | One file per part of the recordings panel |
-| `server/scripttopod.py` | HTTP and the `ROUTES` table only; the work is in the other modules |
+| `src/style/*` | One file per part of the app. `index.css` sets the order: of two equally specific rules, the later one wins |
+| `server/scripttopod.py` | Starts the service, nothing else |
+| `server/web.py`, `routes.py` | HTTP; the `ROUTES` table: which address leads to which answer |
+| `server/answers/*`, `params.py` | One short function per request, the work is in the other modules; checks of paths in a request |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
+| `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the process with the language model |
+| `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
 
 ## Rules
