@@ -490,6 +490,10 @@ button.crumb:hover { background: var(--hover); color: var(--ink); }
 .folderActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .folderActions .pill.on { border-color: var(--accent); color: var(--accent); }
 .queueInfo { margin-left: 4px; }
+.linkForm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.linkForm[hidden] { display: none; }
+.linkForm .search { flex: 1; min-width: 220px; }
+.linkStatus { flex-basis: 100%; }
 .rootActions { padding: 0 28px; margin: 0 0 4px; }
 .projList { padding: 6px 28px 10px; }
 .projList > .label { margin-bottom: 6px; }

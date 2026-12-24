@@ -30,6 +30,8 @@ long before the real mix.
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).
 - Browse any folder of audio. Pin folders as projects.
+- **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
+  sound lands in the open folder and its transcript follows. Only use recordings you may use.
 - Each recording shows an overview waveform, chapters, markers (press M) and the transcript
   with the word that is playing highlighted. Click a word to jump, drag on the waveform to scrub.
 - Passages already used in the script are marked in the transcript and on the waveform.
@@ -138,7 +140,7 @@ Speaker recognition needs a few more packages in that environment:
 | --- | --- |
 | `src/` | The app: TypeScript, Vite and Tiptap (ProseMirror). Builds to a single file `app/index.html`. |
 | `src/script/`, `src/recordings/` | The two halves of the app: the script on the left, the recordings panel on the right. |
-| `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Its routes lead to one module per job: files, waveforms, transcripts, the transcription queue, the rough cut. It only accepts requests from this machine. |
+| `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Its routes lead to one module per job: files, waveforms, transcripts, the transcription queue, the import from links, the rough cut. It only accepts requests from this machine. |
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. |
@@ -165,13 +167,14 @@ npm run test:e2e pills.cjs   # only one of them
 npm run lint        # Biome and ruff (pip install ruff); npm run format fixes what it can
 ```
 
-The browser tests need ffmpeg and a Playwright Chromium (`npx playwright install chromium`).
+The browser tests need ffmpeg and a Playwright Chromium (`npx playwright install chromium`); the import
+checks also need `yt-dlp` and are skipped without it.
 They never touch your scripts or exports. A map of the modules and the rules for
 new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skipped.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: import from links.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: semantic search and writing like in Word.
 
 ## License
 
