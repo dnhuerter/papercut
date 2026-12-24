@@ -33,7 +33,7 @@ long before the real mix.
 
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).
-- Browse any folder of audio. Pin folders as projects.
+- Browse any folder of audio. Pin folders as projects, or open single audio files.
 - **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
 - Each recording shows an overview waveform, chapters, markers (press M) and the transcript
@@ -106,7 +106,7 @@ Be aware of these gaps before you rely on it:
 - **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example
   episode. Very similar voices, people talking over each other and one-word answers are hard to tell
   apart. Without a clue to the name, a speaker stays "Speaker 1".
-- macOS first. The folder picker and "stay awake" use macOS tools. Other systems may work but are untested.
+- macOS first. The open dialog and "stay awake" use macOS tools. Other systems may work but are untested.
 - Scripts are stored in a local `data/` folder of the app, not yet as project folders.
 
 ## Getting started
@@ -138,7 +138,7 @@ its language model:
 ./server/get_meaning_model.sh
 ```
 
-`roots` limits which folders the app may browse (default: your home folder).
+`roots` limits which folders the app may browse (default: your home folder). Audio files you open one by one are kept under `recordings`.
 
 
 ## How it works

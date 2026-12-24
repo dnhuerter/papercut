@@ -7,7 +7,7 @@ import { $ } from "../util";
 import { addMarker } from "./chapters";
 import { audio, go, open, saveView, view } from "./context";
 import { initCrumbs } from "./crumbs";
-import { openFolder, pickFolder } from "./folder";
+import { openFolder, pickRecordings } from "./folder";
 import { drawOverview } from "./overview";
 import { initAudio, seek, togglePlay } from "./player";
 import { openRecording } from "./recording";
@@ -107,7 +107,7 @@ function searchTranscripts() {
 
 async function importRecordings() {
   if (!health) return toast("Start the ScriptToPod service to add recordings");
-  await pickFolder();
+  await pickRecordings();
   toggleSources(true);
 }
 

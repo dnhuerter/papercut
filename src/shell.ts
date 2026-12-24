@@ -47,7 +47,7 @@ export const shell = () => `
     <div class="cornerCol right" role="group" aria-label="Audio actions">
       <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon("wave", 18)}</button>
       <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon("search", 18)}</button>
-      <button class="corner" id="addRecBtn" data-label="Open a folder with recordings…" aria-label="Open a folder with recordings">${icon("folderPlus", 18)}</button>
+      <button class="corner" id="addRecBtn" data-label="Open folder or files…" aria-label="Open folder or files">${icon("folderPlus", 18)}</button>
     </div>
     <div class="formatbar" id="formatbar" role="toolbar" aria-label="Formatting">
       <div class="group">

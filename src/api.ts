@@ -102,7 +102,8 @@ export const api = {
   queue: (path: string, signal: AbortSignal) => get<QueueStatus>("/api/queue", { path }, signal),
   queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),
   transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),
-  pickFolder: () => send<{ path: string | null }>("POST", "/api/pick-folder", {}),
+  pickRecordings: () => send<{ folders: string[]; files: string[] }>("POST", "/api/pick-recordings", {}),
+  unlist: (path: string) => send("POST", "/api/unlist", { path }),
   loadState: () => get<unknown>("/api/state"),
   saveState: (state: unknown) => send("PUT", "/api/state", state),
 };

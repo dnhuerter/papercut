@@ -45,8 +45,10 @@ from files import (
     is_audio,
     markers_file,
     only_in_icloud,
+    picked,
     read_json,
     roots,
+    set_picked,
     write_json,
 )
 from whisper_setup import whisper_setup
@@ -103,9 +105,10 @@ def backup(state: dict) -> None:
 
 
 def get_list(q: dict) -> dict:
-    """One folder; without a path, the folders the app may browse."""
+    """One folder; without a path, the folders the app may browse and the recordings picked one by one."""
     if not q.get("path"):
-        return {"path": None, "parent": None, "dirs": [{"name": str(r), "path": str(r)} for r in roots()], "files": []}
+        dirs = [{"name": str(r), "path": str(r)} for r in roots()]
+        return {"path": None, "parent": None, "dirs": dirs, "files": [file_entry(p) for p in picked() if p.is_file()]}
     folder = folder_param(q)
     try:
         entries = sorted((p for p in folder.iterdir() if not p.name.startswith(".")), key=lambda p: p.name.lower())
@@ -230,13 +233,25 @@ def post_export(q: dict) -> dict:
     return {"job": rough_cut.start(str(q.get("title") or "Rough cut"), items, ffmpeg)}
 
 
-def post_pick_folder(_) -> dict:
-    """The Mac's folder dialog. A folder outside the allowed ones is added to them."""
-    mac_only("The folder dialog")
-    folder = mac.choose_folder()
-    if folder and not allowed(folder):
-        add_root(folder)
-    return {"path": str(folder) if folder else None}
+def post_pick_recordings(_) -> dict:
+    """The Mac's open dialog. Folders outside the allowed ones are added to them, single files to the list at the start."""
+    mac_only("The open dialog")
+    chosen = mac.choose_recordings()
+    folders = [p for p in chosen if p.is_dir()]
+    files = [p for p in chosen if p.is_file() and is_audio(p.name)]
+    for folder in folders:
+        if not allowed(folder):
+            add_root(folder)
+    if files:
+        known = picked()
+        set_picked([*known, *(p for p in files if p not in known)])
+    return {"folders": [str(p) for p in folders], "files": [str(p) for p in files]}
+
+
+def post_unlist(q: dict) -> dict:
+    """Takes a picked recording off the list at the start. The file stays."""
+    set_picked([p for p in picked() if str(p) != q.get("path")])
+    return {"ok": True}
 
 
 def post_reveal(q: dict) -> dict:
@@ -267,7 +282,8 @@ ROUTES = {
     ("POST", "/api/speakers"): post_speakers,
     ("PUT", "/api/speakers"): put_speakers,
     ("POST", "/api/export"): post_export,
-    ("POST", "/api/pick-folder"): post_pick_folder,
+    ("POST", "/api/pick-recordings"): post_pick_recordings,
+    ("POST", "/api/unlist"): post_unlist,
     ("POST", "/api/reveal"): post_reveal,
 }
 

@@ -18,9 +18,12 @@ export function initCrumbs() {
   });
 }
 
+/** The allowed folder a path is in, none for a single file picked from elsewhere. */
+export const rootOf = (path: string | null) => health?.roots.find((r) => path === r || path?.startsWith(`${r}/`));
+
 /** The folders from the allowed root down to the path. */
 function folders(path: string | null) {
-  const root = health?.roots.find((r) => path === r || path?.startsWith(`${r}/`));
+  const root = rootOf(path);
   if (!path || !root) return [];
   const list = [{ name: baseName(root), path: root }];
   for (const name of path.slice(root.length).split("/").filter(Boolean)) list.push({ name, path: `${list.at(-1)!.path}/${name}` });
