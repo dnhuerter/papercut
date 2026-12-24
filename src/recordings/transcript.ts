@@ -42,7 +42,10 @@ function onChunkMoved({ target, isIntersecting }: IntersectionObserverEntry) {
 
 function fillChunk(chunk: HTMLElement) {
   const from = Number(chunk.dataset.c) * CHUNK;
-  chunk.innerHTML = open!.paragraphs.slice(from, from + CHUNK).map(paragraphHtml).join("");
+  chunk.innerHTML = open!.paragraphs
+    .slice(from, from + CHUNK)
+    .map(paragraphHtml)
+    .join("");
   chunk.dataset.on = "1";
   chunk.style.minHeight = "";
   highlight(chunk);

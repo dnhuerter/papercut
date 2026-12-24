@@ -1,10 +1,10 @@
 // One editor for everything: script text and audio pills (Tiptap on ProseMirror).
 import { Editor, Mark, mergeAttributes } from "@tiptap/core";
-import StarterKit from "@tiptap/starter-kit";
-import TextAlign from "@tiptap/extension-text-align";
-import { TextStyle, Color, FontSize } from "@tiptap/extension-text-style";
-import Placeholder from "@tiptap/extension-placeholder";
 import CharacterCount from "@tiptap/extension-character-count";
+import Placeholder from "@tiptap/extension-placeholder";
+import TextAlign from "@tiptap/extension-text-align";
+import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import StarterKit from "@tiptap/starter-kit";
 import { Clip } from "./clip";
 
 declare module "@tiptap/core" {
@@ -48,8 +48,7 @@ const CommentMark = Mark.create({
           const type = state.schema.marks.comment;
           state.doc.descendants((node, pos) => {
             node.marks.forEach((m) => {
-              if (m.type === type && m.attrs.id === id)
-                tr.removeMark(pos, pos + node.nodeSize, m);
+              if (m.type === type && m.attrs.id === id) tr.removeMark(pos, pos + node.nodeSize, m);
             });
           });
           if (dispatch) dispatch(tr);

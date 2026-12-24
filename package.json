@@ -7,9 +7,12 @@
     "typecheck": "tsc",
     "test": "npm run typecheck && npm run build && npm run test:unit && npm run test:e2e",
     "test:unit": "python3 -m unittest discover -s tests -p \"test_*.py\"",
-    "test:e2e": "node tests/run.cjs"
+    "test:e2e": "node tests/run.cjs",
+    "lint": "biome check && ruff check && ruff format --check",
+    "format": "biome check --write && ruff check --fix && ruff format"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/instrument-serif": "^5.3.1",
     "playwright": "^1.63.0",
@@ -21,7 +24,6 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-character-count": "^3.35.2",
-    "@tiptap/extension-highlight": "^3.35.2",
     "@tiptap/extension-placeholder": "^3.35.2",
     "@tiptap/extension-text-align": "^3.35.2",
     "@tiptap/extension-text-style": "^3.35.2",

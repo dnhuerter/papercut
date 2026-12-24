@@ -139,7 +139,12 @@ function dragFile(start: PointerEvent, file: FileEntry) {
   start.preventDefault(); // no text selection while pulling a row
   const gesture = new AbortController();
   const { signal } = gesture;
-  const length = file.duration ? Promise.resolve(file.duration) : api.recording(file.path).then((r) => r.duration, () => null);
+  const length = file.duration
+    ? Promise.resolve(file.duration)
+    : api.recording(file.path).then(
+        (r) => r.duration,
+        () => null,
+      );
   let pulling = false;
   const onMove = async (e: PointerEvent) => {
     if (pulling || Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 6) return;
@@ -150,7 +155,16 @@ function dragFile(start: PointerEvent, file: FileEntry) {
     if (!active()) return toast("Open a script first");
     if (!end) return toast("Could not read the length of this file");
     const title = withoutExtension(file.name);
-    const clip: ClipAttrs = { source: file.path, name: file.name, start: 0, end, text: `♪ ${title}`, speaker: null, segments: null, meta: { id: uid() } };
+    const clip: ClipAttrs = {
+      source: file.path,
+      name: file.name,
+      start: 0,
+      end,
+      text: `♪ ${title}`,
+      speaker: null,
+      segments: null,
+      meta: { id: uid() },
+    };
     audio.pause();
     beginClipDrag(editor.view, clip, e.clientX, e.clientY, () => toast(`Inserted ${title} · drag the pill edges to trim`));
   };

@@ -125,11 +125,12 @@ Already have Whisper installed somewhere else? Create `data/config.json`:
 | Part | What it is |
 | --- | --- |
 | `src/` | The app: TypeScript, Vite and Tiptap (ProseMirror). Builds to a single file `app/index.html`. |
-| `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Serves the app and audio, computes waveforms, saves your scripts, runs the transcription queue. It only accepts requests from this machine. |
+| `src/script/`, `src/recordings/` | The two halves of the app: the script on the left, the recordings panel on the right. |
+| `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Its routes lead to one module per job: files, waveforms, transcripts, the transcription queue, the rough cut. It only accepts requests from this machine. |
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. |
 | `server/speakers_worker.py` | Work in progress: groups voices and suggests names. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. |
-| `tests/` | Unit tests for the export timeline, browser tests with the demo episode, and the older pill checks in `e2e.cjs` (these still need a local recordings folder). |
+| `tests/` | Unit tests for the server and the export timeline, and browser tests with the demo episode. |
 
 Transcripts next to a recording (`name.json` in Whisper's JSON format) are picked up automatically.
 
@@ -146,16 +147,19 @@ Tests (also run on GitHub for every push):
 
 ```sh
 npm test            # typecheck, build, unit tests, browser tests
-npm run test:unit   # export timeline only, takes a second
-npm run test:e2e    # browser tests against a separate service with temporary data
+npm run test:unit   # server and export timeline, takes a second
+npm run test:e2e    # browser tests against separate services with temporary data
+npm run test:e2e pills.cjs   # only one of them
+npm run lint        # Biome and ruff (pip install ruff); npm run format fixes what it can
 ```
 
 The browser tests need ffmpeg and a Playwright Chromium (`npx playwright install chromium`).
-They never touch your scripts or exports. Without `pyaaf2` the AAF check is skipped.
+They never touch your scripts or exports. A map of the modules and the rules for
+new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skipped.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: speaker names, semantic search and Word-like writing.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: smoother clips, speaker names and import from links.
 
 ## License
 

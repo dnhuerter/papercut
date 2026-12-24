@@ -1,6 +1,6 @@
 // The list of scripts and folders in the sidebar.
 import { icon } from "../icons";
-import { save, type Script } from "../store";
+import { type Script, save } from "../store";
 import { closeMenus, toast } from "../ui";
 import { $, esc, pad, uid } from "../util";
 import { newScript, openScript, state } from "./session";

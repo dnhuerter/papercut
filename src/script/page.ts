@@ -12,25 +12,25 @@ export function initPage() {
 }
 
 function initTitle() {
-const title = $("#docTitle");
-title.addEventListener("input", () => {
-  const s = active();
-  if (!s) return;
-  s.title = title.textContent?.trim() || UNTITLED;
-  s.updated = Date.now();
-  save(state);
-  renderTree();
-});
-title.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || (e.key === "ArrowDown" && !e.shiftKey)) {
+  const title = $("#docTitle");
+  title.addEventListener("input", () => {
+    const s = active();
+    if (!s) return;
+    s.title = title.textContent?.trim() || UNTITLED;
+    s.updated = Date.now();
+    save(state);
+    renderTree();
+  });
+  title.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || (e.key === "ArrowDown" && !e.shiftKey)) {
+      e.preventDefault();
+      editor.commands.focus("start");
+    }
+  });
+  title.addEventListener("paste", (e) => {
     e.preventDefault();
-    editor.commands.focus("start");
-  }
-});
-title.addEventListener("paste", (e) => {
-  e.preventDefault();
-  document.execCommand("insertText", false, e.clipboardData?.getData("text/plain").replace(/\s+/g, " ") || "");
-});
+    document.execCommand("insertText", false, e.clipboardData?.getData("text/plain").replace(/\s+/g, " ") || "");
+  });
 }
 
 /** Numbered contents from the headings. */
@@ -38,15 +38,13 @@ export function renderOutline() {
   const out = $("#outline");
   const items: { text: string; level: number; pos: number }[] = [];
   editor.state.doc.descendants((n, pos) => {
-    if (n.type.name === "heading" && n.textContent.trim())
-      items.push({ text: n.textContent.trim(), level: n.attrs.level, pos });
+    if (n.type.name === "heading" && n.textContent.trim()) items.push({ text: n.textContent.trim(), level: n.attrs.level, pos });
     return n.type.name === "doc";
   });
   out.innerHTML = active()
     ? items
         .map(
-          (h, i) =>
-            `<li data-pos="${h.pos}" class="lvl${h.level}"><span class="num">${pad(i + 1)}</span><span class="t">${esc(h.text)}</span></li>`,
+          (h, i) => `<li data-pos="${h.pos}" class="lvl${h.level}"><span class="num">${pad(i + 1)}</span><span class="t">${esc(h.text)}</span></li>`,
         )
         .join("")
     : "";
@@ -60,7 +58,11 @@ function onOutlineClick(e: MouseEvent) {
   const pos = Number(li.dataset.pos);
   const dom = editor.view.nodeDOM(pos) as HTMLElement | null;
   dom?.scrollIntoView({ block: "start", behavior: "smooth" });
-  editor.chain().focus().setTextSelection(pos + 1).run();
+  editor
+    .chain()
+    .focus()
+    .setTextSelection(pos + 1)
+    .run();
 }
 
 let saveStatus = "Saved in this browser";
@@ -71,7 +73,7 @@ export function setSaveStatus(text: string) {
 
 export function renderStats() {
   const s = active();
-  if (!s) return void ($("#stats").textContent = "");
+  if (!s) return;
   const titleWords = s.title === UNTITLED ? 0 : s.title.split(/\s+/).length;
   const words = editor.storage.characterCount.words() + titleWords;
   const minutes = words / WORDS_PER_MINUTE;

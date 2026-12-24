@@ -1,4 +1,5 @@
 """Finds the Python that has Whisper installed, and its models."""
+
 from __future__ import annotations
 
 import os

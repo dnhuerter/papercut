@@ -1,7 +1,7 @@
 // Space in or on a pill plays exactly that pill, with the spoken word highlighted.
 import { NodeSelection } from "@tiptap/pm/state";
 import { health } from "../api";
-import { active as playing, parts, playItems, stopPlayback, type Progress } from "../audio";
+import { type Progress, parts, playItems, active as playing, stopPlayback } from "../audio";
 import { pauseRecording } from "../recordings/panel";
 import { toast } from "../ui";
 import { message } from "../util";

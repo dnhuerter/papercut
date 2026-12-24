@@ -4,11 +4,10 @@ import type { Editor } from "@tiptap/core";
 import { api } from "../api";
 import { parts } from "../audio";
 import { toast } from "../ui";
-import { baseName, esc, pad, message } from "../util";
+import { baseName, esc, message, pad } from "../util";
 
 export type RoughCutItem =
-  | { type: "text"; text: string }
-  | { type: "clip"; source: string; name: string; speaker: string | null; text: string; parts: [number, number][] };
+  { type: "text"; text: string } | { type: "clip"; source: string; name: string; speaker: string | null; text: string; parts: [number, number][] };
 
 interface Result {
   folder: string;
@@ -103,9 +102,9 @@ function showResult(sheet: ReturnType<typeof openSheet>, r: Result) {
     </ul>
     ${r.warnings.length ? `<div class="rcWarn"><p>Please look at</p><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
     <div class="rcActions"><button class="pill dark" data-reveal>Show in Finder</button></div>`;
-  sheet.body.querySelector("[data-reveal]")?.addEventListener("click", () =>
-    api.reveal(r.files.aaf || r.files.mix).catch((e) => alertIn(sheet.body, message(e))),
-  );
+  sheet.body
+    .querySelector("[data-reveal]")
+    ?.addEventListener("click", () => api.reveal(r.files.aaf || r.files.mix).catch((e) => alertIn(sheet.body, message(e))));
 }
 
 function alertIn(el: HTMLElement, msg: string) {

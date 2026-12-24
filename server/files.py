@@ -1,4 +1,5 @@
 """Where things live on disk, which folders the app may read, and reading and writing JSON."""
+
 from __future__ import annotations
 
 import hashlib

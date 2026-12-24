@@ -1,4 +1,5 @@
 """Starts the rough cut export (export_worker.py) in a Python that can write the AAF."""
+
 from __future__ import annotations
 
 import functools
@@ -35,12 +36,13 @@ def export(job: str, plan: dict, out: Path) -> dict:
 def run_worker(job: str, plan: dict, out: Path) -> dict:
     plan_file, result_file = out / ".plan.json", out / ".result.json"
     plan_file.write_text(json.dumps(plan, ensure_ascii=False), "utf-8")
-    proc = subprocess.Popen([export_python(), str(ROOT / "server" / "export_worker.py"), str(plan_file)],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen(
+        [export_python(), str(ROOT / "server" / "export_worker.py"), str(plan_file)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+    )
     last = ""
     for line in filter(None, map(str.strip, proc.stdout)):
         if line.startswith("STEP "):
-            jobs.update(job, step=line[len("STEP "):])
+            jobs.update(job, step=line[len("STEP ") :])
         else:
             last = line
     if proc.wait() or not result_file.exists():

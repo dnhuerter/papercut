@@ -29,7 +29,8 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   return v as T;
 }
 
-const get = <T>(url: string, params: Record<string, string> = {}) => call<T>(Object.keys(params).length ? `${url}?${new URLSearchParams(params)}` : url);
+const get = <T>(url: string, params: Record<string, string> = {}) =>
+  call<T>(Object.keys(params).length ? `${url}?${new URLSearchParams(params)}` : url);
 
 const send = <T>(method: "POST" | "PUT", url: string, body: unknown) =>
   call<T>(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

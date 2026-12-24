@@ -1,4 +1,5 @@
 """Long work in the background. The app starts a job and asks for its state until it is done."""
+
 from __future__ import annotations
 
 import threading

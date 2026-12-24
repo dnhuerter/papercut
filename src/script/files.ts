@@ -76,7 +76,7 @@ function exportScript(kind: string) {
 
 function download(name: string, data: string, type: string) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([data], { type: type + ";charset=utf-8" }));
+  a.href = URL.createObjectURL(new Blob([data], { type: `${type};charset=utf-8` }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

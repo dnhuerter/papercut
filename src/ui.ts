@@ -13,8 +13,8 @@ export function closeMenus() {
 }
 export function initMenus() {
   document.addEventListener("mousedown", (e) => {
-  if (!(e.target as HTMLElement).closest(".menu,.menuWrap,[data-menu]")) closeMenus();
-});
+    if (!(e.target as HTMLElement).closest(".menu,.menuWrap,[data-menu]")) closeMenus();
+  });
   document.addEventListener("keydown", (e) => e.key === "Escape" && closeMenus());
 }
 

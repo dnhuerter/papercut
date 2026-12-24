@@ -14,14 +14,13 @@
    A role such as host/moderation goes to the voice that asks most questions.
 Output JSON: {"speakers": [...], "segments": [{"start", "end", "speaker"}]}
 """
+
 import argparse
 import json
 import os
 import re
 import shutil
 import subprocess
-import sys
-import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -47,7 +46,9 @@ def ffmpeg_bin():
 
 
 def load_audio(path):
-    raw = subprocess.run([ffmpeg_bin(), "-v", "quiet", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    raw = subprocess.run(
+        [ffmpeg_bin(), "-v", "quiet", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True
+    ).stdout
     return np.frombuffer(raw, dtype=np.float32)
 
 
@@ -60,7 +61,16 @@ def metadata_text(path):
     tags = {}
     for line in err.splitlines():
         m = re.match(r"^\s{4,}([A-Za-z_]+)\s*:\s*(.+)$", line)
-        if m and m.group(1).lower() not in ("encoder", "duration", "major_brand", "minor_version", "compatible_brands", "handler_name", "vendor_id", "creation_time"):
+        if m and m.group(1).lower() not in (
+            "encoder",
+            "duration",
+            "major_brand",
+            "minor_version",
+            "compatible_brands",
+            "handler_name",
+            "vendor_id",
+            "creation_time",
+        ):
             tags[m.group(1).lower()] = m.group(2).strip()
     p = Path(path)
     return tags, f"{p.parent.name} {p.stem}".replace("_", " ")
@@ -134,13 +144,65 @@ def pitch_hz(wav):
 
 # ---------- names ----------
 NAME = r"([A-ZÄÖÜ][a-zäöüß]+(?:[- ][A-ZÄÖÜ][a-zäöüß]+)?)"
-STOP = {"Ich", "Und", "Das", "Die", "Der", "Wir", "Sie", "Es", "Er", "Hallo", "Danke", "Ja", "Nein", "Also", "Heute", "Hier",
-        "Willkommen", "Herzlich", "Guten", "Tag", "Morgen", "Abend", "Mal", "Okay", "So", "Na", "Gut", "Genau", "Folge", "Podcast",
-        "Thank", "Thanks", "Hello", "Welcome", "The", "And", "Yes", "No", "Well", "Today", "Most", "Wanted", "Interview", "Take"}
-SELF = [r"\bich bin (?:die |der )?" + NAME, r"\bmein name ist " + NAME, r"\bich hei(?:ß|ss)e " + NAME, r"\bhier (?:ist|spricht) " + NAME,
-        r"\bI'?m " + NAME, r"\bmy name is " + NAME, r"\bthis is " + NAME]
-GUEST = [r"\b(?:zu gast (?:ist|sind)|bei mir (?:ist|zu gast ist)|begrüße|begrüßen|willkommen,?)\s+(?:heute\s+)?(?:die |der |den )?" + NAME,
-         r"\b(?:joining me|my guest(?: today)? is|welcome,?)\s+" + NAME]
+STOP = {
+    "Ich",
+    "Und",
+    "Das",
+    "Die",
+    "Der",
+    "Wir",
+    "Sie",
+    "Es",
+    "Er",
+    "Hallo",
+    "Danke",
+    "Ja",
+    "Nein",
+    "Also",
+    "Heute",
+    "Hier",
+    "Willkommen",
+    "Herzlich",
+    "Guten",
+    "Tag",
+    "Morgen",
+    "Abend",
+    "Mal",
+    "Okay",
+    "So",
+    "Na",
+    "Gut",
+    "Genau",
+    "Folge",
+    "Podcast",
+    "Thank",
+    "Thanks",
+    "Hello",
+    "Welcome",
+    "The",
+    "And",
+    "Yes",
+    "No",
+    "Well",
+    "Today",
+    "Most",
+    "Wanted",
+    "Interview",
+    "Take",
+}
+SELF = [
+    r"\bich bin (?:die |der )?" + NAME,
+    r"\bmein name ist " + NAME,
+    r"\bich hei(?:ß|ss)e " + NAME,
+    r"\bhier (?:ist|spricht) " + NAME,
+    r"\bI'?m " + NAME,
+    r"\bmy name is " + NAME,
+    r"\bthis is " + NAME,
+]
+GUEST = [
+    r"\b(?:zu gast (?:ist|sind)|bei mir (?:ist|zu gast ist)|begrüße|begrüßen|willkommen,?)\s+(?:heute\s+)?(?:die |der |den )?" + NAME,
+    r"\b(?:joining me|my guest(?: today)? is|welcome,?)\s+" + NAME,
+]
 
 
 def clean(n):
@@ -187,26 +249,29 @@ def name_votes(segs, seg_spk, voices, hints, meta):
         prv = next((seg_spk[j] for j in range(i - 1, max(-1, i - 4), -1) if seg_spk[j] != spk), None)
         for pat in SELF:
             for m in re.finditer(pat, txt, re.I):
-                add(spk, m.group(1), 3, f'says “{m.group(0)}”')
+                add(spk, m.group(1), 3, f"says “{m.group(0)}”")
         for pat in GUEST:
             for m in re.finditer(pat, txt, re.I):
-                add(nxt, m.group(1), 1.5, f'introduced as guest: “{m.group(0)}”')
+                add(nxt, m.group(1), 1.5, f"introduced as guest: “{m.group(0)}”")
         m = re.match(r"^(?:danke|vielen dank|thanks|thank you)[, ]+" + NAME, txt, re.I)
         if m:
-            add(prv, m.group(1), 2, f'thanked: “{m.group(0)}”')
+            add(prv, m.group(1), 2, f"thanked: “{m.group(0)}”")
         m = re.match(r"^" + NAME + r",\s", txt)
         if m and clean(m.group(1)) and "?" in txt:
-            add(nxt, m.group(1), 2, f'asked: “{txt[:60]}”')
+            add(nxt, m.group(1), 2, f"asked: “{txt[:60]}”")
         for m in re.finditer(r",\s*" + NAME + r"\s*\?", txt):
             if clean(m.group(1)):
-                add(nxt, m.group(1), 1.5, f'asked: “…{m.group(0)}”')
+                add(nxt, m.group(1), 1.5, f"asked: “…{m.group(0)}”")
 
     # metadata roles: "Gast: X", "Host: X", "Moderation: X"
     questions = defaultdict(int)
     for i, s in enumerate(segs):
         questions[seg_spk[i]] += s.get("text", "").count("?")
     host = max(voices, key=lambda v: questions[v]) if voices else None
-    for role, w_host in ((r"(?:host|moderation|moderator(?:in)?|mod)\s*:\s*" + NAME, True), (r"(?:gast|guest|interviewpartner(?:in)?)\s*:\s*" + NAME, False)):
+    for role, w_host in (
+        (r"(?:host|moderation|moderator(?:in)?|mod)\s*:\s*" + NAME, True),
+        (r"(?:gast|guest|interviewpartner(?:in)?)\s*:\s*" + NAME, False),
+    ):
         for m in re.finditer(role, meta_text, re.I):
             target = host if w_host else next((v for v in voices if v != host), None)
             add(target, m.group(1), 1.5, f"file info: “{m.group(0)}”")
@@ -234,7 +299,7 @@ def main():
     us = units(segs)
     emb, weights = [], []
     for s, e in us:
-        piece = wav[int(s * SR): int(e * SR)]
+        piece = wav[int(s * SR) : int(e * SR)]
         emb.append(enc.embed_utterance(piece) if len(piece) > SR * 0.5 else None)
         weights.append(e - s)
     keep = [i for i, v in enumerate(emb) if v is not None]
@@ -268,17 +333,19 @@ def main():
             used.add(n)
     speakers = []
     for v in voices:
-        mine = np.concatenate([wav[int(s * SR): int(e * SR)] for s, e, spk in unit_spk if spk == v][:40] or [np.zeros(1, np.float32)])
+        mine = np.concatenate([wav[int(s * SR) : int(e * SR)] for s, e, spk in unit_spk if spk == v][:40] or [np.zeros(1, np.float32)])
         hz = pitch_hz(mine)
-        speakers.append({
-            "id": v,
-            "name": names.get(v),
-            "evidence": why[v].get(names.get(v), [])[:3] if names.get(v) else [],
-            "seconds": round(sum(e - s for s, e, spk in unit_spk if spk == v), 1),
-            "pitchHz": round(hz) if hz else None,
-            "voice": None if not hz else ("lower voice" if hz < 160 else "higher voice"),
-            "host": v == host and len(voices) > 1,
-        })
+        speakers.append(
+            {
+                "id": v,
+                "name": names.get(v),
+                "evidence": why[v].get(names.get(v), [])[:3] if names.get(v) else [],
+                "seconds": round(sum(e - s for s, e, spk in unit_spk if spk == v), 1),
+                "pitchHz": round(hz) if hz else None,
+                "voice": None if not hz else ("lower voice" if hz < 160 else "higher voice"),
+                "host": v == host and len(voices) > 1,
+            }
+        )
     tmp = a.out + ".tmp"
     json.dump({"speakers": speakers, "segments": out_segments}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
     os.replace(tmp, a.out)

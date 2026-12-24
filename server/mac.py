@@ -1,4 +1,5 @@
 """What only macOS can do: its folder dialog and showing a file in the Finder."""
+
 from __future__ import annotations
 
 import subprocess

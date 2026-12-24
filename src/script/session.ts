@@ -2,7 +2,7 @@
 // Views never call each other after a change; they are redrawn through the hooks set in main.ts.
 import type { Editor } from "@tiptap/core";
 import { EditorState } from "@tiptap/pm/state";
-import { load, save, type Script, type State } from "../store";
+import { load, type Script, type State, save } from "../store";
 import { $, uid } from "../util";
 import { createEditor } from "./editor";
 

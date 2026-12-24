@@ -1,6 +1,6 @@
 // Comments beside the page. Each is anchored in the text by a mark that carries its id.
 import type { Node as PMNode } from "@tiptap/pm/model";
-import { save, type Comment } from "../store";
+import { type Comment, save } from "../store";
 import { $, esc, pad, uid } from "../util";
 import { active, editor, state } from "./session";
 

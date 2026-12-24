@@ -46,9 +46,10 @@ export interface State {
 
 const KEY = "scripttopod.state.v1";
 
-export function normalize(s: any): State | null {
-  if (!s || !Array.isArray(s.scripts)) return null;
-  return { sidebar: true, folders: [], activeId: null, ...s };
+export function normalize(saved: unknown): State | null {
+  const s = saved as Partial<State> | null;
+  if (!Array.isArray(s?.scripts)) return null;
+  return { sidebar: true, folders: [], activeId: null, ...s, scripts: s.scripts };
 }
 
 export function load(): State {

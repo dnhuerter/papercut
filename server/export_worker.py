@@ -21,6 +21,7 @@ Timeline rules
 - Each recording (and each speaker within it) gets its own track.
 - The AAF embeds the full recordings, so both edges of every clip can be extended.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -123,7 +124,7 @@ def wav_params(path: Path):
     try:
         with open_wav(path) as w:
             return w.getframerate(), w.getsampwidth(), w.getnchannels(), w.getnframes()
-    except Exception:
+    except (wave.Error, EOFError, OSError):
         return None
 
 
@@ -133,8 +134,11 @@ def convert(ff: str, src: str, dest: Path, channels: int) -> None:
     if p and p[0] == RATE and p[1] == WIDTH and p[2] == channels:
         shutil.copyfile(src, dest)  # already right: keep it bit for bit
         return
-    r = subprocess.run([ff, "-v", "error", "-y", "-i", src, "-vn", "-ar", str(RATE), "-ac", str(channels),
-                        "-c:a", "pcm_s24le", "-rf64", "auto", str(dest)], capture_output=True, text=True)
+    r = subprocess.run(
+        [ff, "-v", "error", "-y", "-i", src, "-vn", "-ar", str(RATE), "-ac", str(channels), "-c:a", "pcm_s24le", "-rf64", "auto", str(dest)],
+        capture_output=True,
+        text=True,
+    )
     if r.returncode:
         raise ValueError(f"Could not convert {Path(src).name}: {r.stderr.strip()[:300]}")
 
@@ -185,19 +189,21 @@ def timeline(items: list, srcs: dict):
         key = (it["source"], it.get("speaker") or None)
         if key not in lanes:
             spk = speaker_label(it.get("speaker"))
-            lanes[key] = {"name": Path(s["name"]).stem + (f" · {spk}" if spk else ""), "source": it["source"],
-                          "channels": s["channels"]}
+            lanes[key] = {"name": Path(s["name"]).stem + (f" · {spk}" if spk else ""), "source": it["source"], "channels": s["channels"]}
         parts = it.get("parts") or []
         for a, b in parts:
             start, end = round(float(a) * RATE), round(float(b) * RATE)
             if end > s["frames"]:
-                warnings.append(f"Clip {clip_no} ({short(it.get('text', ''), 40)}) ends "
-                                f"{(end - s['frames']) / RATE:.2f} s after the end of {s['name']}; shortened.")
+                warnings.append(
+                    f"Clip {clip_no} ({short(it.get('text', ''), 40)}) ends "
+                    f"{(end - s['frames']) / RATE:.2f} s after the end of {s['name']}; shortened."
+                )
                 end = s["frames"]
             if end - start <= 0:
                 continue
-            events.append({"pos": pos, "length": end - start, "source": it["source"], "start": start,
-                           "lane": key, "clip": clip_no, "text": it.get("text", "")})
+            events.append(
+                {"pos": pos, "length": end - start, "source": it["source"], "start": start, "lane": key, "clip": clip_no, "text": it.get("text", "")}
+            )
             pos += end - start
     total = pos
     if not events:
@@ -225,27 +231,14 @@ def find_repeats(events: list, srcs: dict):
                 warnings.append(
                     f"Used twice: clip {e['clip']} and clip {f['clip']} share {ov / RATE:.1f} s of "
                     f"{srcs[e['source']]['name']} (from {hms(max(e['start'], f['start']) / RATE, False)}). "
-                    f"\u201c{short(f['text'], 50)}\u201d")
+                    f"\u201c{short(f['text'], 50)}\u201d"
+                )
     return repeats, warnings
 
 
-# ---------- plan ----------
-def build(plan: dict) -> dict:
-    ff = plan["ffmpeg"]
-    out = Path(plan["out"])
-    title = plan.get("title") or "Rough cut"
-    items = plan["items"]
-    clips = [it for it in items if it.get("type") == "clip"]
-    if not clips:
-        raise ValueError("The script contains no clips yet. Drag passages from a recording into it first.")
-    out.mkdir(parents=True, exist_ok=True)
-    media = out / ".media"
-    media.mkdir(exist_ok=True)
-    warnings: list[str] = []
-    checks: dict[str, str] = {}
-
-    # sources, in order of first use
-    step("Reading recordings")
+# ---------- steps of the export ----------
+def read_sources(ff: str, clips: list) -> dict:
+    """The recordings the script uses, in order of first use."""
     srcs: dict[str, dict] = {}
     for it in clips:
         if it["source"] in srcs:
@@ -255,13 +248,18 @@ def build(plan: dict) -> dict:
         info = probe(ff, it["source"])
         info["channels"] = min(2, max(1, info["channels"]))
         srcs[it["source"]] = {"name": it.get("name") or Path(it["source"]).name, "path": it["source"], **info}
+    return srcs
 
+
+def check_space(srcs: dict, out: Path) -> None:
     need = sum((s["declared"] or 0) * RATE * WIDTH * s["channels"] for s in srcs.values()) * 2.2
     free = shutil.disk_usage(out).free
     if need + SPARE > free:
-        raise ValueError(f"Not enough disk space: the export needs about {need / 1024**3:.1f} GB, "
-                         f"{free / 1024**3:.1f} GB are free.")
+        raise ValueError(f"Not enough disk space: the export needs about {need / 1024**3:.1f} GB, {free / 1024**3:.1f} GB are free.")
 
+
+def convert_sources(ff: str, srcs: dict, media: Path) -> None:
+    """Every recording as a 48 kHz WAV; adds its path and its real length to srcs."""
     for i, s in enumerate(srcs.values(), 1):
         step(f"Converting recording {i} of {len(srcs)}: {s['name']}")
         s["wav"] = media / f"{i:02d}.wav"
@@ -272,57 +270,52 @@ def build(plan: dict) -> dict:
         s["frames"] = params[3]
         s["decoded"] = s["frames"] / RATE
 
-    # drift: header length vs what actually decodes, and resampling
-    drift = []
+
+def check_drift(srcs: dict):
+    """Header length vs what actually decodes, and resampling."""
+    warnings: list[str] = []
     for s in srcs.values():
         if s["declared"] is not None and abs(s["declared"] - s["decoded"]) > DRIFT_WARN:
             diff = s["decoded"] - s["declared"]
-            drift.append(s["name"])
             warnings.append(
                 f"Drift: {s['name']} says it is {hms(s['declared'])} long but decodes to {hms(s['decoded'])} "
                 f"({diff:+.3f} s). Players that trust the header can drift by up to that much towards the end. "
-                "The export uses the decoded audio, the same as the transcript.")
+                "The export uses the decoded audio, the same as the transcript."
+            )
     resampled = [f"{s['name']} ({s['rate']} Hz)" for s in srcs.values() if s["rate"] != RATE]
-    checks["drift"] = (f"warning: {len(drift)} recording(s) with a length mismatch" if drift
-                       else "ok: every recording decodes to its stated length")
-    if resampled:
-        checks["sample_rate"] = "converted to 48 kHz, sample-exact: " + ", ".join(resampled)
-    else:
-        checks["sample_rate"] = "ok: every recording is 48 kHz"
+    checks = {
+        "drift": (
+            f"warning: {len(warnings)} recording(s) with a length mismatch" if warnings else "ok: every recording decodes to its stated length"
+        ),
+        "sample_rate": ("converted to 48 kHz, sample-exact: " + ", ".join(resampled) if resampled else "ok: every recording is 48 kHz"),
+    }
+    return checks, warnings
 
-    # duplicates: the same audio under two names
-    step("Checking for duplicates")
+
+def find_same_audio(srcs: dict) -> list:
+    """Names of recordings that hold exactly the same audio, one warning per group."""
     by_hash: dict[str, list[str]] = {}
     for s in srcs.values():
-        s["hash"] = pcm_hash(s["wav"])
-        by_hash.setdefault(s["hash"], []).append(s["name"])
-    same = [names for names in by_hash.values() if len(names) > 1]
-    for names in same:
-        warnings.append("Duplicate recording: " + " and ".join(names) + " contain exactly the same audio.")
+        by_hash.setdefault(pcm_hash(s["wav"]), []).append(s["name"])
+    return ["Duplicate recording: " + " and ".join(names) + " contain exactly the same audio." for names in by_hash.values() if len(names) > 1]
 
-    # events on the timeline
-    events, texts, lanes, lane_keys, total, tl_warnings = timeline(items, srcs)
-    warnings += tl_warnings
 
-    # duplicates: the same passage used twice in the script
-    repeats, rp_warnings = find_repeats(events, srcs)
-    warnings += rp_warnings
-    checks["duplicates"] = ("warning: " + "; ".join(
-        x for x in [f"{len(repeats)} passage(s) used twice" if repeats else "",
-                    f"{len(same)} duplicate recording(s)" if same else ""] if x)
-        if repeats or same else "ok: no passage used twice, no duplicate recordings")
+def duplicates_check(repeats: int, same: int) -> str:
+    found = []
+    if repeats:
+        found.append(f"{repeats} passage(s) used twice")
+    if same:
+        found.append(f"{same} duplicate recording(s)")
+    return "warning: " + "; ".join(found) if found else "ok: no passage used twice, no duplicate recordings"
 
-    base = safe(title)
-    files: dict[str, str] = {}
 
-    # one WAV per track, all exactly `total` samples long
-    step("Writing tracks")
-    tracks_dir = out / "Tracks"
-    tracks_dir.mkdir(exist_ok=True)
+def write_tracks(folder: Path, srcs: dict, lanes: dict, lane_keys: list, events: list, total: int) -> None:
+    """One WAV per track, all exactly `total` samples long."""
+    folder.mkdir(exist_ok=True)
     for k in lane_keys:
         lane = lanes[k]
         ch = lane["channels"]
-        path = tracks_dir / f"{lane['no']:02d} {safe(lane['name'])}.wav"
+        path = folder / f"{lane['no']:02d} {safe(lane['name'])}.wav"
         with wave.open(str(path), "wb") as w, open_wav(srcs[lane["source"]]["wav"]) as r:
             w.setparams((ch, WIDTH, RATE, 0, "NONE", "not compressed"))
             cur = 0
@@ -335,12 +328,12 @@ def build(plan: dict) -> dict:
             silence(w, (total - cur) * ch)
         lane["file"] = str(path)
 
-    # mix: everything in a row, stereo
-    step("Writing the mix")
-    mix = out / f"{base} - Mix.wav"
+
+def write_mix(path: Path, srcs: dict, events: list, total: int) -> None:
+    """Everything in a row, stereo."""
     readers = {}
     try:
-        with wave.open(str(mix), "wb") as w:
+        with wave.open(str(path), "wb") as w:
             w.setparams((2, WIDTH, RATE, 0, "NONE", "not compressed"))
             cur = 0
             for e in events:
@@ -352,41 +345,83 @@ def build(plan: dict) -> dict:
     finally:
         for r in readers.values():
             r.close()
-    files["mix"] = str(mix)
 
-    # AAF
-    aaf_path = out / f"{base}.aaf"
+
+def load_aaf2():
     try:
-        import aaf2  # noqa: F401
+        import aaf2
     except ImportError:
-        aaf2 = None
-    if aaf2 is None:
-        checks["aaf"] = "skipped: pyaaf2 is not installed (run the setup again)"
-        warnings.append("No AAF written: pyaaf2 is missing. Run 'Setup ScriptToPod.command' once, then export again. "
-                        "The track WAVs are there and line up from 00:00:00.")
-    else:
-        step("Writing the AAF")
-        write_aaf(aaf2, aaf_path, title, srcs, lanes, lane_keys, events, total)
-        files["aaf"] = str(aaf_path)
+        return None
+    return aaf2
 
-    # verify: every track, the mix and the AAF are exactly the same length
-    step("Checking")
-    lengths = {lanes[k]["name"]: wav_params(Path(lanes[k]["file"]))[3] for k in lane_keys}
-    lengths["Mix"] = wav_params(mix)[3]
-    if files.get("aaf"):
-        with aaf2.open(str(aaf_path), "r") as f:
-            comp = next(f.content.compositionmobs())
-            for slot in comp.slots:
-                lengths[f"AAF · {slot.name}"] = slot.segment.length
-            embedded = len(list(f.content.essencedata))
-        if embedded != len(srcs):
-            raise ValueError("AAF check failed: not every recording is embedded.")
-        checks["aaf"] = f"ok: {len(lane_keys)} track(s), {len(srcs)} recording(s) embedded in full"
+
+def aaf_lengths(aaf2, path: Path, recordings: int) -> dict:
+    """Reads the finished AAF back: the length of every track in it."""
+    with aaf2.open(str(path), "r") as f:
+        comp = next(f.content.compositionmobs())
+        lengths = {f"AAF \u00b7 {slot.name}": slot.segment.length for slot in comp.slots}
+        embedded = len(list(f.content.essencedata))
+    if embedded != recordings:
+        raise ValueError("AAF check failed: not every recording is embedded.")
+    return lengths
+
+
+def check_sync(lengths: dict, total: int) -> str:
     off = {k: v for k, v in lengths.items() if v != total}
     if off:
         raise ValueError("Track check failed, lengths differ: " + ", ".join(f"{k} {v}" for k, v in off.items()))
-    checks["sync"] = f"ok: tracks, mix and AAF ({len(lengths)} in all) are exactly {total} samples ({hms(total / RATE)}) long"
+    return f"ok: tracks, mix and AAF ({len(lengths)} in all) are exactly {total} samples ({hms(total / RATE)}) long"
 
+
+# ---------- the export ----------
+def build(plan: dict) -> dict:
+    out = Path(plan["out"])
+    title = plan.get("title") or "Rough cut"
+    clips = [it for it in plan["items"] if it.get("type") == "clip"]
+    if not clips:
+        raise ValueError("The script contains no clips yet. Drag passages from a recording into it first.")
+    media = out / ".media"
+    media.mkdir(parents=True, exist_ok=True)
+
+    step("Reading recordings")
+    srcs = read_sources(plan["ffmpeg"], clips)
+    check_space(srcs, out)
+    convert_sources(plan["ffmpeg"], srcs, media)
+    checks, warnings = check_drift(srcs)
+
+    step("Checking for duplicates")
+    same = find_same_audio(srcs)
+    events, texts, lanes, lane_keys, total, timeline_warnings = timeline(plan["items"], srcs)
+    repeats, repeat_warnings = find_repeats(events, srcs)
+    warnings += same + timeline_warnings + repeat_warnings
+    checks["duplicates"] = duplicates_check(len(repeats), len(same))
+
+    step("Writing tracks")
+    write_tracks(out / "Tracks", srcs, lanes, lane_keys, events, total)
+    step("Writing the mix")
+    mix = out / f"{safe(title)} - Mix.wav"
+    write_mix(mix, srcs, events, total)
+    files = {"mix": str(mix)}
+    lengths = {lanes[k]["name"]: wav_params(Path(lanes[k]["file"]))[3] for k in lane_keys}
+    lengths["Mix"] = wav_params(mix)[3]
+
+    aaf2 = load_aaf2()
+    if aaf2:
+        step("Writing the AAF")
+        aaf_path = out / f"{safe(title)}.aaf"
+        write_aaf(aaf2, aaf_path, title, srcs, lanes, lane_keys, events, total)
+        files["aaf"] = str(aaf_path)
+        lengths.update(aaf_lengths(aaf2, aaf_path, len(srcs)))
+        checks["aaf"] = f"ok: {len(lane_keys)} track(s), {len(srcs)} recording(s) embedded in full"
+    else:
+        checks["aaf"] = "skipped: pyaaf2 is not installed (run the setup again)"
+        warnings.append(
+            "No AAF written: pyaaf2 is missing. Run 'Setup ScriptToPod.command' once, then export again. "
+            "The track WAVs are there and line up from 00:00:00."
+        )
+
+    step("Checking")
+    checks["sync"] = check_sync(lengths, total)
     shutil.rmtree(media, ignore_errors=True)
 
     result = {
@@ -394,16 +429,14 @@ def build(plan: dict) -> dict:
         "folder": str(out),
         "duration": total / RATE,
         "files": files,
-        "tracks": [{"no": lanes[k]["no"], "name": lanes[k]["name"], "file": lanes[k]["file"],
-                    "channels": lanes[k]["channels"]} for k in lane_keys],
+        "tracks": [{key: lanes[k][key] for key in ("no", "name", "file", "channels")} for k in lane_keys],
         "clips": len(clips),
         "regions": len(events),
         "gaps": len(texts),
         "checks": checks,
         "warnings": warnings,
     }
-    report = cut_list(result, srcs, lanes, events, texts)
-    (out / "Cut list.txt").write_text(report, "utf-8")
+    (out / "Cut list.txt").write_text(cut_list(result, srcs, lanes, events, texts), "utf-8")
     files["cutlist"] = str(out / "Cut list.txt")
     (out / "export.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf-8")
     return result
@@ -458,9 +491,14 @@ def write_aaf(aaf2, path: Path, title: str, srcs, lanes, lane_keys, events, tota
 
 
 def cut_list(result, srcs, lanes, events, texts) -> str:
-    L = [f"{result['title']} - rough cut", f"Exported {time.strftime('%Y-%m-%d %H:%M')} by ScriptToPod", "",
-         f"Length {hms(result['duration'])}  ·  48 kHz / 24-bit  ·  {len(result['tracks'])} track(s)  ·  "
-         f"{result['clips']} clip(s)  ·  {result['gaps']} gap(s) for script text", ""]
+    L = [
+        f"{result['title']} - rough cut",
+        f"Exported {time.strftime('%Y-%m-%d %H:%M')} by ScriptToPod",
+        "",
+        f"Length {hms(result['duration'])}  ·  48 kHz / 24-bit  ·  {len(result['tracks'])} track(s)  ·  "
+        f"{result['clips']} clip(s)  ·  {result['gaps']} gap(s) for script text",
+        "",
+    ]
     L.append("FILES")
     if result["files"].get("aaf"):
         L.append(f"  {Path(result['files']['aaf']).name}  (open in Pro Tools, Logic, Nuendo, Resolve ...; recordings embedded in full)")
@@ -481,9 +519,11 @@ def cut_list(result, srcs, lanes, events, texts) -> str:
         s = srcs[x["source"]]
         head = f"clip {x['clip']}" if x["clip"] != last_clip else "  cut"
         last_clip = x["clip"]
-        L.append(f"  {hms(pos / RATE)}  {x['length'] / RATE:7.2f}s  {head:>7}  {lanes[x['lane']]['no']:02d} "
-                 f"{s['name']}  {hms(x['start'] / RATE)} -> {hms((x['start'] + x['length']) / RATE)}"
-                 + (f"  \u201c{short(x['text'], 50)}\u201d" if head.startswith("clip") else ""))
+        L.append(
+            f"  {hms(pos / RATE)}  {x['length'] / RATE:7.2f}s  {head:>7}  {lanes[x['lane']]['no']:02d} "
+            f"{s['name']}  {hms(x['start'] / RATE)} -> {hms((x['start'] + x['length']) / RATE)}"
+            + (f"  \u201c{short(x['text'], 50)}\u201d" if head.startswith("clip") else "")
+        )
     return "\n".join(L) + "\n"
 
 

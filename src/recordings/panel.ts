@@ -52,7 +52,8 @@ export function toggleSources(show = !view().open) {
   const v = view();
   if (show === v.open) return;
   v.open = show;
-  if (show) v.width = SPLIT; // always opens as a true split screen
+  if (show)
+    v.width = SPLIT; // always opens as a true split screen
   else {
     v.full = false;
     audio.pause();
@@ -147,22 +148,25 @@ const KEYS: Record<string, () => void> = {
 };
 
 function onKey(e: KeyboardEvent) {
-  const mod = e.metaKey || e.ctrlKey;
   const key = e.key.toLowerCase();
-  if (mod && key === "j") {
-    e.preventDefault();
-    return e.shiftKey ? toggleFull() : toggleSources();
-  }
-  if (!view().open || !open) return;
+  if (e.metaKey || e.ctrlKey) return onCommandKey(e, key);
   const target = e.target as HTMLElement;
-  if (mod && key === "enter" && open.selection) {
-    e.preventDefault();
-    return insertSelection();
-  }
-  if (target.matches?.("input, textarea, [contenteditable='true'], .ProseMirror")) return;
+  if (!view().open || !open || target.matches?.("input, textarea, [contenteditable='true'], .ProseMirror")) return;
   if (key === "escape" && view().full) return toggleFull();
-  const action = KEYS[/^arrow/.test(key) && e.altKey ? `alt+${key}` : key];
-  if (!action || mod || !(target.closest?.("#sources") || target === document.body)) return;
+  const action = KEYS[key.startsWith("arrow") && e.altKey ? `alt+${key}` : key];
+  if (!action || !(target.closest?.("#sources") || target === document.body)) return;
   e.preventDefault();
   action();
+}
+
+/** ⌘J, ⇧⌘J and ⌘↵ also work while writing. */
+function onCommandKey(e: KeyboardEvent, key: string) {
+  if (key === "j") {
+    e.preventDefault();
+    if (e.shiftKey) toggleFull();
+    else toggleSources();
+  } else if (key === "enter" && view().open && open?.selection) {
+    e.preventDefault();
+    insertSelection();
+  }
 }

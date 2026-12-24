@@ -1,9 +1,9 @@
 // Shared by the browser tests: PASS/FAIL lines, the browser, and the clips in the open script.
-const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { chromium } = require(process.env.PLAYWRIGHT || "playwright");
 
 let failed = 0;
-const ok = (name, cond, extra = '') => {
-  console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  · ' + extra : ''}`);
+const ok = (name, cond, extra = "") => {
+  console.log(`${cond ? "PASS" : "FAIL"}  ${name}${extra ? `  · ${extra}` : ""}`);
   if (!cond) failed++;
 };
 const skip = (name, why) => console.log(`SKIP  ${name}  · ${why}`);
@@ -12,12 +12,12 @@ const skip = (name, why) => console.log(`SKIP  ${name}  · ${why}`);
 async function openApp(options = {}) {
   const browser = await chromium.launch({
     ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
-    args: ['--autoplay-policy=no-user-gesture-required'],
+    args: ["--autoplay-policy=no-user-gesture-required"],
   });
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, ...options });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(process.env.STP_URL || 'http://127.0.0.1:8790/');
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(process.env.STP_URL || "http://127.0.0.1:8790/");
   await page.waitForTimeout(1000);
   return { browser, page, errors };
 }
@@ -26,7 +26,7 @@ const clips = (page) =>
   page.evaluate(() => {
     const found = [];
     window.__stp.editor.state.doc.descendants((n, pos) => {
-      if (n.type.name === 'clip') found.push({ pos, ...n.attrs });
+      if (n.type.name === "clip") found.push({ pos, ...n.attrs });
     });
     return found;
   });
@@ -34,9 +34,9 @@ const clips = (page) =>
 /** Ends the run: a crash counts as a failure, too. */
 function run(test) {
   test()
-    .catch((e) => ok('test runs to the end', false, e.stack))
+    .catch((e) => ok("test runs to the end", false, e.stack))
     .finally(() => {
-      console.log(failed ? `${failed} failed` : 'all passed');
+      console.log(failed ? `${failed} failed` : "all passed");
       process.exit(failed ? 1 : 0);
     });
 }

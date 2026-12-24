@@ -3,6 +3,7 @@
 Run with a Python that has openai-whisper installed (the setup script creates one in .venv):
     <python> server/whisper_worker.py <audio> <out.json> [--model small] [--models-dir DIR] [--language de]
 """
+
 import argparse
 import json
 import os
@@ -38,7 +39,7 @@ try:
     import certifi
 
     os.environ.setdefault("SSL_CERT_FILE", certifi.where())
-except Exception:  # noqa: BLE001
+except ImportError:
     pass
 
 import whisper  # noqa: E402

@@ -94,16 +94,19 @@ async function audioMarks(html: string): Promise<string> {
   for (const m of found) {
     const raw = m[1].replace(/&amp;/g, "&").trim();
     const path = raw.startsWith("/") || raw.startsWith("~") || !home ? raw : `${home}/${raw}`;
-    if (!recs.has(path))
-      recs.set(path, await api.recording(path).catch(() => null));
+    if (!recs.has(path)) recs.set(path, await api.recording(path).catch(() => null));
     const rec = recs.get(path);
     if (!rec) continue;
-    const start = seconds(m[2]), end = seconds(m[3]);
+    const start = seconds(m[2]),
+      end = seconds(m[3]);
     const words = (rec.transcript?.words || []).filter((w) => w[2] > start && w[1] < end);
     const spks = new Set(words.map((w) => w[3]).filter(Boolean));
     const attrs = {
-      source: rec.path, name: rec.name, start, end,
-      text: words.map((w) => w[0]).join(" ") || "♪ " + rec.name,
+      source: rec.path,
+      name: rec.name,
+      start,
+      end,
+      text: words.map((w) => w[0]).join(" ") || `♪ ${rec.name}`,
       speaker: spks.size === 1 ? [...spks][0] : null,
       segments: null,
       meta: { id: uid() },

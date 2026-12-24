@@ -1,4 +1,5 @@
 """Transcripts: finding them, reading them as a flat word list, and searching them."""
+
 from __future__ import annotations
 
 import glob
@@ -23,7 +24,7 @@ def transcript_path(p: Path) -> Path | None:
     if own.exists():
         return own
     for c in sorted(p.parent.glob(f"{glob.escape(p.stem)}*.json")):
-        if re.fullmatch(r"(-[0-9a-f]{6,64})?", c.stem[len(p.stem):]):
+        if re.fullmatch(r"(-[0-9a-f]{6,64})?", c.stem[len(p.stem) :]):
             return c
     return None
 
@@ -41,8 +42,9 @@ def load_transcript(p: Path) -> dict | None:
 def segment_words(segment: dict) -> list[list]:
     speaker = segment.get("speaker")
     if segment.get("words"):
-        return [[w.get("word", "").strip(), round(w["start"], 3), round(w["end"], 3), speaker]
-                for w in segment["words"] if "start" in w and "end" in w]
+        return [
+            [w.get("word", "").strip(), round(w["start"], 3), round(w["end"], 3), speaker] for w in segment["words"] if "start" in w and "end" in w
+        ]
     # no word timings: spread the words evenly
     texts = (segment.get("text") or "").split()
     if not texts:
@@ -69,7 +71,7 @@ def phrase_positions(plain: list[str], phrase: list[str]) -> list[int]:
     """Where the words follow each other; the last one may be unfinished."""
     *whole, last = phrase
     n = len(whole)
-    return [i for i in range(len(plain) - n) if plain[i:i + n] == whole and plain[i + n].startswith(last)]
+    return [i for i in range(len(plain) - n) if plain[i : i + n] == whole and plain[i + n].startswith(last)]
 
 
 def search_transcripts(folder: Path, query: str) -> dict:
@@ -83,7 +85,7 @@ def search_transcripts(folder: Path, query: str) -> dict:
         scanned += 1
         words, plain = searchable(p)
         for i in phrase_positions(plain, phrase):
-            text = " ".join(w[0] for w in words[max(0, i - CONTEXT): i + len(phrase) + CONTEXT])
+            text = " ".join(w[0] for w in words[max(0, i - CONTEXT) : i + len(phrase) + CONTEXT])
             hits.append({"path": str(p), "name": p.name, "t": words[i][1], "text": text})
             if len(hits) >= SEARCH_LIMIT:
                 return {"hits": hits, "scanned": scanned, "more": True}
@@ -92,5 +94,8 @@ def search_transcripts(folder: Path, query: str) -> dict:
 
 def list_transcripts(folder: Path) -> list[dict]:
     """Every transcribed recording, with its subfolder."""
-    return [{"path": str(p), "name": p.name, "folder": "" if p.parent == folder else str(p.parent.relative_to(folder))}
-            for p in audio_files(folder) if transcript_path(p)]
+    return [
+        {"path": str(p), "name": p.name, "folder": "" if p.parent == folder else str(p.parent.relative_to(folder))}
+        for p in audio_files(folder)
+        if transcript_path(p)
+    ]

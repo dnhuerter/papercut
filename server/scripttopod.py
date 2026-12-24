@@ -6,6 +6,7 @@ Binds to 127.0.0.1, and only accepts requests from this machine.
 
     python3 server/scripttopod.py            # http://127.0.0.1:8790
 """
+
 from __future__ import annotations
 
 import json
@@ -50,8 +51,14 @@ class Refused(Exception):
 
 # ---------- answers: each gets the request's parameters and returns JSON ----------
 def get_health(_) -> dict:
-    return {"ok": True, "whisper": bool(whisper_setup()), "ffmpeg": bool(audio.ffmpeg()),
-            "roots": [str(r) for r in roots()], "home": str(ROOT), "exports": str(EXPORTS)}
+    return {
+        "ok": True,
+        "whisper": bool(whisper_setup()),
+        "ffmpeg": bool(audio.ffmpeg()),
+        "roots": [str(r) for r in roots()],
+        "home": str(ROOT),
+        "exports": str(EXPORTS),
+    }
 
 
 def get_state(_):
@@ -96,15 +103,25 @@ def get_list(q: dict) -> dict:
 
 def file_entry(p: Path) -> dict:
     info = audio.wav_info(p)  # only the fast way: a folder can hold hundreds of files
-    return {"name": p.name, "path": str(p), "modified": p.stat().st_mtime,
-            "duration": info["frames"] / info["rate"] if info and info["rate"] else None,
-            "transcript": transcripts.transcript_path(p) is not None}
+    return {
+        "name": p.name,
+        "path": str(p),
+        "modified": p.stat().st_mtime,
+        "duration": info["frames"] / info["rate"] if info and info["rate"] else None,
+        "transcript": transcripts.transcript_path(p) is not None,
+    }
 
 
 def get_recording(q: dict) -> dict:
     p = recording_param(q)
-    return {"path": str(p), "name": p.name, "job": jobs.running(str(p)), "duration": audio.duration(p),
-            "transcript": transcripts.load_transcript(p), "markers": read_json(markers_file(p), [])}
+    return {
+        "path": str(p),
+        "name": p.name,
+        "job": jobs.running(str(p)),
+        "duration": audio.duration(p),
+        "transcript": transcripts.load_transcript(p),
+        "markers": read_json(markers_file(p), []),
+    }
 
 
 def get_peaks(q: dict) -> dict:
@@ -280,7 +297,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Refused("Build missing: run npm run build", 404)
             self.send_file(APP, "text/html; charset=utf-8")
         elif url.path.startswith("/scans/"):
-            self.send_picture(url.path[len("/scans/"):])
+            self.send_picture(url.path[len("/scans/") :])
         elif url.path == "/api/audio":
             p = recording_param(self.query(url))
             self.send_file(p, mimetypes.guess_type(p.name)[0] or "application/octet-stream")

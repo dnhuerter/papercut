@@ -1,4 +1,5 @@
 """Length and overview waveform of a recording. WAVs are read directly, everything else through ffmpeg."""
+
 from __future__ import annotations
 
 import array
@@ -117,7 +118,8 @@ def ffmpeg_peaks(p: Path) -> dict:
     try:
         raw = subprocess.run(
             [ffmpeg(), "-v", "quiet", "-i", str(p), "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"],
-            capture_output=True, timeout=600,
+            capture_output=True,
+            timeout=600,
         ).stdout
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"No waveform for {p.name}: {e}", flush=True)

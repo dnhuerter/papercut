@@ -1,9 +1,9 @@
 // Everything around the clips: writing, comments, scripts and folders, browsing recordings,
 // searching and markers. Run it with `npm run test:e2e`.
-const path = require('path');
-const { ok, openApp, run } = require('./lib.cjs');
+const path = require("node:path");
+const { ok, openApp, run } = require("./lib.cjs");
 const REC = process.env.REC;
-const SCRIPT = path.resolve(__dirname, '../examples/demo/signal-and-noise-ep1.docx');
+const SCRIPT = path.resolve(__dirname, "../examples/demo/signal-and-noise-ep1.docx");
 
 run(async () => {
   const { page: p, errors } = await openApp();
@@ -12,101 +12,115 @@ run(async () => {
   const text = (selector) => p.locator(selector).first().textContent();
   const has = (name) => p.evaluate((c) => document.body.classList.contains(c), name);
   /** Waits until a condition in the page holds. */
-  const until = (name, check, arg) => p.waitForFunction(check, arg).then(() => ok(name, true), () => ok(name, false));
+  const until = (name, check, arg) =>
+    p.waitForFunction(check, arg).then(
+      () => ok(name, true),
+      () => ok(name, false),
+    );
 
   // writing
-  await p.click('#emptyNew');
-  await p.keyboard.type('My script');
-  await p.keyboard.press('Enter');
-  await p.waitForSelector('.prose.ProseMirror-focused');
-  await p.keyboard.type('Hello there');
-  await p.keyboard.press('Shift+Home');
+  await p.click("#emptyNew");
+  await p.keyboard.type("My script");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector(".prose.ProseMirror-focused");
+  await p.keyboard.type("Hello there");
+  await p.keyboard.press("Shift+Home");
   await p.click('[data-cmd="bold"]');
-  ok('bold from the toolbar', (await text('.prose strong')) === 'Hello there');
-  await p.selectOption('#styleSelect', '2');
-  ok('heading shows in the outline', (await text('#outline .t')) === 'Hello there');
-  ok('word count', /^4 words/.test(await text('#stats')), await text('#stats'));
+  ok("bold from the toolbar", (await text(".prose strong")) === "Hello there");
+  await p.selectOption("#styleSelect", "2");
+  ok("heading shows in the outline", (await text("#outline .t")) === "Hello there");
+  ok("word count", /^4 words/.test(await text("#stats")), await text("#stats"));
 
   // comments
-  await p.click('#commentBtn');
-  await p.keyboard.type('Louder?');
-  await p.keyboard.press('Control+Enter');
-  ok('comment is saved', (await text('.commentBody')) === 'Louder?' && (await count('.commentAnchor')) === 1);
+  await p.click("#commentBtn");
+  await p.keyboard.type("Louder?");
+  await p.keyboard.press("Control+Enter");
+  ok("comment is saved", (await text(".commentBody")) === "Louder?" && (await count(".commentAnchor")) === 1);
   await p.click('[data-act="resolve"]');
-  ok('comment is resolved', (await count('.commentCard.resolved')) === 1);
+  ok("comment is resolved", (await count(".commentCard.resolved")) === 1);
   await p.click('[data-act="delete"]');
-  ok('comment is deleted with its anchor', (await count('.commentCard')) === 0 && (await count('.commentAnchor')) === 0);
+  ok("comment is deleted with its anchor", (await count(".commentCard")) === 0 && (await count(".commentAnchor")) === 0);
 
   // scripts and folders
-  await p.click('#newFolder');
-  await p.keyboard.type('Season 1');
-  await p.keyboard.press('Enter');
-  ok('folder is named', (await text('.folderRow .name')) === 'Season 1');
-  await p.click('.treeItem .more');
+  await p.click("#newFolder");
+  await p.keyboard.type("Season 1");
+  await p.keyboard.press("Enter");
+  ok("folder is named", (await text(".folderRow .name")) === "Season 1");
+  await p.click(".treeItem .more");
   await p.click('[data-ctx="move"]:not([data-to=""])');
-  ok('script moves into the folder', (await count('.folder .treeItem')) === 1);
-  await p.click('.treeItem .more');
+  ok("script moves into the folder", (await count(".folder .treeItem")) === 1);
+  await p.click(".treeItem .more");
   await p.click('[data-ctx="duplicate"]');
-  ok('script is duplicated', (await text('#scriptCount')) === '02');
-  await p.click('.treeItem .more');
+  ok("script is duplicated", (await text("#scriptCount")) === "02");
+  await p.click(".treeItem .more");
   await p.click('[data-ctx="delete"]');
-  ok('script is deleted', (await text('#scriptCount')) === '01');
-  await p.click('#toast button');
-  ok('deleting can be undone', (await text('#scriptCount')) === '02');
-  await p.setInputFiles('#importInput', SCRIPT);
-  await p.waitForSelector('.audioPill');
-  ok('Word import keeps headings', (await count('#outline li')) === 5, String(await count('#outline li')));
-  await p.fill('#search', 'signal');
-  ok('search filters the scripts', (await count('.treeItem')) === 1);
-  await p.fill('#search', '');
-  const [file] = await Promise.all([p.waitForEvent('download'), p.click('#exportBtn').then(() => p.click('[data-export="txt"]'))]);
-  ok('plain text export', /\.txt$/.test(file.suggestedFilename()), file.suggestedFilename());
+  ok("script is deleted", (await text("#scriptCount")) === "01");
+  await p.click("#toast button");
+  ok("deleting can be undone", (await text("#scriptCount")) === "02");
+  await p.setInputFiles("#importInput", SCRIPT);
+  await p.waitForSelector(".audioPill");
+  ok("Word import keeps headings", (await count("#outline li")) === 5, String(await count("#outline li")));
+  await p.fill("#search", "signal");
+  ok("search filters the scripts", (await count(".treeItem")) === 1);
+  await p.fill("#search", "");
+  const [file] = await Promise.all([p.waitForEvent("download"), p.click("#exportBtn").then(() => p.click('[data-export="txt"]'))]);
+  ok("plain text export", /\.txt$/.test(file.suggestedFilename()), file.suggestedFilename());
 
   // browsing recordings
-  await p.keyboard.press('Control+j');
-  ok('recordings panel opens', await has('srcOpen'));
+  await p.keyboard.press("Control+j");
+  ok("recordings panel opens", await has("srcOpen"));
   await p.click(`tr[data-dir="${REC}"]`);
-  await until('folder shows its transcripts', () => /2 of 3 transcribed/.test(document.querySelector('#queueInfo')?.textContent || ''));
-  await p.click('#pinBtn');
-  await until('folder becomes a project', () => /Project/.test(document.querySelector('#pinBtn.on')?.textContent || ''));
-  await p.fill('#srcFilter', 'gong');
-  ok('filter hides other rows', !(await p.locator('tr[data-name="interviews"]').isVisible()) && (await p.locator('tr[data-name="gong.wav"]').isVisible()));
+  await until("folder shows its transcripts", () => /2 of 3 transcribed/.test(document.querySelector("#queueInfo")?.textContent || ""));
+  await p.click("#pinBtn");
+  await until("folder becomes a project", () => /Project/.test(document.querySelector("#pinBtn.on")?.textContent || ""));
+  await p.fill("#srcFilter", "gong");
+  ok(
+    "filter hides other rows",
+    !(await p.locator('tr[data-name="interviews"]').isVisible()) && (await p.locator('tr[data-name="gong.wav"]').isVisible()),
+  );
   await p.click('.crumb[data-path=""]');
-  await p.click('.projRow');
+  await p.click(".projRow");
   await p.click(`tr[data-file="${REC}/Gong.wav"]`);
-  await until('a file without a transcript says so', () => /No transcript yet/.test(document.querySelector('#transcript')?.textContent || ''));
+  await until("a file without a transcript says so", () => /No transcript yet/.test(document.querySelector("#transcript")?.textContent || ""));
 
   // searching all transcripts
-  await p.click('#searchRecBtn');
-  await until('search starts with every transcript', () => document.querySelectorAll('.tFile').length === 2);
-  await p.fill('#tSearch', 'every hum');
-  await p.waitForSelector('.tHit .tTime');
-  ok('search finds what was said', /1 hits in 1 of 2/.test(await text('.tCount')), await text('.tCount'));
-  await p.click('.tHit');
-  await until('a hit opens the recording at that word', () => document.querySelector('#transcript .now')?.textContent === 'every');
+  await p.click("#searchRecBtn");
+  await until("search starts with every transcript", () => document.querySelectorAll(".tFile").length === 2);
+  await p.fill("#tSearch", "every hum");
+  await p.waitForSelector(".tHit .tTime");
+  ok("search finds what was said", /1 hits in 1 of 2/.test(await text(".tCount")), await text(".tCount"));
+  await p.click(".tHit");
+  await until("a hit opens the recording at that word", () => document.querySelector("#transcript .now")?.textContent === "every");
 
   // one recording: search, markers, playback, full view
-  await p.fill('#recSearch', 'the night');
-  ok('search inside the transcript', /^\d\/\d$/.test(await text('#hitCount')) && (await count('#transcript .hit')) >= 2, await text('#hitCount'));
-  await p.click('#markBtn');
-  await p.keyboard.type('Good line');
-  ok('marker with a note', (await p.inputValue('.mNote')) === 'Good line');
-  await p.click('#playBtn');
-  await until('recording plays', () => document.querySelector('#playBtn.playing') && document.querySelector('#tNow').textContent !== '00:00:00');
-  await p.click('#playBtn');
-  await p.keyboard.press('Control+Shift+j');
-  ok('full view', await has('srcFull'));
-  await p.keyboard.press('Control+Shift+j');
-  await p.click('.crumb >> text=Interviews');
-  ok('breadcrumb leads back to the folder', (await p.locator('tr[data-file]').first().waitFor().then(() => count('tr[data-file]'))) === 2);
+  await p.fill("#recSearch", "the night");
+  ok("search inside the transcript", /^\d\/\d$/.test(await text("#hitCount")) && (await count("#transcript .hit")) >= 2, await text("#hitCount"));
+  await p.click("#markBtn");
+  await p.keyboard.type("Good line");
+  ok("marker with a note", (await p.inputValue(".mNote")) === "Good line");
+  await p.click("#playBtn");
+  await until("recording plays", () => document.querySelector("#playBtn.playing") && document.querySelector("#tNow").textContent !== "00:00:00");
+  await p.click("#playBtn");
+  await p.keyboard.press("Control+Shift+j");
+  ok("full view", await has("srcFull"));
+  await p.keyboard.press("Control+Shift+j");
+  await p.click(".crumb >> text=Interviews");
+  ok(
+    "breadcrumb leads back to the folder",
+    (await p
+      .locator("tr[data-file]")
+      .first()
+      .waitFor()
+      .then(() => count("tr[data-file]"))) === 2,
+  );
 
   // everything is still there after a reload
   await p.waitForTimeout(1200);
   await p.reload();
-  await p.waitForSelector('.treeItem');
-  ok('scripts, folder and project persist', (await text('#scriptCount')) === '03' && (await count('.folder')) === 1);
+  await p.waitForSelector(".treeItem");
+  ok("scripts, folder and project persist", (await text("#scriptCount")) === "03" && (await count(".folder")) === 1);
   await p.click(`tr[data-file$="Interview_Jonas_Reed.wav"]`);
-  await p.waitForSelector('.mNote');
-  ok('marker persists', (await p.inputValue('.mNote')) === 'Good line');
-  ok('no page errors', errors.length === 0, errors.join(' | '));
+  await p.waitForSelector(".mNote");
+  ok("marker persists", (await p.inputValue(".mNote")) === "Good line");
+  ok("no page errors", errors.length === 0, errors.join(" | "));
 });

@@ -4,7 +4,7 @@ import { icon } from "../icons";
 import { speakerColor, speakerLabel } from "../speakers";
 import { $, esc, hms, message, withoutExtension } from "../util";
 import { initChapters } from "./chapters";
-import { audio, open, type OpenRecording, saveView, setOpen, view } from "./context";
+import { audio, type OpenRecording, open, saveView, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
 import { initFind } from "./find";
 import { drawOverview } from "./overview";
@@ -70,7 +70,12 @@ function prepare(file: Recording): OpenRecording {
 }
 
 function html({ file, words, speakers, duration }: OpenRecording) {
-  const facts = [hms(duration), `${words.length.toLocaleString()} words`, speakers.length && `${speakers.length} speakers`, esc(file.transcript?.language || "")];
+  const facts = [
+    hms(duration),
+    `${words.length.toLocaleString()} words`,
+    speakers.length && `${speakers.length} speakers`,
+    esc(file.transcript?.language || ""),
+  ];
   const legend = speakers.length > 1 ? speakers.map((s) => `<span class="spk" style="color:${speakerColor(s)}">${esc(speakerLabel(s))}</span>`) : [];
   return `
     <div class="recHead">

@@ -1,7 +1,8 @@
 // Selected transcript words become a clip in the script: by dragging or with the button.
-import { active, editor } from "../script/session";
+
 import type { ClipAttrs } from "../script/clip";
 import { beginClipDrag } from "../script/pill";
+import { active, editor } from "../script/session";
 import { toast } from "../ui";
 import { $, hms, uid } from "../util";
 import { audio, open } from "./context";

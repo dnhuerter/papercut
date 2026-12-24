@@ -30,7 +30,10 @@ export function initToolbar() {
   $("#styleSelect").addEventListener("change", (e) => {
     const v = (e.target as HTMLSelectElement).value;
     if (v === "p") chain().setParagraph().run();
-    else chain().setHeading({ level: Number(v) as 1 | 2 | 3 | 4 }).run();
+    else
+      chain()
+        .setHeading({ level: Number(v) as 1 | 2 | 3 | 4 })
+        .run();
   });
   $("#sizeSelect").addEventListener("change", (e) => {
     const size = Number((e.target as HTMLSelectElement).value);

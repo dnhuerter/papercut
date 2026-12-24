@@ -1,7 +1,8 @@
 """Unit tests for the local service: user data is never lost, transcripts, search and byte ranges.
 
-    python3 -m unittest discover -s tests -p "test_*.py"
+python3 -m unittest discover -s tests -p "test_*.py"
 """
+
 import json
 import sys
 import tempfile
@@ -59,7 +60,12 @@ class Transcripts(unittest.TestCase):
 class ByteRange(unittest.TestCase):
     def test_parts_of_a_file(self):
         for header, expected in [
-            (None, None), ("bytes=-", None), ("bytes=0-9", (0, 9)), ("bytes=90-", (90, 99)), ("bytes=90-500", (90, 99)), ("bytes=-10", (90, 99)),
+            (None, None),
+            ("bytes=-", None),
+            ("bytes=0-9", (0, 9)),
+            ("bytes=90-", (90, 99)),
+            ("bytes=90-500", (90, 99)),
+            ("bytes=-10", (90, 99)),
         ]:
             self.assertEqual(scripttopod.byte_range(header, 100), expected, header)
 

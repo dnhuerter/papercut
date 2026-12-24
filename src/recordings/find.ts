@@ -23,7 +23,13 @@ function find(query: string) {
   const phrase = query.split(/\s+/).map(plain).filter(Boolean);
   hits.length = phrase.length;
   hits.current = 0;
-  hits.at = phrase.join("").length > 1 ? findPhrase(words.map((w) => plain(w[0])), phrase) : [];
+  hits.at =
+    phrase.join("").length > 1
+      ? findPhrase(
+          words.map((w) => plain(w[0])),
+          phrase,
+        )
+      : [];
   $("#hitCount").textContent = phrase.length ? "0" : "";
   if (!hits.at.length) {
     refreshHighlights();

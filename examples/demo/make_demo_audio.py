@@ -6,7 +6,13 @@ Writes audio/*.wav plus a Whisper-style transcript (*.json) with word timings an
 so the pills in the example script work without running Whisper. Timings are estimated
 per sentence, not measured. Run:  python3 examples/demo/make_demo_audio.py
 """
-import json, shutil, struct, subprocess, tempfile, wave
+
+import json
+import shutil
+import struct
+import subprocess
+import tempfile
+import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -62,7 +68,7 @@ def read_mono(p: Path) -> tuple[list[int], int]:
 def trim(s: list[int], thr: int = 300) -> list[int]:
     a = next((i for i, v in enumerate(s) if abs(v) > thr), 0)
     b = len(s) - next((i for i, v in enumerate(reversed(s)) if abs(v) > thr), 0)
-    return s[max(0, a - 400): min(len(s), b + 400)]
+    return s[max(0, a - 400) : min(len(s), b + 400)]
 
 
 def build(name: str, turns: list[tuple[str, str]]) -> None:
@@ -89,7 +95,9 @@ def build(name: str, turns: list[tuple[str, str]]) -> None:
             segments.append({"id": i, "start": round(start, 3), "end": round(end, 3), "text": " " + text, "speaker": speaker, "words": words})
     OUT.mkdir(exist_ok=True)
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
         w.writeframes(struct.pack(f"<{len(samples)}h", *samples))
     (OUT / f"{name}.json").write_text(json.dumps({"text": " ".join(t for _, t in turns), "language": "en", "segments": segments}, indent=1))
     print(f"{name}.wav  {len(samples) / RATE:.1f}s")

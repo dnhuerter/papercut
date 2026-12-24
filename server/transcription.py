@@ -1,4 +1,5 @@
 """Local transcription with Whisper: one recording, or whole folders one file after another."""
+
 from __future__ import annotations
 
 import os

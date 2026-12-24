@@ -2,7 +2,7 @@
 // markers and the playhead drawn on it.
 import { speakerColor } from "../speakers";
 import { cssVar } from "../util";
-import { audio, open, type OpenRecording } from "./context";
+import { audio, type OpenRecording, open } from "./context";
 
 const SPEAKER_BAND = 5; // height of the speaker colours at the bottom
 const BOTTOM = SPEAKER_BAND + 2;

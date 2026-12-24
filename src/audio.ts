@@ -22,7 +22,10 @@ export const parts = (a: any): Part[] => a.segments || [{ start: a.start, end: a
 const sources = new Map<string, Source>();
 const pending = new Map<string, Promise<Source | null>>();
 const listeners = new Set<(path: string) => void>();
-export const onSourceLoaded = (fn: (path: string) => void) => (listeners.add(fn), () => listeners.delete(fn));
+export const onSourceLoaded = (fn: (path: string) => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
 
 function ensureSource(path: string) {
   if (sources.has(path) || pending.has(path) || location.protocol !== "http:") return;

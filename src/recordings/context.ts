@@ -1,7 +1,7 @@
 // What the parts of the recordings panel share: the saved view, the player and the open recording.
 import type { Marker, Recording, Word } from "../api";
 import { state } from "../script/session";
-import { save, type SourcesView } from "../store";
+import { type SourcesView, save } from "../store";
 import type { Chapter, Paragraph } from "./paragraphs";
 
 const DEFAULT_VIEW: SourcesView = { open: false, full: false, width: 50, folder: null, recording: null };

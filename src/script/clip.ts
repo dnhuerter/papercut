@@ -1,6 +1,6 @@
 // Audio pill node: points at the original recording + time range (+ internal cuts).
 // The recording itself is never changed. The NodeView lives in pill.ts.
-import { Node, mergeAttributes } from "@tiptap/core";
+import { mergeAttributes, Node } from "@tiptap/core";
 import { pillNodeView } from "./pill";
 
 export interface ClipAttrs {
@@ -54,6 +54,6 @@ export const Clip = Node.create({
     return node.attrs.text;
   },
   addNodeView() {
-    return ({ node, view, getPos }) => pillNodeView(node, view, getPos as () => number | undefined) as any;
+    return ({ node, view, getPos }) => pillNodeView(node, view, getPos);
   },
 });
