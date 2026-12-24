@@ -7,7 +7,18 @@ const SOURCE = `${process.env.REC}/Interviews/Interview_Jonas_Reed.wav`;
 run(async () => {
   const { page: p, errors } = await openApp();
   p.setDefaultTimeout(5000);
-  const settle = () => p.waitForTimeout(100);
+  /** Waits until the pages are drawn: a change is noticed in one frame and laid out in the next, however long they take. */
+  const settle = async () => {
+    await p.waitForTimeout(60);
+    await p.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    });
+  };
+  const resize = async (width) => {
+    await p.setViewportSize({ width, height: 1000 });
+    await p.waitForFunction((w) => window.innerWidth === w, width);
+    await settle();
+  };
   const press = async (...keys) => {
     for (const key of keys) {
       await p.keyboard.press(key);
@@ -73,12 +84,10 @@ run(async () => {
   ok("nothing stands outside the margins", (await outside()) === 0, `${await outside()} pieces`);
   ok("the number of pages is shown", (await p.textContent("#pageCount")).includes(`${count} pages`));
   ok("print has the same pages", (await pdfPages()) === count, `${await pdfPages()} in print`);
-  await p.setViewportSize({ width: 900, height: 1000 });
-  await settle();
+  await resize(900);
   ok("a narrow window shows no pages", (await pages()) === 0 && (await p.locator(".page.continuous").isVisible()));
   ok("print from a narrow window has the same pages", (await pdfPages()) === count);
-  await p.setViewportSize({ width: 1600, height: 1000 });
-  await settle();
+  await resize(1600);
   ok("the pages come back with more room", (await pages()) === count);
 
   // every line more moves the breaks, so pages end in all kinds of places
