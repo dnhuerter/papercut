@@ -23,3 +23,11 @@ def whisper_setup() -> dict | None:
     if not py or not os.path.exists(os.path.expanduser(py)):
         return None
     return {"python": os.path.expanduser(py), "models": os.path.expanduser(models) if models else None, "model": cfg.get("model", "small")}
+
+
+def worker_error(output: str, what: str, python: str) -> str:
+    """The reason in the output of a worker that stopped; `what` it was doing, for the user."""
+    last = (output.strip().splitlines() or [f"{what} failed"])[-1]
+    if last.startswith("ModuleNotFoundError"):
+        return f"{what} needs packages that are missing in {python} ({last}). The README says how to install them."
+    return last[:400]

@@ -14,17 +14,14 @@ Status: December 2026. Order reflects priority.
 - Rough cut for the audio editor: AAF with embedded recordings, one WAV per track, a mix WAV and a
   cut list. Checks for passages used twice, duplicate recordings and drift.
 - Writing like in Word: A4 pages with clean breaks, page breaks by hand, tabs, printing and PDF.
+- Search by meaning: find a moment by what it means, also across languages, locally.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.
 
 ## Next
 Every step is its own pull request against `main`, with browser or unit tests, and follows the
-rules in [CLAUDE.md](CLAUDE.md). The field test with a real episode is postponed until these are in.
+rules in [CLAUDE.md](CLAUDE.md).
 
-1. **Semantic search.** Find a moment by what it means, not only by its words, also across
-   languages. It extends the queue and the setup, like the speakers do.
-   *Where: a new server module next to `server/transcripts.py`, `src/recordings/search.ts`.*
-
-2. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
+1. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
    export. Note everything that gets in the way.
 
 ## Later

@@ -25,6 +25,13 @@ The letters "sp" set in Inter on a blue square (`src/tiles.ts`, `assets/logo.svg
 
 [Resemblyzer](https://github.com/resemble-ai/Resemblyzer) (Apache-2.0) makes the voice fingerprints; its model is part of the package.
 
+## Search by meaning
+
+[paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)
+(Apache-2.0) turns passages into numbers;
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) and [tokenizers](https://github.com/huggingface/tokenizers)
+(Apache-2.0) run it. The setup script downloads the model; it is not part of this repository.
+
 ## Libraries for the audio export
 
 [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT) writes the AAF. ffmpeg converts recordings to 48 kHz WAV.

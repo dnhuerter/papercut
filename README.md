@@ -46,6 +46,9 @@ long before the real mix.
   conversation ("I'm …", "Thanks, …"), the file's name and tags, and the script's roles (`HOST (MAYA):`,
   `MOD:`). Click a name in the transcript to correct it; clips in your scripts follow.
 - **Search what was said** across every transcript in a folder. Click a hit to jump there.
+- **Search by meaning**: ask for "the moment he talks about being afraid" and find it, even if those words were
+  never said, across languages too. Also local. The closest passages come first; the last
+  ones can be far off.
 
 **Audio clips in the script**
 - Select words in a transcript and drag them into the script. They become a clip ("pill").
@@ -88,10 +91,6 @@ is converted to 48 kHz / 24-bit sample-exact, and all positions are whole sample
 cannot slide against each other. At the end it reads the AAF back and confirms that every track,
 the mix and the AAF have the same length.
 
-Search will become **semantic**: ask for "the moment he talks about being afraid" and find it,
-even if those words were never said, across languages too. *Today the search matches the words
-that were said; semantic search is planned.*
-
 ## What it cannot do yet
 
 Be aware of these gaps before you rely on it:
@@ -101,10 +100,11 @@ Be aware of these gaps before you rely on it:
   aligned against each other.
 - **No AI voice yet.** Missing host lines are not spoken yet (planned: local Qwen3-TTS, clearly
   labelled as an AI voice).
+- **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
+  first for 8 out of 10. It has not been tried with hours of real interviews yet.
 - **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example
   episode. Very similar voices, people talking over each other and one-word answers are hard to tell
   apart. Without a clue to the name, a speaker stays "Speaker 1".
-- No semantic search yet (search matches the words that were said).
 - macOS first. The folder picker and "stay awake" use macOS tools. Other systems may work but are untested.
 - Scripts are stored in a local `data/` folder of the app, not yet as project folders.
 
@@ -113,7 +113,7 @@ Be aware of these gaps before you rely on it:
 You need macOS, Python 3.10+ and Node.js (only to build the app once).
 
 1. Double-click **`Setup ScriptToPod.command`**. It builds the app, creates `.venv` with
-   Whisper and speaker recognition, and downloads the `small` model into `models/`.
+   Whisper, speaker recognition and the search by meaning, and downloads their models into `models/`.
 2. Double-click **`Start ScriptToPod.command`** and keep the window open.
    The app opens at <http://127.0.0.1:8790>.
 
@@ -127,11 +127,14 @@ Already have Whisper installed somewhere else? Create `data/config.json`:
 }
 ```
 
-Speaker recognition needs a few more packages in that environment:
+Speaker recognition and the search by meaning need a few more packages in that environment, and the search
+its language model:
 
 ```sh
 ~/path/to/venv/bin/python -m pip install librosa scipy webrtcvad-wheels
 ~/path/to/venv/bin/python -m pip install --no-deps resemblyzer
+~/path/to/venv/bin/python -m pip install onnxruntime "tokenizers<1"
+./server/get_meaning_model.sh
 ```
 
 `roots` limits which folders the app may browse (default: your home folder).
@@ -146,6 +149,7 @@ Speaker recognition needs a few more packages in that environment:
 | `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Its routes lead to one module per job: files, waveforms, transcripts, the transcription queue, the import from links, the rough cut. It only accepts requests from this machine. |
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
+| `server/meaning.py` | Search by meaning: cuts transcripts into passages and keeps their index. `meaning_model.py` runs `meaning_worker.py`, the process with the language model. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. |
 | `tests/` | Unit tests for the server and the export timeline, and browser tests with the demo episode. |
 
@@ -177,7 +181,7 @@ new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skippe
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: semantic search.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: a field test with a real episode.
 
 ## License
 

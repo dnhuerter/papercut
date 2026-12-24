@@ -9,7 +9,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const FIRST_PORT = Number(process.env.STP_TEST_PORT || 8791);
-const TESTS = ["app.cjs", "links.cjs", "pages.cjs", "pills.cjs", "roughcut.cjs", "speakers.cjs", "writing.cjs"];
+const TESTS = ["app.cjs", "links.cjs", "meaning.cjs", "pages.cjs", "pills.cjs", "roughcut.cjs", "speakers.cjs", "writing.cjs"];
 
 /** Data folder and recordings for one service: the demo episode and a short sound without a transcript. */
 function prepare() {
@@ -80,6 +80,7 @@ async function runTest(file, port) {
     SCRIPTTOPOD_PORT: String(port),
     SCRIPTTOPOD_DATA: dirs.data,
     SCRIPTTOPOD_EXPORTS: dirs.exports,
+    SCRIPTTOPOD_MEANING_WORKER: path.join(__dirname, "meaning_stand_in.py"), // no language model needed
   });
   let passed = false,
     report;
