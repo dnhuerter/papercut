@@ -50,9 +50,14 @@ def _read() -> dict:
 
 
 def add(folder: Path) -> int:
+    return add_files(audio_files(folder))
+
+
+def add_files(files) -> int:
+    """Queues the recordings that have no transcript yet; returns how many."""
     with _lock:
         q = _read()
-        new = [str(p) for p in audio_files(folder) if str(p) not in q["items"] and not transcript_path(p)]
+        new = [str(p) for p in files if str(p) not in q["items"] and not transcript_path(p)]
         q["items"] += new
         q["errors"] = {p: e for p, e in q["errors"].items() if p not in new}
         write_json(QUEUE, q)

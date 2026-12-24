@@ -8,6 +8,7 @@ import { toast } from "../ui";
 import { $, baseName, esc, hms, message, pad, uid, withoutExtension } from "../util";
 import { audio, go, saveView, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
+import { linkForm, wireLinks } from "./links";
 import { watchQueue } from "./queue";
 
 type FileEntry = Listing["files"][number];
@@ -49,8 +50,9 @@ function head({ path, files, dirs }: Listing) {
 const actions = (pinned: boolean) => `<div class="folderActions">
     <button class="pill small${pinned ? " on" : ""}" id="pinBtn" title="Keep this folder at the top of Recordings">${pinned ? "★ Project" : "☆ Make project"}</button>
     <button class="pill small dark" id="queueBtn" title="Transcribe every recording in this folder and its subfolders, one after another">Transcribe folder</button>
+    <button class="pill small" id="linkBtn" title="Download a public recording into this folder">Import from link</button>
     <span class="label queueInfo" id="queueInfo"></span>
-  </div>`;
+  </div>${linkForm()}`;
 
 /** Only at the start: pinned projects and the button for another folder. */
 function projects({ path }: Listing) {
@@ -88,7 +90,7 @@ function fileRow(f: FileEntry) {
 }
 
 // ---------- behaviour ----------
-function wire(body: HTMLElement, { path, files }: Listing) {
+function wire(body: HTMLElement, { path, files, import: running }: Listing) {
   body.querySelectorAll<HTMLElement>(".projRow").forEach((b) => (b.onclick = () => openFolder(b.dataset.proj!)));
   const rows = $("tbody", body);
   const rowAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("tr")?.dataset ?? {};
@@ -109,6 +111,7 @@ function wire(body: HTMLElement, { path, files }: Listing) {
   if (path) {
     $("#pinBtn").onclick = () => togglePin(path);
     watchQueue(path);
+    wireLinks(path, running);
   } else $("#openFolderBtn").onclick = pickFolder;
 }
 

@@ -24,3 +24,8 @@ The letters "sp" set in Inter on a blue square (`src/tiles.ts`, `assets/logo.svg
 ## Libraries for the audio export
 
 [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT) writes the AAF. ffmpeg converts recordings to 48 kHz WAV.
+
+## Program for the import from links
+
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) downloads the sound. The setup script installs it; it is not part of
+this repository.

@@ -17,6 +17,8 @@ echo "== Creating .venv with $($PY --version)"
 [ -d .venv ] || $PY -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install openai-whisper imageio-ffmpeg certifi pyaaf2
+# Websites change often, so the download for links is always brought up to date.
+.venv/bin/python -m pip install --upgrade "yt-dlp[default]"
 
 if [ "$1" = "--speakers" ]; then
   echo "== Speaker detection (optional)"

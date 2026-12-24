@@ -40,6 +40,7 @@ export interface Listing {
   parent: string | null;
   dirs: { name: string; path: string }[];
   files: { name: string; path: string; size: number; modified: number; duration: number | null; transcript: boolean }[];
+  import?: { id: string; step?: string } | null; // the import from a link that is running into this folder
 }
 export type Word = [text: string, start: number, end: number, speaker: string | null];
 export interface Marker {
@@ -88,6 +89,7 @@ export const api = {
   saveMarkers: (path: string, markers: Marker[]) => send("PUT", "/api/markers", { path, markers }),
   transcribe: (path: string) => send<{ job: string }>("POST", "/api/transcribe", { path }),
   job: (id: string) => get<Job>(`/api/jobs/${id}`),
+  importLink: (path: string, link: string) => send<{ job: string }>("POST", "/api/import", { path, link }),
   exportRoughCut: (title: string, items: unknown[]) => send<{ job: string }>("POST", "/api/export", { title, items }),
   reveal: (path: string) => send("POST", "/api/reveal", { path }),
   search: (path: string, q: string) => get<SearchResult>("/api/search", { path, q }),

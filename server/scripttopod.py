@@ -24,6 +24,7 @@ from pathlib import Path
 
 import audio
 import jobs
+import links
 import mac
 import rough_cut
 import transcription
@@ -98,6 +99,7 @@ def get_list(q: dict) -> dict:
         "parent": str(folder.parent) if has_parent else None,
         "dirs": [{"name": p.name, "path": str(p)} for p in entries if p.is_dir() and not p.is_symlink()],
         "files": [file_entry(p) for p in entries if is_audio(p.name) and p.is_file()],
+        "import": jobs.running(str(folder)),
     }
 
 
@@ -161,6 +163,19 @@ def post_transcribe(q: dict) -> dict:
     return {"job": transcription.start(p)}
 
 
+def post_import(q: dict) -> dict:
+    """Downloads the sound behind a public link into a folder."""
+    folder = folder_param(q)
+    link = links.web_address(q.get("link") or "")
+    if not link:
+        raise Refused("This is not a web link. It should start with https://")
+    if not links.downloader() or not audio.ffmpeg():
+        raise Refused("The import needs yt-dlp and ffmpeg. Run 'Setup ScriptToPod.command' once.", 409)
+    if jobs.running(str(folder)):
+        raise Refused("Another import into this folder is still running", 409)
+    return {"job": links.start(link, folder)}
+
+
 def post_export(q: dict) -> dict:
     items = q.get("items") or []
     for item in items:
@@ -203,6 +218,7 @@ ROUTES = {
     ("GET", "/api/queue"): get_queue,
     ("POST", "/api/queue"): post_queue,
     ("POST", "/api/transcribe"): post_transcribe,
+    ("POST", "/api/import"): post_import,
     ("POST", "/api/export"): post_export,
     ("POST", "/api/pick-folder"): post_pick_folder,
     ("POST", "/api/reveal"): post_reveal,

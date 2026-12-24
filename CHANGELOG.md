@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+**Import from links**
+- Import from link in a folder: paste a public link (a podcast episode or feed, a video page, an
+  audio file). The sound is downloaded into the folder, then transcribed. Of a feed or a list
+  it takes the newest or first entry.
+- Run the setup script once more: it installs `yt-dlp`, which does the download, and updates it.
+
 ## 2026-12-24
 
 **Code cleaned up, same app**
