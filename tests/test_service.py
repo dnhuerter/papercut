@@ -15,8 +15,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import files  # noqa: E402
 import mac  # noqa: E402
-import scripttopod  # noqa: E402
 import transcripts  # noqa: E402
+import web  # noqa: E402
+from answers import folders  # noqa: E402
 
 
 class Json(unittest.TestCase):
@@ -59,10 +60,10 @@ class PickRecordings(unittest.TestCase):
 
     def pick(self, *paths):
         with mock.patch.object(mac, "choose_recordings", return_value=list(paths)):
-            return scripttopod.post_pick_recordings({})
+            return folders.post_pick_recordings({})
 
     def listed(self):
-        return [f["path"] for f in scripttopod.get_list({})["files"]]
+        return [f["path"] for f in folders.get_list({})["files"]]
 
     def test_a_picked_file_is_listed_at_the_start_and_nothing_else_is_opened_up(self):
         self.assertEqual(self.pick(self.take), {"folders": [], "files": [str(self.take)]})
@@ -95,7 +96,7 @@ class PickRecordings(unittest.TestCase):
 
     def test_taking_a_file_off_the_list_keeps_the_file(self):
         self.pick(self.take, self.other)
-        scripttopod.post_unlist({"path": str(self.take)})
+        folders.post_unlist({"path": str(self.take)})
         self.assertEqual(self.listed(), [str(self.other)])
         self.assertTrue(self.take.exists())
 
@@ -130,8 +131,8 @@ class Recordings(unittest.TestCase):
 
     def test_the_list_does_not_open_a_recording_in_icloud(self):
         take = self.home / "Interviews/Take 1.wav"
-        with self.in_icloud("Interviews/Take 1.wav"), mock.patch.object(scripttopod.audio, "wav_info") as opened:
-            self.assertIsNone(scripttopod.file_entry(take)["duration"])
+        with self.in_icloud("Interviews/Take 1.wav"), mock.patch.object(folders.audio, "wav_info") as opened:
+            self.assertIsNone(folders.file_entry(take)["duration"])
             opened.assert_not_called()
 
 
@@ -167,10 +168,10 @@ class ByteRange(unittest.TestCase):
             ("bytes=90-500", (90, 99)),
             ("bytes=-10", (90, 99)),
         ]:
-            self.assertEqual(scripttopod.byte_range(header, 100), expected, header)
+            self.assertEqual(web.byte_range(header, 100), expected, header)
 
     def test_part_behind_the_end(self):
-        start, end = scripttopod.byte_range("bytes=100-", 100)
+        start, end = web.byte_range("bytes=100-", 100)
         self.assertGreater(start, end)
 
 

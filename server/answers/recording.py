@@ -1,0 +1,43 @@
+"""One recording: its transcript, waveform, markers and speakers."""
+
+from __future__ import annotations
+
+import audio
+import jobs
+import speakers
+import transcripts
+from files import markers_file, read_json, write_json
+from params import Refused, recording_param
+
+
+def get_recording(q: dict) -> dict:
+    p = recording_param(q)
+    return {
+        "path": str(p),
+        "name": p.name,
+        "job": jobs.running(str(p)),
+        "duration": audio.duration(p),
+        "transcript": speakers.load(p),
+        "markers": read_json(markers_file(p), []),
+    }
+
+
+def get_peaks(q: dict) -> dict:
+    return audio.peaks(recording_param(q))
+
+
+def put_markers(q: dict) -> dict:
+    write_json(markers_file(recording_param(q)), q.get("markers", []))
+    return {"ok": True}
+
+
+def post_speakers(q: dict) -> dict:
+    p = recording_param(q)
+    if not transcripts.transcript_path(p):
+        raise Refused("Transcribe the recording first", 409)
+    return {"job": speakers.start(p)}
+
+
+def put_speakers(q: dict) -> dict:
+    speakers.rename(recording_param(q), str(q["from"]), str(q["to"]))
+    return {"ok": True}

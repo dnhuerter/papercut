@@ -1,0 +1,55 @@
+/* Same design language as avmapper: paper, hairlines, tight Inter, one italic serif accent,
+   small mono labels, one strong colour. avmapper is red, ScriptToPod is blue. */
+:root {
+  --surface: #f3f0e7;
+  --paper: #fbf9f3;
+  --sand: #e6e1d3;
+  --ink: #161614;
+  --ink-2: #625f58;
+  --ink-3: #79756c;
+  --line: #c3bfb5;
+  --line-2: #dcd8cc;
+  --fill: #1616140d;
+  --hover: #1616141a;
+  --accent: #1f45b5;
+  --accent-soft: rgba(31, 69, 181, 0.13);
+  --accent-mid: rgba(31, 69, 181, 0.26);
+  --alert: #be2616;
+  --wave: #57544c;
+  --sans: "Inter Variable", Inter, Arial, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --regular: 440;
+  --heavy: 610;
+  --side: 280px;
+  --top: 46px;
+  --ease: cubic-bezier(0.16, 0.85, 0.23, 1);
+}
+/* Inter in its display cut at every size, like avmapper. !important because every font shorthand resets it. */
+*, ::before, ::after { font-variation-settings: "opsz" 32 !important; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--regular) 15px/1.45 var(--sans);
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { cursor: default; opacity: 0.35; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.label {
+  font: 400 11.5px/1 var(--mono);
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+/* the italic serif carries the accent in headlines */
+:is(h1, h2, .wordmark) > i { font: italic 400 1.2em/0.8 var(--serif); letter-spacing: -0.025em; color: var(--accent); }

@@ -1,0 +1,20 @@
+/* ---------- rough cut export ---------- */
+.rcSheet { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(243, 240, 231, 0.82); }
+.rcCard { width: min(560px, calc(100vw - 48px)); max-height: calc(100vh - 80px); overflow: auto; background: var(--paper); border: 1px solid var(--ink); border-radius: 8px; padding: 22px 26px 24px; }
+.rcHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line-2); padding-bottom: 12px; margin-bottom: 14px; }
+.rcHead h3 { margin: 0; font: var(--regular) 27px/1.1 var(--sans); letter-spacing: -0.05em; }
+.rcClose { font-size: 22px; line-height: 1; color: var(--ink-3); padding: 0 4px; }
+.rcClose:hover { color: var(--ink); }
+.rcStep { margin: 6px 0; color: var(--ink-2); }
+.rcError { margin: 6px 0; color: var(--alert); }
+.rcSummary { margin: 0 0 10px; font: 15px/1.4 var(--mono); color: var(--ink-2); }
+.rcFiles, .rcChecks, .rcWarn ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.rcFiles li { padding: 5px 0; border-bottom: 1px solid var(--line-2); font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
+.rcChecks li { padding: 3px 0 3px 18px; position: relative; font-size: 14px; color: var(--ink-2); }
+.rcChecks li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.rcChecks li.warn::before { background: var(--alert); }
+.rcChecks b { color: var(--ink); font-weight: var(--heavy); margin-right: 4px; }
+.rcWarn { border-left: 2px solid var(--alert); padding: 2px 0 2px 14px; margin: 0 0 16px; }
+.rcWarn p { margin: 0 0 6px; font-weight: var(--heavy); font-size: 14px; }
+.rcWarn li { font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+.rcActions { display: flex; justify-content: flex-end; gap: 10px; }

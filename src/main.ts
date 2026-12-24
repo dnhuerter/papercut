@@ -1,6 +1,6 @@
 // Starts the app: builds the window, connects the parts and loads the saved scripts.
 import "./fonts.css";
-import "./style.css";
+import "./style/index.css";
 import { api, detect } from "./api";
 import { applyLayout, initLayout } from "./layout";
 import { initSources } from "./recordings/panel";
