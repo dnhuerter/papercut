@@ -3,19 +3,11 @@
 // By hand: node tests/roughcut.cjs   (STP_URL=http://127.0.0.1:8790/ PLAYWRIGHT=... CHROME=... SHOT=out.png)
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { ok, skip, openApp, run } = require('./lib.cjs');
 const AUDIO = path.resolve(__dirname, '../examples/demo/audio');
-const URL = process.env.STP_URL || 'http://127.0.0.1:8790/';
-let failed = 0;
-const ok = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  · ' + extra : ''}`); if (!cond) failed++; };
-const skip = (name, why) => console.log(`SKIP  ${name}  · ${why}`);
 
-(async () => {
-  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: process.env.SHOT ? 2 : 1 });
-  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(URL); await p.waitForTimeout(1000);
-  if (await p.evaluate(() => document.body.classList.contains('srcFull'))) await p.keyboard.press('Escape');
+run(async () => {
+  const { page: p, errors } = await openApp({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: process.env.SHOT ? 2 : 1 });
 
   // a fresh script: text, a clip with an inner cut, text, a second recording, a passage used twice
   await p.evaluate(() => document.querySelector('#newScript').click());
@@ -41,7 +33,7 @@ const skip = (name, why) => console.log(`SKIP  ${name}  · ${why}`);
   await p.click('#exportBtn'); await p.waitForTimeout(200);
   ok('menu offers the rough cut', await p.locator('[data-export="aaf"]').isVisible());
   await p.click('[data-export="aaf"]');
-  await p.waitForSelector('.rcSheet'); 
+  await p.waitForSelector('.rcSheet');
   await p.waitForFunction(() => /ready|failed/.test(document.querySelector('#rcTitle')?.textContent || ''), null, { timeout: 60000 });
   const title = await p.textContent('#rcTitle');
   ok('export finishes', /ready/.test(title), title + ' ' + (await p.textContent('.rcBody')).slice(0, 200));
@@ -68,8 +60,5 @@ const skip = (name, why) => console.log(`SKIP  ${name}  · ${why}`);
   ok('script text becomes a gap', /\[script\] Welcome to Signal and Noise/.test(cut));
   await p.keyboard.press('Escape');
   ok('Escape closes the sheet', (await p.locator('.rcSheet').count()) === 0);
-  ok('no page errors', errs.length === 0, errs.join(' | '));
-  await b.close();
-  console.log(failed ? `${failed} failed` : 'all passed');
-  process.exit(failed ? 1 : 0);
-})();
+  ok('no page errors', errors.length === 0, errors.join(' | '));
+});
