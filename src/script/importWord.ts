@@ -1,5 +1,6 @@
-// Word files: mammoth turns them into HTML, this adds what HTML has no place for: page breaks and tabs.
+// Word files: mammoth turns them into HTML, this adds what gets lost on the way: page breaks, tabs and the look.
 import mammoth from "mammoth";
+import { applyLooks, lookStyles, markLooks } from "./wordLooks";
 
 const PAGE_BREAK = '<hr class="pageBreak" />';
 const STYLES = [
@@ -12,14 +13,16 @@ const STYLES = [
   "br[type='page'] => hr.pageBreak",
 ];
 
-export async function wordToHtml(file: File) {
-  const { value } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { styleMap: STYLES });
+export async function wordToHtml(original: File) {
+  const { file, looks } = await markLooks(await original.arrayBuffer());
+  const { value } = await mammoth.convertToHtml({ arrayBuffer: file }, { styleMap: [...STYLES, ...lookStyles(looks)] });
   // Word puts a page break inside a paragraph, here it stands between two
   const { body } = new DOMParser().parseFromString(value.replaceAll(PAGE_BREAK, `</p>${PAGE_BREAK}<p>`), "text/html");
   for (const mark of body.querySelectorAll<HTMLElement>("hr.pageBreak")) openPage(mark);
   for (const el of body.querySelectorAll<HTMLElement>("p, li, h1, h2, h3, h4")) {
     if (el.textContent?.includes("\t")) el.style.whiteSpace = "pre-wrap"; // otherwise a tab counts as a space
   }
+  applyLooks(body, looks);
   return body.innerHTML;
 }
 

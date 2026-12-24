@@ -1,5 +1,6 @@
 // Shared by the browser tests: PASS/FAIL lines, the browser, and the clips in the open script.
 const { chromium } = require(process.env.PLAYWRIGHT || "playwright");
+const JSZip = require("jszip");
 
 let failed = 0;
 const ok = (name, cond, extra = "") => {
@@ -31,6 +32,15 @@ const clips = (page) =>
     return found;
   });
 
+/** A small Word file for the import: the paragraphs and styles in Word's own XML. */
+async function word(paragraphs, styles = "") {
+  const main = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const zip = new JSZip();
+  zip.file("word/document.xml", `<w:document xmlns:w="${main}"><w:body>${paragraphs}</w:body></w:document>`);
+  zip.file("word/styles.xml", `<w:styles xmlns:w="${main}">${styles}</w:styles>`);
+  return { name: "script.docx", mimeType: "application/octet-stream", buffer: await zip.generateAsync({ type: "nodebuffer" }) };
+}
+
 /** Ends the run: a crash counts as a failure, too. */
 function run(test) {
   test()
@@ -41,4 +51,4 @@ function run(test) {
     });
 }
 
-module.exports = { ok, skip, openApp, clips, run };
+module.exports = { ok, skip, openApp, clips, word, run };
