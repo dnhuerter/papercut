@@ -23,7 +23,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          python -m pip install pyaaf2 numpy scipy onnxruntime tokenizers ruff==0.17.8 "yt-dlp[default]"
+          python -m pip install pyaaf2 numpy scipy onnxruntime "tokenizers<1" ruff==0.17.8 "yt-dlp[default]"
       - name: Lint and formatting
         run: npm run lint
       - name: Typecheck, build, unit tests, browser tests

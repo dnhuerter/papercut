@@ -44,8 +44,8 @@ long before the real mix.
   `MOD:`). Click a name in the transcript to correct it; clips in your scripts follow.
 - **Search what was said** across every transcript in a folder. Click a hit to jump there.
 - **Search by meaning**: ask for "the moment he talks about being afraid" and find it, even if those words were
-  never said, across languages too. Also local. The closest passages come first; there is always a
-  next best one, so the last hits can be far off.
+  never said, across languages too. Also local. The closest passages come first; the last
+  ones can be far off.
 
 **Audio clips in the script**
 - Select words in a transcript and drag them into the script. They become a clip ("pill").
@@ -97,6 +97,8 @@ Be aware of these gaps before you rely on it:
   aligned against each other.
 - **No AI voice yet.** Missing host lines are not spoken yet (planned: local Qwen3-TTS, clearly
   labelled as an AI voice).
+- **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
+  first for 8 out of 10. It has not been tried with hours of real interviews yet.
 - **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example
   episode. Very similar voices, people talking over each other and one-word answers are hard to tell
   apart. Without a clue to the name, a speaker stays "Speaker 1".
@@ -128,7 +130,7 @@ its language model:
 ```sh
 ~/path/to/venv/bin/python -m pip install librosa scipy webrtcvad-wheels
 ~/path/to/venv/bin/python -m pip install --no-deps resemblyzer
-~/path/to/venv/bin/python -m pip install onnxruntime tokenizers
+~/path/to/venv/bin/python -m pip install onnxruntime "tokenizers<1"
 ./server/get_meaning_model.sh
 ```
 

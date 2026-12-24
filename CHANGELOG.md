@@ -7,7 +7,7 @@
   never said, also in another language. It shows whole passages, the closest first.
 - It runs on your own machine. New transcripts are read for it after the transcription, older ones
   with the first search in their folder.
-- Run the setup script once more: it installs two packages and downloads the language model (about 135 MB).
+- Run the setup script once more: it installs two packages and downloads the language model (about 130 MB).
 
 **Import from links**
 - Import from link in a folder: paste a public link (a podcast episode or feed, a video page, an

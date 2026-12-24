@@ -16,12 +16,14 @@ import meaning_model
 from files import CACHE, audio_files, key_for, read_cache, write_json
 from transcripts import SEARCH_DEPTH, load_transcript, transcript_path
 
-INDEX = CACHE / "meaning"
+INDEX = CACHE / "meaning" / meaning_model.FOLDER.name  # the numbers of one model mean nothing to another
 ENOUGH = 12  # words after which a passage ends with the sentence
 LONGEST = 60  # words, for speech without punctuation
 PAUSE = 2  # seconds of silence after which something new begins
-LIMIT = 20  # hits: the best ones come first, and there is always a next best
-CLOSE = 0.04  # how far a hit may be behind the best one
+LIMIT = 20  # hits
+# Similarity goes from 0 (nothing in common) to 1. Both values come from 60 test questions in English and German.
+ALIKE = 0.2  # below it, a passage is about something else
+CLOSE = 0.2  # how far a hit may be behind the best one
 
 
 # ---------- passages ----------
@@ -99,6 +101,6 @@ def search(folder: Path, query: str) -> dict:
         closest = meaning_model.closest(query, [numbers_file(index) for _, index, _ in filled], LIMIT)
         for number, row, score in closest:
             p, _, found = filled[number]
-            if score >= closest[0][2] - CLOSE:
+            if score >= max(ALIKE, closest[0][2] - CLOSE):
                 hits.append({"path": str(p), "name": p.name, "t": found[row][0], "text": found[row][1]})
     return {"hits": hits, "scanned": len(indexed)}

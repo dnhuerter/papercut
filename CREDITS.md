@@ -27,7 +27,8 @@ The letters "sp" set in Inter on a blue square (`src/tiles.ts`, `assets/logo.svg
 
 ## Search by meaning
 
-[multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT) turns passages into numbers;
+[paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)
+(Apache-2.0) turns passages into numbers;
 [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) and [tokenizers](https://github.com/huggingface/tokenizers)
 (Apache-2.0) run it. The setup script downloads the model; it is not part of this repository.
 

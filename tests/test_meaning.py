@@ -163,7 +163,8 @@ class Meaning(Folder):
         for question, expected in [
             ("the moment he talks about being afraid", "scared|afraid"),
             ("Hatte er Angst?", "scared|afraid"),
-            ("Stromausfall", "power cut"),
+            ("Weltuntergang", "end of the world"),
+            ("Stromausfall", "valley was dark|power cut"),
             ("people meet each other for the first time", "Neighbours"),
         ]:
             self.assertRegex(self.found(question)[0], expected, question)

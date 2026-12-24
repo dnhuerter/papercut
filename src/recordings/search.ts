@@ -104,7 +104,7 @@ function wordHits({ hits, more, scanned }: SearchResult) {
 }
 
 const meaningHits = ({ hits, scanned }: SearchResult) =>
-  `<p class="label tCount">Closest in meaning, from ${scanned} transcribed recordings</p>${rowsOf(hits)}`;
+  `<p class="label tCount">${hits.length ? "Closest in meaning" : "Nothing comes close"}, from ${scanned} transcribed recordings</p>${rowsOf(hits)}`;
 
 const rowsOf = (hits: SearchResult["hits"]) =>
   hits

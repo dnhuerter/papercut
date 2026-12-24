@@ -7,8 +7,8 @@ Reads one request per line from stdin and answers each with one line of JSON, un
     {"do": "embed", "texts": [...], "out": "x.npy"}                    → null
     {"do": "closest", "query": "…", "files": ["x.npy"], "limit": 20}   → [[file, row, similarity], …]
 
-The model is multilingual-e5-small (MIT). It knows about 100 languages, and the same thought gets
-similar numbers in all of them.
+The model is paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0). It knows about 50 languages, and the
+same thought gets similar numbers in all of them.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import numpy as np
 import onnxruntime
 from tokenizers import Tokenizer
 
-LONGEST = 512  # tokens the model can read at once
+LONGEST = 128  # tokens the model reads of a text; enough for a passage
 BATCH = 16  # texts at a time
 
 
@@ -51,9 +51,8 @@ class Model:
         return (sums / np.linalg.norm(sums, axis=1, keepdims=True)).astype(np.float32)
 
 
-# The model was trained with these two words in front: what is searched, and what is asked.
 def embed(model: Model, request: dict) -> None:
-    rows = model.embed([f"passage: {text}" for text in request["texts"]])
+    rows = model.embed(request["texts"])
     tmp = f"{request['out']}.tmp"
     with open(tmp, "wb") as f:
         np.save(f, rows)
@@ -61,7 +60,7 @@ def embed(model: Model, request: dict) -> None:
 
 
 def closest(model: Model, request: dict) -> list[list]:
-    question = model.embed([f"query: {request['query']}"])[0]
+    question = model.embed([request["query"]])[0]
     return best([read_rows(file) @ question for file in request["files"]], request["limit"])
 
 
