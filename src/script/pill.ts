@@ -1,13 +1,14 @@
 // Audio pill NodeView: a clip of a recording shown as an inline pill in the script.
-import { speakerColor } from "./tiles";
 // Click to open the cut panel (waveform, scrubbing, edges), drag to move, Space to play.
 import { closeHistory } from "@tiptap/pm/history";
 import { NodeSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
-import { active as playing, createScrubber, loadWindow, playItems, onSourceLoaded, parts, pillWords, sourceDuration, stopPlayback, type Part, type PillWord } from "./audio";
+import { active as playing, createScrubber, loadWindow, playItems, onSourceLoaded, parts, pillWords, sourceDuration, stopPlayback, type Part, type PillWord } from "../audio";
+import { speakerColor } from "../speakers";
+import { hms } from "../util";
 
-export function validClip(a: any) {
+function validClip(a: any) {
   return (
     !!a &&
     typeof a.source === "string" &&
@@ -133,7 +134,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     const inClip = words.filter((w) => parts(a).some((p) => w.end > p.start && w.start < p.end) && w.speaker);
     const spks = new Set(inClip.map((w) => w.speaker));
     const spk = a.speaker || (spks.size === 1 ? [...spks][0] : null);
-    if (spk) dom.style.setProperty("--spk", speakerColor(spk)!);
+    if (spk) dom.style.setProperty("--spk", speakerColor(spk));
     else dom.style.removeProperty("--spk");
     const label = q(".pillLabel");
     label.replaceChildren();
@@ -172,7 +173,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
       const markSpeaker = (element: HTMLElement) => {
         if (!speaker) return;
         element.dataset.speaker = String(w.speaker ?? speaker);
-        element.style.setProperty("--spk", speakerColor(w.speaker ?? speaker)!);
+        element.style.setProperty("--spk", speakerColor(w.speaker ?? speaker));
       };
       const changed = speaker !== lastSpeaker,
         elapsed = paragraphStart < 0 ? 0 : w.start - paragraphStart;
@@ -184,7 +185,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
           const heading = document.createElement("span");
           heading.className = "audioParagraphLabel";
           markSpeaker(heading);
-          const time = [Math.floor(w.start / 3600), Math.floor(w.start / 60) % 60, Math.floor(w.start) % 60].map((n) => String(n).padStart(2, "0")).join(":");
+          const time = hms(w.start);
           heading.dataset.label = [speaker, showTime ? time : null].filter(Boolean).join(" · ");
           heading.setAttribute("aria-label", heading.dataset.label);
           label.append(heading);
@@ -328,7 +329,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
       cutIndex = null;
       drag(e, edge);
     };
-    q(`[data-edge=${edge}]`).onclick = (e: MouseEvent) => {
+    q(`[data-edge=${edge}]`).onclick = () => {
       if (!dragging && !suppressClick) {
         cutIndex = null;
         void open(edge);
@@ -378,8 +379,6 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     dom.querySelectorAll<HTMLElement>("[data-inner]").forEach((b) => b.classList.toggle("on", b.dataset.inner === active));
   }
   for (const edge of ["start", "end"] as const) q(`[data-inner=${edge}]`).onpointerdown = (e: PointerEvent) => drag(e, edge);
-  // close an open panel when clicking anywhere outside the pill
-
   canvas.onpointerdown = (e) => drag(e, active, true);
   // Preview: hear the kept start, the kept end, or the transition across a cut
   q(".cutPreview").onclick = (e: MouseEvent) => {
@@ -531,8 +530,8 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
   };
 }
 
-// ---------- selected words inside a pill (selection-drag.ts) ----------
-export function selectedWords(label: HTMLElement, range: Range) {
+// ---------- selected words inside a pill ----------
+function selectedWords(label: HTMLElement, range: Range) {
   const before = range.cloneRange();
   before.selectNodeContents(label);
   before.setEnd(range.startContainer, range.startOffset);
@@ -602,7 +601,7 @@ function selectionDrag(label: HTMLElement, view: EditorView, getPos: () => numbe
   };
 }
 
-// ---------- word / whole-pill drag (proof-editor.js beginWordDrag, single editor) ----------
+// ---------- word / whole-pill drag ----------
 interface DragPayload {
   pos: number;
   snapshot: PMNode;

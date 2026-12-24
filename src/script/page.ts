@@ -1,0 +1,82 @@
+// Around the text: the title, the outline in the sidebar, word count and save status.
+import { save } from "../store";
+import { $, esc, pad } from "../util";
+import { active, editor, state, UNTITLED } from "./session";
+import { renderTree } from "./tree";
+
+const WORDS_PER_MINUTE = 150;
+
+export function initPage() {
+  initTitle();
+  $("#outline").addEventListener("click", onOutlineClick);
+}
+
+function initTitle() {
+const title = $("#docTitle");
+title.addEventListener("input", () => {
+  const s = active();
+  if (!s) return;
+  s.title = title.textContent?.trim() || UNTITLED;
+  s.updated = Date.now();
+  save(state);
+  renderTree();
+});
+title.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || (e.key === "ArrowDown" && !e.shiftKey)) {
+    e.preventDefault();
+    editor.commands.focus("start");
+  }
+});
+title.addEventListener("paste", (e) => {
+  e.preventDefault();
+  document.execCommand("insertText", false, e.clipboardData?.getData("text/plain").replace(/\s+/g, " ") || "");
+});
+}
+
+/** Numbered contents from the headings. */
+export function renderOutline() {
+  const out = $("#outline");
+  const items: { text: string; level: number; pos: number }[] = [];
+  editor.state.doc.descendants((n, pos) => {
+    if (n.type.name === "heading" && n.textContent.trim())
+      items.push({ text: n.textContent.trim(), level: n.attrs.level, pos });
+    return n.type.name === "doc";
+  });
+  out.innerHTML = active()
+    ? items
+        .map(
+          (h, i) =>
+            `<li data-pos="${h.pos}" class="lvl${h.level}"><span class="num">${pad(i + 1)}</span><span class="t">${esc(h.text)}</span></li>`,
+        )
+        .join("")
+    : "";
+  // No headings, no Contents block at all.
+  out.hidden = !out.innerHTML;
+  $(".contentsHead").hidden = out.hidden;
+}
+function onOutlineClick(e: MouseEvent) {
+  const li = (e.target as HTMLElement).closest<HTMLElement>("[data-pos]");
+  if (!li) return;
+  const pos = Number(li.dataset.pos);
+  const dom = editor.view.nodeDOM(pos) as HTMLElement | null;
+  dom?.scrollIntoView({ block: "start", behavior: "smooth" });
+  editor.chain().focus().setTextSelection(pos + 1).run();
+}
+
+let saveStatus = "Saved in this browser";
+export function setSaveStatus(text: string) {
+  saveStatus = text;
+  renderStats();
+}
+
+export function renderStats() {
+  const s = active();
+  if (!s) return void ($("#stats").textContent = "");
+  const titleWords = s.title === UNTITLED ? 0 : s.title.split(/\s+/).length;
+  const words = editor.storage.characterCount.words() + titleWords;
+  const minutes = words / WORDS_PER_MINUTE;
+  const length = minutes === 0 ? "0" : minutes < 1 ? "<1" : Math.round(minutes);
+  $("#stats").textContent = `${words} words · ≈ ${length} min`;
+  const updated = new Date(s.updated).toLocaleString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#pageMeta").textContent = `${saveStatus} · ${updated}`;
+}

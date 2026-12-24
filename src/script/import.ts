@@ -1,17 +1,15 @@
 // Script import: DOCX, Markdown, TXT, HTML -> clean HTML for the editor.
 import mammoth from "mammoth";
 import { marked } from "marked";
-import { health, type Recording } from "./api";
+import { api, health, type Recording } from "../api";
+import { esc, uid, withoutExtension } from "../util";
 
 export interface Imported {
   title: string;
   html: string;
 }
 
-const esc = (s: string) =>
-  s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-const baseName = (name: string) => name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+const titleFrom = (fileName: string) => withoutExtension(fileName).replace(/_+/g, " ").trim();
 
 export async function importFile(file: File): Promise<Imported> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "";
@@ -44,7 +42,7 @@ export async function importFile(file: File): Promise<Imported> {
   } else {
     throw new Error(`Unsupported file type: .${ext || "?"} (use .docx, .md or .txt)`);
   }
-  return normalize(await audioMarks(html), baseName(file.name) || "Untitled script");
+  return normalize(await audioMarks(html), titleFrom(file.name) || "Untitled script");
 }
 
 /**
@@ -97,7 +95,7 @@ async function audioMarks(html: string): Promise<string> {
     const raw = m[1].replace(/&amp;/g, "&").trim();
     const path = raw.startsWith("/") || raw.startsWith("~") || !home ? raw : `${home}/${raw}`;
     if (!recs.has(path))
-      recs.set(path, await fetch(`/api/recording?path=${encodeURIComponent(path)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      recs.set(path, await api.recording(path).catch(() => null));
     const rec = recs.get(path);
     if (!rec) continue;
     const start = seconds(m[2]), end = seconds(m[3]);
@@ -108,7 +106,7 @@ async function audioMarks(html: string): Promise<string> {
       text: words.map((w) => w[0]).join(" ") || "♪ " + rec.name,
       speaker: spks.size === 1 ? [...spks][0] : null,
       segments: null,
-      meta: { id: Math.random().toString(36).slice(2, 10) },
+      meta: { id: uid() },
     };
     out = out.replace(m[0], `<span data-clip="${esc(JSON.stringify(attrs))}" class="clip">${esc(attrs.text)}</span>`);
   }

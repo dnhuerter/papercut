@@ -1,6 +1,7 @@
 // Audio host for pills: words per recording, windowed WAV loading, segment playback and
 // scrubbing.
 import { api } from "./api";
+import { speakerLabel } from "./speakers";
 
 export type Part = { start: number; end: number };
 export interface PillWord {
@@ -9,12 +10,10 @@ export interface PillWord {
   end: number;
   speaker?: string | null;
   speakerName?: string;
-  speakerColor?: number;
 }
 interface Source {
   words: PillWord[];
   duration: number;
-  speakers: string[];
 }
 
 export const parts = (a: any): Part[] => a.segments || [{ start: a.start, end: a.end }];
@@ -25,16 +24,14 @@ const pending = new Map<string, Promise<Source | null>>();
 const listeners = new Set<(path: string) => void>();
 export const onSourceLoaded = (fn: (path: string) => void) => (listeners.add(fn), () => listeners.delete(fn));
 
-export function ensureSource(path: string) {
+function ensureSource(path: string) {
   if (sources.has(path) || pending.has(path) || location.protocol !== "http:") return;
   const p = api
     .recording(path)
     .then((r) => {
       const raw = r.transcript?.words || [];
-      const speakers = [...new Set(raw.map((w) => w[3]).filter(Boolean) as string[])];
       const s: Source = {
         duration: r.duration || raw.at(-1)?.[2] || 0,
-        speakers,
         words: raw.map(([word, start, end, speaker]) => ({ word, start, end, speaker })),
       };
       sources.set(path, s);
@@ -55,21 +52,15 @@ export function pillWords(a: any): PillWord[] {
   }
   return s.words
     .filter((w) => w.end > a.start - 3 && w.start < a.end + 3)
-    .map((w) => {
-      if (!w.speaker) return w;
-      const i = s.speakers.indexOf(w.speaker);
-      const m = /^SPEAKER_(\d+)$/.exec(w.speaker);
-      return { ...w, speakerColor: i % 6, speakerName: m ? `Speaker ${Number(m[1]) + 1}` : w.speaker };
-    });
+    .map((w) => (w.speaker ? { ...w, speakerName: speakerLabel(w.speaker) } : w));
 }
 export const sourceDuration = (path: string) => sources.get(path)?.duration || 0;
-export const sourceLoaded = (path: string) => sources.has(path);
 
 // ---------- audio context ----------
 let ctx: AudioContext | null = null;
-export const audioContext = () => (ctx ||= new AudioContext());
+const audioContext = () => (ctx ||= new AudioContext());
 
-// ---------- windowed WAV loading (audio-window.js) ----------
+// ---------- windowed WAV loading ----------
 const windowCache = new Map<string, Promise<{ buffer: AudioBuffer; offset: number }>>();
 const headers = new Map<string, Promise<any>>();
 
@@ -165,7 +156,7 @@ export async function loadWindow(path: string, start: number, end: number) {
   return windowCache.get(key)!;
 }
 
-// ---------- playback (audio-playback.js, with streaming prefetch) ----------
+// ---------- playback ----------
 export interface PlayItem {
   id: string;
   source: string;
@@ -263,7 +254,7 @@ export async function playItems(items: PlayItem[], onProgress: (p: Progress) => 
   }
 }
 
-// ---------- scrubbing (proof-scrub.js) ----------
+// ---------- scrubbing ----------
 export function createScrubber(path: string, onError: (e: unknown) => void = () => {}) {
   stopPlayback();
   const c = audioContext();

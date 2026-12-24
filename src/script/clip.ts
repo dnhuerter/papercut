@@ -57,8 +57,3 @@ export const Clip = Node.create({
     return ({ node, view, getPos }) => pillNodeView(node, view, getPos as () => number | undefined) as any;
   },
 });
-
-export function speakerLabel(s: string) {
-  const m = /^SPEAKER_(\d+)$/.exec(s);
-  return m ? `Speaker ${Number(m[1]) + 1}` : s;
-}

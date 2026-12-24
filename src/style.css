@@ -143,7 +143,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .outline li:hover .t { color: var(--accent); }
 .outline .num { font: 12px/1.7 var(--mono); color: var(--accent); flex: none; }
 .outline .lvl3 .t, .outline .lvl4 .t { color: var(--ink-2); padding-left: 10px; }
-.outline .hint { cursor: default; padding: 10px 4px; }
 
 /* ---------- workspace ---------- */
 .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -210,7 +209,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .menu button:hover { background: var(--fill); }
 .menu svg { width: 16px; height: 16px; color: var(--ink-2); }
 .menu hr { border: 0; border-top: 1px solid var(--line-2); margin: 6px 4px; }
-.menuNote { margin: 6px 12px 4px; font-size: 12.5px; color: var(--ink-3); }
 .menuLabel { padding: 10px 12px 4px; font-size: 11px; color: var(--ink-3); }
 .menu .danger { color: var(--alert); }
 .ctx { position: fixed; right: auto; top: 0; }
@@ -421,7 +419,6 @@ button.crumb:hover { background: var(--hover); color: var(--ink); }
 .overview { position: relative; margin: 0 24px; height: 84px; border-radius: 8px; background: var(--fill); cursor: pointer; flex: none; overflow: hidden; }
 .overview canvas { width: 100%; height: 100%; display: block; }
 .ovLegend { position: absolute; right: 10px; top: 6px; display: flex; gap: 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.015em; text-transform: uppercase; color: var(--ink-2); pointer-events: none; }
-.ovLegend i, .paraHead i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: -0.5px; }
 .recMain { flex: 1; min-height: 0; display: flex; margin-top: 14px; border-top: 1px solid var(--line); }
 .chapters { width: 250px; flex: none; overflow-y: auto; padding: 14px 16px 40px 24px; border-right: 1px solid var(--line); }
 .navHead { padding: 8px 0 10px; border-bottom: 1px solid var(--line); margin-top: 10px; }
@@ -500,14 +497,11 @@ button.crumb:hover { background: var(--hover); color: var(--ink); }
 .tHit.tFile { grid-template-columns: 1fr; }
 .tFile .tName:empty { display: none; }
 
-/* hover zones at the window edges */
-.edgeZone { position: fixed; top: var(--top); bottom: 0; width: 10px; z-index: 40; }
-.edgeZone.left { left: 0; }
-.edgeZone.right { right: 0; }
-body:not(.noSidebar) .edgeZone.left, body.srcOpen .edgeZone.right { display: none; }
+/* hover zone at the right window edge */
+.edgeZone { position: fixed; right: 0; top: var(--top); bottom: 0; width: 10px; z-index: 40; }
+body.srcOpen .edgeZone { display: none; }
 .edgeZone::before { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-.edgeZone.left::before { left: 0; background: linear-gradient(to right, rgba(20, 20, 19, 0.10), rgba(20, 20, 19, 0)); }
-.edgeZone.right::before { right: 0; background: linear-gradient(to left, rgba(20, 20, 19, 0.10), rgba(20, 20, 19, 0)); }
+.edgeZone::before { right: 0; background: linear-gradient(to left, rgba(20, 20, 19, 0.10), rgba(20, 20, 19, 0)); }
 .edgeZone.hot::before { opacity: 1; }
 
 /* ---------- logo, pictures, speakers ---------- */

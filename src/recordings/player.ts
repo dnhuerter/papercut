@@ -1,0 +1,93 @@
+// Playing the open recording: the player bar, seeking and dragging on the waveform.
+import { api } from "../api";
+import { $, hms } from "../util";
+import { audio, open, wordAt } from "./context";
+import { drawOverview } from "./overview";
+import { followNow, scrollToWord, setFollow, setNow } from "./transcript";
+
+/** Once, when the panel is created. */
+export function initAudio() {
+  audio.addEventListener("play", onFrame);
+  for (const event of ["pause", "ended"]) audio.addEventListener(event, updatePlayer);
+  audio.addEventListener("loadedmetadata", () => {
+    if (open && !open.duration && Number.isFinite(audio.duration)) open.duration = audio.duration;
+    updatePlayer();
+  });
+}
+
+/** For every opened recording. */
+export function initPlayer() {
+  $("#playBtn").onclick = togglePlay;
+  audio.playbackRate = 1;
+  $("#rate").onchange = (e) => (audio.playbackRate = Number((e.target as HTMLSelectElement).value));
+  $("#followBtn").onclick = () => {
+    setFollow(true);
+    if (open!.now >= 0) scrollToWord(open!.now);
+  };
+  initScrubbing($("#overview"));
+  loadPeaks();
+  updatePlayer();
+}
+
+export function togglePlay() {
+  if (audio.paused) audio.play();
+  else audio.pause();
+}
+
+export function seek(time: number, scroll: boolean) {
+  if (!open) return;
+  audio.currentTime = Math.max(0, Math.min(open.duration || time, time));
+  setNow(wordAt(open.words, audio.currentTime + 0.001));
+  if (scroll && open.now >= 0) {
+    setFollow(true);
+    scrollToWord(open.now);
+  }
+  updatePlayer();
+  drawOverview();
+}
+
+/** Runs on every frame while it plays. */
+function onFrame() {
+  if (!open) return;
+  const before = open.now;
+  setNow(wordAt(open.words, audio.currentTime + 0.001));
+  if (open.now !== before) followNow();
+  updatePlayer();
+  drawOverview();
+  if (!audio.paused) requestAnimationFrame(onFrame);
+}
+
+function updatePlayer() {
+  const button = document.getElementById("playBtn");
+  if (!button) return;
+  button.classList.toggle("playing", !audio.paused);
+  $("#tNow").textContent = hms(audio.currentTime);
+}
+
+function initScrubbing(overview: HTMLElement) {
+  const timeAt = (e: MouseEvent) => {
+    const r = overview.getBoundingClientRect();
+    return ((e.clientX - r.left) / r.width) * open!.duration;
+  };
+  overview.onpointerdown = (e) => {
+    overview.setPointerCapture(e.pointerId);
+    seek(timeAt(e), true);
+  };
+  overview.onpointermove = (e) => {
+    overview.title = hms(timeAt(e));
+    if (overview.hasPointerCapture(e.pointerId)) seek(timeAt(e), true);
+  };
+  new ResizeObserver(drawOverview).observe(overview);
+}
+
+async function loadPeaks() {
+  const recording = open!;
+  try {
+    const { peaks, duration } = await api.peaks(recording.file.path);
+    recording.peaks = peaks;
+    recording.duration ||= duration;
+    drawOverview();
+  } catch (e) {
+    console.warn("No waveform for this recording", e); // the overview then shows a flat line
+  }
+}

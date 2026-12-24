@@ -1,0 +1,168 @@
+// The recordings panel itself: open, close, resize, full view and shortcuts.
+// What it shows lives in folder.ts, recording.ts and search.ts.
+import { health } from "../api";
+import { icon } from "../icons";
+import { toast } from "../ui";
+import { $ } from "../util";
+import { addMarker } from "./chapters";
+import { audio, go, open, saveView, view } from "./context";
+import { initCrumbs } from "./crumbs";
+import { openFolder, pickFolder } from "./folder";
+import { drawOverview } from "./overview";
+import { initAudio, seek, togglePlay } from "./player";
+import { openRecording } from "./recording";
+import { openSearch } from "./search";
+import { initSelection, insertSelection } from "./selection";
+
+const SPLIT = 50; // percent of the window: half
+const NARROWEST = 30;
+const WIDEST = 70;
+
+export function initSources() {
+  go.folder = openFolder;
+  go.recording = openRecording;
+  $("#sources").innerHTML = `
+    <div class="resizer" id="srcResize" role="separator" aria-label="Resize recordings panel" aria-orientation="vertical"></div>
+    <div class="srcInner">
+      <header class="srcHead">
+        <div class="crumbs" id="srcCrumbs"></div>
+        <div class="srcHeadActions">
+          <button class="iconBtn" id="srcFull" title="Full view (⇧⌘J)" aria-label="Toggle full view">${icon("expand")}</button>
+          <button class="iconBtn" id="srcClose" title="Close (⌘J)" aria-label="Close recordings">${icon("close")}</button>
+        </div>
+      </header>
+      <div class="srcBody" id="srcBody"></div>
+    </div>`;
+  $("#srcClose").onclick = () => toggleSources(false);
+  $("#srcFull").onclick = toggleFull;
+  $("#recordingsBtn").onclick = () => toggleSources();
+  $("#searchRecBtn").onclick = searchTranscripts;
+  $("#addRecBtn").onclick = importRecordings;
+  initCrumbs();
+  initResizer($("#srcResize"));
+  initAudio();
+  initSelection();
+  document.addEventListener("keydown", onKey);
+  applySize();
+  if (view().open) showContent();
+}
+
+// ---------- open and close ----------
+export function toggleSources(show = !view().open) {
+  const v = view();
+  if (show === v.open) return;
+  v.open = show;
+  if (show) v.width = SPLIT; // always opens as a true split screen
+  else {
+    v.full = false;
+    audio.pause();
+  }
+  applySize();
+  if (show) showContent();
+  saveView();
+}
+
+function toggleFull() {
+  const v = view();
+  v.full = !v.full;
+  if (v.full && !v.open) {
+    v.open = true;
+    showContent();
+  }
+  applySize();
+  saveView();
+}
+
+export const pauseRecording = () => audio.pause();
+
+function applySize() {
+  const v = view();
+  document.body.classList.toggle("srcOpen", v.open);
+  document.body.classList.toggle("srcFull", v.open && v.full);
+  document.documentElement.style.setProperty("--srcW", `${v.width}vw`);
+  $("#recordingsBtn").classList.toggle("on", v.open);
+  requestAnimationFrame(drawOverview);
+}
+
+/** Continues where the panel was closed. */
+function showContent() {
+  const { recording, folder } = view();
+  if (!health) showServiceHelp();
+  else if (open || document.getElementById("tSearch")) return;
+  else if (recording) openRecording(recording);
+  else openFolder(folder);
+}
+
+function showServiceHelp() {
+  $("#srcCrumbs").innerHTML = `<span class="label">Recordings</span>`;
+  $("#srcBody").innerHTML = `<div class="srcEmpty"><h3>Start the ScriptToPod service</h3>
+    <p>Recordings are read straight from your folders. Double-click <b>Start ScriptToPod.command</b> in the ScriptToPod folder. The app then opens at 127.0.0.1:8790 with recordings available.</p></div>`;
+}
+
+function searchTranscripts() {
+  if (health) openSearch();
+  toggleSources(true);
+}
+
+async function importRecordings() {
+  if (!health) return toast("Start the ScriptToPod service to add recordings");
+  await pickFolder();
+  toggleSources(true);
+}
+
+// ---------- size ----------
+function initResizer(handle: HTMLElement) {
+  handle.addEventListener("dblclick", () => {
+    view().width = SPLIT;
+    applySize();
+    saveView();
+  });
+  handle.addEventListener("pointerdown", (e) => {
+    if (view().full) return;
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add("resizing");
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!handle.hasPointerCapture(e.pointerId)) return;
+    const percent = Math.round(((innerWidth - e.clientX) / innerWidth) * 100);
+    view().width = Math.max(NARROWEST, Math.min(WIDEST, percent));
+    applySize();
+  });
+  handle.addEventListener("lostpointercapture", () => {
+    document.body.classList.remove("resizing");
+    saveView();
+  });
+}
+
+// ---------- shortcuts ----------
+/** Keys for the open recording, while no text field has the focus. */
+const KEYS: Record<string, () => void> = {
+  " ": togglePlay,
+  k: () => audio.pause(),
+  l: () => (audio.paused ? audio.play() : seek(audio.currentTime + 5, false)),
+  j: () => seek(audio.currentTime - 5, false),
+  m: addMarker,
+  "alt+arrowright": () => seek(audio.currentTime + 30, true),
+  "alt+arrowleft": () => seek(audio.currentTime - 30, true),
+};
+
+function onKey(e: KeyboardEvent) {
+  const mod = e.metaKey || e.ctrlKey;
+  const key = e.key.toLowerCase();
+  if (mod && key === "j") {
+    e.preventDefault();
+    return e.shiftKey ? toggleFull() : toggleSources();
+  }
+  if (!view().open || !open) return;
+  const target = e.target as HTMLElement;
+  if (mod && key === "enter" && open.selection) {
+    e.preventDefault();
+    return insertSelection();
+  }
+  if (target.matches?.("input, textarea, [contenteditable='true'], .ProseMirror")) return;
+  if (key === "escape" && view().full) return toggleFull();
+  const action = KEYS[/^arrow/.test(key) && e.altKey ? `alt+${key}` : key];
+  if (!action || mod || !(target.closest?.("#sources") || target === document.body)) return;
+  e.preventDefault();
+  action();
+}

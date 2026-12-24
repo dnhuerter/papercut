@@ -1,6 +1,8 @@
 // App state. With the local service running, scripts are saved to ScriptToPod/data/state.json
 // (hourly backups in data/backups). Without it, the browser keeps them.
 
+import type { JSONContent } from "@tiptap/core";
+
 export interface Comment {
   id: string;
   body: string;
@@ -13,7 +15,7 @@ export interface Script {
   id: string;
   title: string;
   folderId: string | null;
-  doc: unknown; // ProseMirror JSON
+  doc: JSONContent | null;
   comments: Comment[];
   updated: number;
 }
@@ -43,8 +45,6 @@ export interface State {
 }
 
 const KEY = "scripttopod.state.v1";
-
-export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 export function normalize(s: any): State | null {
   if (!s || !Array.isArray(s.scripts)) return null;

@@ -17,7 +17,7 @@ declare module "@tiptap/core" {
 }
 
 /** Comment anchor: a mark carrying the comment id. Text edits remap it automatically. */
-export const CommentMark = Mark.create({
+const CommentMark = Mark.create({
   name: "comment",
   inclusive: false,
   excludes: "",
@@ -80,22 +80,8 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
     ],
     editorProps: {
       attributes: { class: "prose", spellcheck: "true" },
-      // passages dragged from the recordings panel arrive as clips
-      handleDrop(view, event) {
-        const raw = event.dataTransfer?.getData("application/x-scripttopod-clip");
-        if (!raw) return false;
-        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
-        if (!at) return false;
-        event.preventDefault();
-        const node = view.state.schema.nodes.clip.create(JSON.parse(raw));
-        const tr = view.state.tr.insert(at.pos, [node, view.state.schema.text(" ")]);
-        view.dispatch(tr);
-        view.focus();
-        return true;
-      },
     },
     onUpdate,
-    onSelectionUpdate: onSelection,
     onTransaction: onSelection,
   });
 }

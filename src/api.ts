@@ -29,7 +29,10 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   return v as T;
 }
 
-const q = (path: string) => encodeURIComponent(path);
+const get = <T>(url: string, params: Record<string, string> = {}) => call<T>(Object.keys(params).length ? `${url}?${new URLSearchParams(params)}` : url);
+
+const send = <T>(method: "POST" | "PUT", url: string, body: unknown) =>
+  call<T>(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 export interface Listing {
   path: string | null;
@@ -63,38 +66,34 @@ export interface QueueStatus {
   busyElsewhere: boolean;
 }
 
-export const api = {
-  list: (path?: string) => call<Listing>(`/api/list${path ? `?path=${q(path)}` : ""}`),
-  recording: (path: string) => call<Recording>(`/api/recording?path=${q(path)}`),
-  peaks: (path: string) => call<{ peaks: number[]; duration: number }>(`/api/peaks?path=${q(path)}`),
-  audioUrl: (path: string) => `/api/audio?path=${q(path)}`,
-  saveMarkers: (path: string, markers: Marker[]) =>
-    call(`/api/markers`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, markers }) }),
-  transcribe: (path: string) =>
-    call<{ job: string }>(`/api/transcribe`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) }),
-  job: (id: string) => call<{ state: string; error?: string; started?: number; step?: string; result?: unknown }>(`/api/jobs/${id}`),
-  exportRoughCut: (title: string, items: unknown[]) =>
-    call<{ job: string }>(`/api/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, items }) }),
-  reveal: (path: string) =>
-    call(`/api/reveal`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) }),
-  search: (folder: string, q: string) =>
-    call<{ hits: { path: string; name: string; t: number; text: string }[]; scanned: number; more?: boolean }>(`/api/search?path=${encodeURIComponent(folder)}&q=${encodeURIComponent(q)}`),
-  queue: (folder: string) => call<QueueStatus>(`/api/queue?path=${encodeURIComponent(folder)}`),
-  queueAdd: (folder: string, action: "add" | "cancel" = "add") =>
-    call<QueueStatus & { added?: number }>(`/api/queue`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: folder, action }) }),
-  transcripts: (folder: string) =>
-    call<{ items: { path: string; name: string; folder: string; modified: number }[] }>(`/api/transcripts?path=${encodeURIComponent(folder)}`),
-  pickFolder: () => call<{ path: string | null }>(`/api/pick-folder`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }),
-  loadState: () => call<unknown>(`/api/state`),
-  saveState: (state: unknown) =>
-    call(`/api/state`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) }),
-};
-
-/** HH:MM:SS without milliseconds. */
-export function hms(t: number) {
-  t = Math.max(0, Math.floor(t || 0));
-  const h = Math.floor(t / 3600),
-    m = Math.floor((t % 3600) / 60),
-    s = t % 60;
-  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+export interface Job {
+  state: "running" | "done" | "error" | "unknown";
+  error?: string;
+  step?: string;
+  result?: unknown;
 }
+
+export interface SearchResult {
+  hits: { path: string; name: string; t: number; text: string }[];
+  scanned: number;
+  more?: boolean;
+}
+
+export const api = {
+  list: (path = "") => get<Listing>("/api/list", { path }),
+  recording: (path: string) => get<Recording>("/api/recording", { path }),
+  peaks: (path: string) => get<{ peaks: number[]; duration: number }>("/api/peaks", { path }),
+  audioUrl: (path: string) => `/api/audio?${new URLSearchParams({ path })}`,
+  saveMarkers: (path: string, markers: Marker[]) => send("PUT", "/api/markers", { path, markers }),
+  transcribe: (path: string) => send<{ job: string }>("POST", "/api/transcribe", { path }),
+  job: (id: string) => get<Job>(`/api/jobs/${id}`),
+  exportRoughCut: (title: string, items: unknown[]) => send<{ job: string }>("POST", "/api/export", { title, items }),
+  reveal: (path: string) => send("POST", "/api/reveal", { path }),
+  search: (path: string, q: string) => get<SearchResult>("/api/search", { path, q }),
+  queue: (path: string) => get<QueueStatus>("/api/queue", { path }),
+  queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),
+  transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),
+  pickFolder: () => send<{ path: string | null }>("POST", "/api/pick-folder", {}),
+  loadState: () => get<unknown>("/api/state"),
+  saveState: (state: unknown) => send("PUT", "/api/state", state),
+};
