@@ -18,9 +18,10 @@ VOICE_MODEL = ROOT / "models" / "silero-vad-6.0.onnx"  # finds the long pauses, 
 
 # Best first: where it runs, the model, and the memory in GB a computer needs for it.
 # The first one that is there is used, the next ones step in when it fails.
+# Not large-v3: in a recording of 2.5 hours it took three times as long as turbo and got stuck in loops.
 CHOICES = {
-    "fast": [("gpu", "large-v3-turbo", 16), ("gpu", "small", 0), ("cpu", "small", 0)],
-    "accurate": [("gpu", "large-v3", 16), ("gpu", "large-v3-turbo", 8), ("gpu", "small", 0), ("cpu", "small", 0)],
+    "accurate": [("gpu", "large-v3-turbo", 16), ("gpu", "small", 0), ("cpu", "small", 0)],
+    "fast": [("gpu", "small", 0), ("cpu", "small", 0)],
 }
 
 
@@ -34,7 +35,7 @@ def memory_gb() -> float:
 
 def chosen_speed() -> str:
     speed = config().get("speed")
-    return speed if speed in CHOICES else "fast"
+    return speed if speed in CHOICES else "accurate"
 
 
 def choose_speed(speed: str) -> None:

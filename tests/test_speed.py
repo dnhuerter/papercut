@@ -38,7 +38,7 @@ class Speed(unittest.TestCase):
         self.replace(whisper_speed, "whisper_setup", lambda: self.setup)
         self.replace(whisper_speed, "VOICE_MODEL", self.folder / "voice.onnx")
         self.computer(chip=True, memory=32)
-        for model in ("small", "large-v3-turbo", "large-v3"):
+        for model in ("small", "large-v3-turbo"):
             files.write_json(self.folder / model / "config.json", {})
 
     def replace(self, module, name, value):
@@ -57,13 +57,13 @@ class Speed(unittest.TestCase):
         file.chmod(0o755)
         return str(file)
 
-    def test_a_mac_with_enough_memory_gets_the_large_models(self):
-        self.assertEqual(whisper_speed.available("fast")[0], ("gpu", "large-v3-turbo"))
-        self.assertEqual(whisper_speed.available("accurate")[0], ("gpu", "large-v3"))
+    def test_a_mac_with_enough_memory_gets_the_large_model(self):
+        self.assertEqual(whisper_speed.available("accurate"), [("gpu", "large-v3-turbo"), ("gpu", "small"), CPU])
+        self.assertEqual(whisper_speed.available("fast"), [("gpu", "small"), CPU])
 
     def test_little_memory_gets_a_smaller_model(self):
         self.computer(chip=True, memory=8)
-        self.assertEqual(whisper_speed.available("fast")[0], ("gpu", "small"))
+        self.assertEqual(whisper_speed.available("accurate")[0], ("gpu", "small"))
 
     def test_without_the_chip_or_its_model_the_processor_does_it(self):
         self.computer(chip=False, memory=32)
@@ -80,9 +80,9 @@ class Speed(unittest.TestCase):
 
     def test_the_choice_is_kept_beside_the_other_settings(self):
         files.write_json(files.CONFIG, {"roots": ["~/Music"]})
-        self.assertEqual(whisper_speed.chosen_speed(), "fast")
-        self.assertEqual(transcribing.put_speed({"speed": "accurate"})["chosen"], "accurate")
-        self.assertEqual(files.config(), {"roots": ["~/Music"], "speed": "accurate"})
+        self.assertEqual(whisper_speed.chosen_speed(), "accurate")
+        self.assertEqual(transcribing.put_speed({"speed": "fast"})["chosen"], "fast")
+        self.assertEqual(files.config(), {"roots": ["~/Music"], "speed": "fast"})
         with self.assertRaises(params.Refused):
             transcribing.put_speed({"speed": "warp"})
 

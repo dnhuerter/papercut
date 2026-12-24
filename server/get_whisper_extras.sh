@@ -2,7 +2,7 @@
 # What makes Whisper better and faster, once:
 # - Silero's voice detector (MIT, 2 MB), so Whisper can leave out long pauses.
 # - On Macs with Apple silicon, Whisper for the graphics chip: mlx-whisper in its own environment .venv-gpu,
-#   and the models that suit this Mac in models/whisper-gpu (up to 5 GB, converted by mlx-community, MIT).
+#   and the models that suit this Mac in models/whisper-gpu (up to 2 GB, converted by mlx-community, MIT).
 set -e
 cd "$(dirname "$0")/.."
 
@@ -37,6 +37,5 @@ for MODEL in $($PY server/whisper_speed.py); do
   case "$MODEL" in
     small) get small whisper-small-mlx 45f3915923c7a79a5a5b5a7d909d39aeb0e5630e ;;
     large-v3-turbo) get large-v3-turbo whisper-large-v3-turbo a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb ;;
-    large-v3) get large-v3 whisper-large-v3-mlx 49e6aa286ad60c14352c404340ded53710378a11 ;;
   esac
 done

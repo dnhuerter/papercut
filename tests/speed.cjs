@@ -5,7 +5,7 @@ const { ok, openApp, run } = require("./lib.cjs");
 run(async () => {
   const { page: p, errors } = await openApp();
   p.setDefaultTimeout(5000);
-  const speed = { chosen: "fast", models: { fast: { model: "small", gpu: false }, accurate: { model: "small", gpu: false } } };
+  const speed = { chosen: "accurate", models: { fast: { model: "small", gpu: false }, accurate: { model: "small", gpu: false } } };
   await p.route("**/api/health", async (route) => {
     const response = await route.fetch();
     await route.fulfill({ json: { ...(await response.json()), whisper: true, speed } });
@@ -27,19 +27,19 @@ run(async () => {
   await openFolder();
   ok("no switch when both use the same model", (await p.locator("[data-speed]").count()) === 0);
 
-  Object.assign(speed.models, { fast: { model: "large-v3-turbo", gpu: true }, accurate: { model: "large-v3", gpu: true } });
+  Object.assign(speed.models, { fast: { model: "small", gpu: true }, accurate: { model: "large-v3-turbo", gpu: true } });
   await openFolder();
-  ok("starts with fast", (await chosen()) === "Fast", await chosen());
+  ok("starts with accurate", (await chosen()) === "Accurate", await chosen());
   const title = await p.getAttribute('[data-speed="accurate"]', "title");
-  ok("says which model and where", /large-v3 on the graphics chip/.test(title), title);
-  await p.click('[data-speed="accurate"]');
-  await p.waitForSelector('[data-speed="accurate"].on');
-  ok("the service gets the choice", speed.chosen === "accurate");
+  ok("says which model and where", /large-v3-turbo on the graphics chip/.test(title), title);
+  await p.click('[data-speed="fast"]');
+  await p.waitForSelector('[data-speed="fast"].on');
+  ok("the service gets the choice", speed.chosen === "fast");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
 
   await p.click(`tr[data-file="${process.env.REC}/Gong.wav"]`);
   await p.waitForSelector("#transcribeBtn");
-  ok("a single recording has the same switch", (await chosen()) === "Accurate", await chosen());
+  ok("a single recording has the same switch", (await chosen()) === "Fast", await chosen());
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-2.png") });
   ok("no errors in the page", errors.length === 0, errors.join(" | "));
 });

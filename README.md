@@ -143,7 +143,7 @@ its language model:
 ```
 
 Whisper on the graphics chip of Macs with Apple silicon gets its own environment `.venv-gpu`, so yours stays
-as it is. This installs it with the models that suit the Mac (up to 5 GB), and the voice detector that finds long pauses:
+as it is. This installs it with the models that suit the Mac (up to 2 GB), and the voice detector that finds long pauses:
 
 ```sh
 PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
