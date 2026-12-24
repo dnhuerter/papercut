@@ -23,7 +23,7 @@ export function initChapters() {
   renderChapters();
 }
 
-function renderChapters() {
+export function renderChapters() {
   const { chapters, markers } = open!;
   const chapterItems = chapters.map(
     (c, n) =>

@@ -53,9 +53,16 @@ function fillChunk(chunk: HTMLElement) {
 
 function paragraphHtml({ first, last, speaker }: Paragraph) {
   const { words } = open!;
-  const name = speaker ? `<b class="spk" style="color:${speakerColor(speaker)}">${esc(speakerLabel(speaker))}</b> · ` : "";
+  const name = speaker ? `${speakerHtml(speaker)} · ` : "";
   const text = words.slice(first, last + 1).map((w, k) => `<span data-i="${first + k}">${esc(w[0])}</span> `);
   return `<div class="para" data-first="${first}" data-last="${last}"><div class="paraHead label">${name}${hms(words[first][1])}</div><p>${text.join("")}</p></div>`;
+}
+
+/** A name in the transcript; speakers.ts turns it into a text field on click. */
+function speakerHtml(speaker: string) {
+  const why = open!.file.transcript?.why[speaker];
+  const title = `${why ? `Recognised: ${why}. ` : ""}Click to correct the name`;
+  return `<button class="spk" data-speaker="${esc(speaker)}" title="${esc(title)}" style="color:${speakerColor(speaker)}">${esc(speakerLabel(speaker))}</button>`;
 }
 
 // ---------- highlights: spoken word, search hits, used passages ----------

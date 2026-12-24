@@ -10,6 +10,7 @@ Status: December 2026. Order reflects priority.
 - Live selection on the waveform, resizable split view, breadcrumbs back to every folder.
 - Clips in the script: drag passages or whole files in, play, cut words, adjust both edges of a cut with preview.
 - Writing around clips: the cursor beside, between and inside them, and clips are never overwritten by typing.
+- Speakers told apart and named after the transcription, easy to correct, names follow into clips.
 - Rough cut for the audio editor: AAF with embedded recordings, one WAV per track, a mix WAV and a
   cut list. Checks for passages used twice, duplicate recordings and drift.
 
@@ -19,26 +20,21 @@ rules in [CLAUDE.md](CLAUDE.md). Steps in the same round touch different modules
 built side by side. The field test with a real episode is postponed until these are in.
 
 ### Round 1 (side by side)
-1. **Speaker names.** Group voices automatically after transcription and name them from file
-   metadata, the script's roles (`MOD:`, `Host:` …) and the conversation ("I'm …", "Thanks, …").
-   Names show in clips and are easy to correct. Starts by splitting `name_votes`.
-   *Where: `server/speakers_worker.py`, `server/transcription.py` (queue), `src/speakers.ts`,
-   `src/recordings/transcript.ts`.*
-2. **Import from public media links.** Paste a link, get the audio and its transcript.
+1. **Import from public media links.** Paste a link, get the audio and its transcript.
    *Where: a new server module, one route in `server/scripttopod.py`,
    `src/recordings/folder.ts`.*
 
 ### Round 2 (side by side)
-3. **Semantic search.** Find a moment by what it means, not only by its words, also across
-   languages. After speaker names, because both extend the queue and the setup.
+2. **Semantic search.** Find a moment by what it means, not only by its words, also across
+   languages. It extends the queue and the setup, like the speakers do.
    *Where: a new server module next to `server/transcripts.py`, `src/recordings/search.ts`.*
-4. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
+3. **Writing like in Word.** Clean page and line breaks for long scripts, and word-processor
    behaviour that feels natural: paragraphs, lists, tabs, page view, keyboard habits. After the
    clips, because both change how the caret moves.
    *Where: `src/script/editor.ts`, `page.ts`, `formats.ts`.*
 
 ### Then
-5. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
+4. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
    export. Note everything that gets in the way.
 
 ## Later

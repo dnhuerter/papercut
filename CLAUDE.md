@@ -21,12 +21,13 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/recordings/*` | One file per part of the recordings panel |
 | `server/scripttopod.py` | HTTP and the `ROUTES` table only; the work is in the other modules |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
+| `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
 
 ## Rules
 
 - One function, one job: at most 60 lines in TypeScript and 50 statements in Python. `npm run lint`
-  checks this. Don't add exceptions; `speakers_worker.py` loses its own when it is rebuilt.
+  checks this. Don't add exceptions.
 - Modules don't import each other in a circle. Use the hooks in `session.ts` or `go` in `context.ts`.
 - The server runs with Python 3.9 (the one macOS ships) and without packages.
 - Catch only the errors you expect. Never replace a file you could not read.

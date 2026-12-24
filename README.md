@@ -37,6 +37,9 @@ long before the real mix.
 **Transcription (local)**
 - Local Whisper with word timestamps. Nothing is uploaded.
 - Transcribe a single file or a **whole folder overnight** as a queue (the Mac stays awake while it runs).
+- **Speakers are told apart and named** after the transcription, also locally. Names come from the
+  conversation ("I'm …", "Thanks, …"), the file's name and tags, and the script's roles (`HOST (MAYA):`,
+  `MOD:`). Click a name in the transcript to correct it; clips in your scripts follow.
 - **Search what was said** across every transcript in a folder. Click a hit to jump there.
 
 **Audio clips in the script**
@@ -93,8 +96,9 @@ Be aware of these gaps before you rely on it:
   aligned against each other.
 - **No AI voice yet.** Missing host lines are not spoken yet (planned: local Qwen3-TTS, clearly
   labelled as an AI voice).
-- **Speaker names are not automatic yet.** Speakers appear as "Speaker 1 / 2" when the transcript
-  has them. Name detection from metadata, the script and the conversation is in development.
+- **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example
+  episode. Very similar voices, people talking over each other and one-word answers are hard to tell
+  apart. Without a clue to the name, a speaker stays "Speaker 1".
 - No semantic search yet (search matches the words that were said).
 - macOS first. The folder picker and "stay awake" use macOS tools. Other systems may work but are untested.
 - Scripts are stored in a local `data/` folder of the app, not yet as project folders.
@@ -104,8 +108,7 @@ Be aware of these gaps before you rely on it:
 You need macOS, Python 3.10+ and Node.js (only to build the app once).
 
 1. Double-click **`Setup ScriptToPod.command`**. It builds the app, creates `.venv` with
-   Whisper and downloads the `small` model into `models/`. Add `--speakers` in Terminal to also
-   install the optional speaker-detection packages.
+   Whisper and speaker recognition, and downloads the `small` model into `models/`.
 2. Double-click **`Start ScriptToPod.command`** and keep the window open.
    The app opens at <http://127.0.0.1:8790>.
 
@@ -119,6 +122,13 @@ Already have Whisper installed somewhere else? Create `data/config.json`:
 }
 ```
 
+Speaker recognition needs a few more packages in that environment:
+
+```sh
+~/path/to/venv/bin/python -m pip install librosa scipy webrtcvad-wheels
+~/path/to/venv/bin/python -m pip install --no-deps resemblyzer
+```
+
 `roots` limits which folders the app may browse (default: your home folder).
 
 
@@ -130,7 +140,7 @@ Already have Whisper installed somewhere else? Create `data/config.json`:
 | `src/script/`, `src/recordings/` | The two halves of the app: the script on the left, the recordings panel on the right. |
 | `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. Its routes lead to one module per job: files, waveforms, transcripts, the transcription queue, the rough cut. It only accepts requests from this machine. |
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. |
-| `server/speakers_worker.py` | Work in progress: groups voices and suggests names. |
+| `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. |
 | `tests/` | Unit tests for the server and the export timeline, and browser tests with the demo episode. |
 
@@ -161,7 +171,7 @@ new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skippe
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: speaker names and import from links.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: import from links.
 
 ## License
 

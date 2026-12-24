@@ -1,12 +1,10 @@
 # The service runs with the Python that macOS ships.
 target-version = "py39"
 line-length = 150
+src = ["server"]  # its modules import each other by name; `audio` is not the folder src/audio
 
 [lint]
 select = ["F", "E", "W", "I", "B", "BLE", "S110", "C901", "PLR0915"]
 
 [lint.mccabe]
 max-complexity = 12
-
-[lint.per-file-ignores]
-"server/speakers_worker.py" = ["C901"]  # not wired up yet; split it together with the speaker names feature
