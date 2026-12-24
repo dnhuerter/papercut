@@ -21,6 +21,10 @@ Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, 
 
 The letters "sp" set in Inter on a blue square (`src/tiles.ts`, `assets/logo.svg`).
 
+## Speaker recognition
+
+[Resemblyzer](https://github.com/resemble-ai/Resemblyzer) (Apache-2.0) makes the voice fingerprints; its model is part of the package.
+
 ## Libraries for the audio export
 
 [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT) writes the AAF. ffmpeg converts recordings to 48 kHz WAV.

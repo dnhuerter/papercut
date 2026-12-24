@@ -20,11 +20,9 @@ echo "== Creating .venv with $($PY --version)"
 # Websites change often, so the download for links is always brought up to date.
 .venv/bin/python -m pip install --upgrade "yt-dlp[default]"
 
-if [ "$1" = "--speakers" ]; then
-  echo "== Speaker detection (optional)"
-  .venv/bin/python -m pip install librosa webrtcvad-wheels
-  .venv/bin/python -m pip install --no-deps resemblyzer
-fi
+echo "== Speaker recognition"
+.venv/bin/python -m pip install librosa scipy webrtcvad-wheels
+.venv/bin/python -m pip install --no-deps resemblyzer  # it asks for a webrtcvad that needs a compiler
 
 echo "== Downloading the Whisper model 'small' into ./models"
 mkdir -p models

@@ -10,6 +10,14 @@
 
 ## 2026-12-24
 
+**Speaker names**
+- After a transcription, the voices are told apart and named: from the conversation, the file's name
+  and tags, and the script's roles. The tooltip of a name says where it comes from.
+- Click a name in the transcript to correct it in the whole recording. The same name for two voices
+  makes them one speaker, an empty one brings the recognised name back. Clips follow in every script.
+- "Recognise speakers" does the same for recordings that already have a transcript.
+- The setup installs the packages for it. If they are missing, transcribing still works.
+
 **Code cleaned up, same app**
 - The script and the recordings panel are split into small modules, the server into one module per
   job. Unused code and copied helpers are gone.

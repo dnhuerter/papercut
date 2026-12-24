@@ -10,7 +10,8 @@ import time
 from pathlib import Path
 
 import jobs
-from files import CACHE, DATA, ROOT, audio_files, key_for, read_cache, write_json
+import speakers
+from files import CACHE, DATA, ROOT, DamagedFile, audio_files, key_for, read_cache, write_json
 from transcripts import cached_transcript, transcript_path
 from whisper_setup import whisper_setup
 
@@ -36,6 +37,10 @@ def transcribe(p: Path) -> None:
     if proc.returncode or not out.exists():
         lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
         raise RuntimeError((lines[-1] if lines else "Transcription failed")[:400])
+    try:
+        speakers.recognise(p)
+    except (RuntimeError, OSError, DamagedFile) as e:  # the transcript is good without; the app offers to try again
+        print(f"Speakers of {p.name} not recognised: {e}", flush=True)
 
 
 def start(p: Path) -> str:
