@@ -103,7 +103,7 @@ Be aware of these gaps before you rely on it:
 - **The AAF has only been checked by reading it back,** not yet by opening it in every DAW. Try
   it in yours with a short script first. Recordings recorded on separate devices are not
   aligned against each other.
-- **No AI voice yet.** Missing host lines are not spoken yet (planned: local Qwen3-TTS, clearly
+- **No AI voice yet.** Missing host lines are not spoken yet (planned: local Kartoffel-TinyVoca, clearly
   labelled as an AI voice).
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
   first for 8 out of 10. It has not been tried with hours of real interviews yet.
