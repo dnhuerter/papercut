@@ -28,4 +28,8 @@ echo "== Downloading the Whisper model 'small' into ./models"
 mkdir -p models
 SSL_CERT_FILE="$(.venv/bin/python -m certifi)" .venv/bin/python -c "import whisper; whisper.load_model('small', download_root='models')"
 
+echo "== Search by meaning"
+.venv/bin/python -m pip install onnxruntime tokenizers
+./server/get_meaning_model.sh
+
 echo "Done. Start ScriptToPod with 'Start ScriptToPod.command'."

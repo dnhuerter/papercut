@@ -22,6 +22,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/scripttopod.py` | HTTP and the `ROUTES` table only; the work is in the other modules |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
+| `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the process with the language model |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
 
 ## Rules
