@@ -33,6 +33,7 @@ run(async () => {
   };
   /** Selects words from the first to the last one with the mouse. */
   const selectWords = async (words, first, last) => {
+    await words.nth(last).evaluate((word) => word.scrollIntoView({ block: "center" }));
     const a = await words.nth(first).boundingBox(),
       z = await words.nth(last).boundingBox();
     await drag([a.x + 1, a.y + a.height / 2], [z.x + z.width - 1, z.y + z.height / 2]);

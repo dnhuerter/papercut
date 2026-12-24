@@ -1,0 +1,84 @@
+// Reads the heights of the text from the window, as input for the rules in model.ts.
+import type { Node as PMNode } from "@tiptap/pm/model";
+import type { EditorView } from "@tiptap/pm/view";
+import type { Block, Line } from "./model";
+import { SPACE, spaceOf } from "./space";
+
+/** A piece of text or a whole line: `y` is its top in the window, the others are heights on the page. */
+interface Box {
+  y: number;
+  top: number;
+  bottom: number;
+}
+
+/** Every block of text, with the spaces that page starts added so far taken out again. */
+export function measure(view: EditorView, page: HTMLElement): Block[] {
+  let offset = page.getBoundingClientRect().top; // of the page in the window, plus all spaces above
+  const blocks: Block[] = [];
+  view.state.doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    const el = view.nodeDOM(pos) as HTMLElement;
+    const above = offset;
+    offset += spaceOf(el);
+    for (const start of el.querySelectorAll(`.${SPACE}`)) offset += spaceOf(start);
+    const box = el.getBoundingClientRect();
+    const block = { pos: pos + 1, top: box.top - above, bottom: box.bottom - offset };
+    const heading = node.type.name === "heading"; // is never split
+    const lines = () => (heading ? [block] : linesOf(view, node, el, block, above));
+    blocks.push({ ...block, heading, pageBreak: node.attrs.pageBreak, lines });
+    return false;
+  });
+  return blocks;
+}
+
+/** The lines of a paragraph. Each one starts halfway between its text and the line above. */
+function linesOf(view: EditorView, node: PMNode, el: HTMLElement, first: Line, offset: number): Line[] {
+  const rows = rowsOf(el, offset);
+  const end = first.pos + node.content.size;
+  return rows.map((row, i) => (i ? { pos: lineStart(view, first.pos, end, row.y), top: (rows[i - 1].bottom + row.top) / 2 } : first));
+}
+
+/** Groups everything in a paragraph into rows. What has its middle beside a row belongs to it. */
+function rowsOf(el: HTMLElement, offset: number) {
+  const rows: Box[] = [];
+  for (const box of inlineBoxes(el, offset).sort((a, b) => a.top - b.top)) {
+    const row = rows[rows.length - 1];
+    if (row && (box.top + box.bottom) / 2 < row.bottom) row.bottom = Math.max(row.bottom, box.bottom);
+    else rows.push(box);
+  }
+  return rows;
+}
+
+/** One box per piece of text in a line. A clip is one box, whatever is inside. */
+function inlineBoxes(el: HTMLElement, offset: number): Box[] {
+  const boxes: Box[] = [];
+  const add = ({ top, bottom }: DOMRect) => boxes.push({ y: top, top: top - offset, bottom: bottom - offset });
+  const range = document.createRange();
+  const walk = (node: Node) => {
+    if (!(node instanceof HTMLElement)) {
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].forEach(add);
+    }
+    offset += spaceOf(node); // pushes down all that follows
+    if (node.contentEditable === "false" || node.tagName === "BR") add(node.getBoundingClientRect());
+    else node.childNodes.forEach(walk);
+  };
+  walk(el);
+  return boxes;
+}
+
+/** The first position in the line that starts at the height `y` in the window, found by halving. */
+function lineStart(view: EditorView, from: number, to: number, y: number) {
+  const isReached = (pos: number, side: 1 | -1) => {
+    const { top, bottom } = view.coordsAtPos(pos, side);
+    return (top + bottom) / 2 > y;
+  };
+  let [before, after] = [from, to];
+  while (after - before > 1) {
+    const middle = (before + after) >> 1;
+    if (isReached(middle, 1)) after = middle;
+    else before = middle;
+  }
+  // Where the formatting changes, a position reports the letter before it, so look at that letter, too.
+  return isReached(after, -1) ? after - 1 : after;
+}

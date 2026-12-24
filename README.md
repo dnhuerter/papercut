@@ -23,8 +23,11 @@ long before the real mix.
 
 **Script editor**
 - Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold and lists are kept.
-- Page view like a word processor, with outline, comments, folders, word count and an
-  estimated running time (150 words per minute).
+- A4 pages like in a word processor: no line is cut, headings stay with their text, and no single
+  line stands alone. ⌘Enter starts a new page. In a narrow window the text runs on without pages.
+- Print or save as PDF (⌘P) with the same pages as on screen.
+- Tab and ⇧Tab in text and lists. Page breaks and tabs from Word files are kept.
+- Outline, comments, folders, word count and an estimated running time (150 words per minute).
 - A collapsible formatting bar (⌥⌘F) and export as `.html` (opens in Word) or `.txt`.
 
 **Recordings**
@@ -178,7 +181,7 @@ new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skippe
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: writing like in Word.
+See [ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). Next up: a field test with a real episode.
 
 ## License
 
