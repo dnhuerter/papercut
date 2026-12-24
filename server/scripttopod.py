@@ -26,15 +26,15 @@ import audio
 import jobs
 import mac
 import rough_cut
+import speakers
 import transcription
 import transcripts
-from files import CACHE, DATA, EXPORTS, ROOT, DamagedFile, add_root, allowed, config, is_audio, markers_file, read_json, roots, write_json
+from files import CACHE, DATA, EXPORTS, ROOT, STATE, DamagedFile, add_root, allowed, config, is_audio, markers_file, read_json, roots, write_json
 from whisper_setup import whisper_setup
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("SCRIPTTOPOD_PORT", "8790"))
 APP = ROOT / "app" / "index.html"
 SCANS = ROOT / "assets" / "scans"  # replaceable pictures, see CREDITS.md
-STATE = DATA / "state.json"
 BACKUPS = DATA / "backups"
 BACKUPS_KEPT = 48  # one per hour
 MAX_BODY = 50 * 1024 * 1024
@@ -119,7 +119,7 @@ def get_recording(q: dict) -> dict:
         "name": p.name,
         "job": jobs.running(str(p)),
         "duration": audio.duration(p),
-        "transcript": transcripts.load_transcript(p),
+        "transcript": speakers.load(p),
         "markers": read_json(markers_file(p), []),
     }
 
@@ -159,6 +159,18 @@ def post_transcribe(q: dict) -> dict:
     if not whisper_setup():
         raise Refused('No local Whisper found. Set "whisperPython" in data/config.json.', 409)
     return {"job": transcription.start(p)}
+
+
+def post_speakers(q: dict) -> dict:
+    p = recording_param(q)
+    if not transcripts.transcript_path(p):
+        raise Refused("Transcribe the recording first", 409)
+    return {"job": speakers.start(p)}
+
+
+def put_speakers(q: dict) -> dict:
+    speakers.rename(recording_param(q), str(q["from"]), str(q["to"]))
+    return {"ok": True}
 
 
 def post_export(q: dict) -> dict:
@@ -203,6 +215,8 @@ ROUTES = {
     ("GET", "/api/queue"): get_queue,
     ("POST", "/api/queue"): post_queue,
     ("POST", "/api/transcribe"): post_transcribe,
+    ("POST", "/api/speakers"): post_speakers,
+    ("PUT", "/api/speakers"): put_speakers,
     ("POST", "/api/export"): post_export,
     ("POST", "/api/pick-folder"): post_pick_folder,
     ("POST", "/api/reveal"): post_reveal,

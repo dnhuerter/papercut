@@ -7,6 +7,3 @@ select = ["F", "E", "W", "I", "B", "BLE", "S110", "C901", "PLR0915"]
 
 [lint.mccabe]
 max-complexity = 12
-
-[lint.per-file-ignores]
-"server/speakers_worker.py" = ["C901"]  # not wired up yet; split it together with the speaker names feature

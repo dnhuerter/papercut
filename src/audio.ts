@@ -1,6 +1,6 @@
 // Audio host for pills: words per recording, windowed WAV loading, segment playback and
 // scrubbing.
-import { api } from "./api";
+import { api, type Word } from "./api";
 import { speakerLabel } from "./speakers";
 
 export type Part = { start: number; end: number };
@@ -35,7 +35,7 @@ function ensureSource(path: string) {
       const raw = r.transcript?.words || [];
       const s: Source = {
         duration: r.duration || raw.at(-1)?.[2] || 0,
-        words: raw.map(([word, start, end, speaker]) => ({ word, start, end, speaker })),
+        words: raw.map(pillWord),
       };
       sources.set(path, s);
       listeners.forEach((fn) => fn(path));
@@ -44,6 +44,16 @@ function ensureSource(path: string) {
     .catch(() => null)
     .finally(() => pending.delete(path));
   pending.set(path, p);
+}
+
+const pillWord = ([word, start, end, speaker]: Word): PillWord => ({ word, start, end, speaker });
+
+/** After the speakers of a recording changed: every clip of it shows the new names. */
+export function setSourceWords(path: string, words: Word[]) {
+  const source = sources.get(path);
+  if (!source) return;
+  source.words = words.map(pillWord);
+  listeners.forEach((fn) => fn(path));
 }
 
 /** Words of the recording near the clip (±3 s). Empty until loaded. */

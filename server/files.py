@@ -13,6 +13,7 @@ DATA = Path(os.environ.get("SCRIPTTOPOD_DATA") or ROOT / "data")  # scripts, mar
 EXPORTS = Path(os.environ.get("SCRIPTTOPOD_EXPORTS") or ROOT / "exports")  # rough cuts for the audio editor
 CACHE = DATA / "cache"
 CONFIG = DATA / "config.json"
+STATE = DATA / "state.json"  # the scripts and what is open
 AUDIO_EXT = {".wav", ".wave", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
 
 
@@ -87,4 +88,13 @@ def audio_files(folder: Path, depth: int = 6):
 
 
 def markers_file(recording: Path) -> Path:
-    return DATA / "markers" / f"{hashlib.sha1(str(recording).encode()).hexdigest()[:20]}.json"
+    return own_file("markers", recording)
+
+
+def speakers_file(recording: Path) -> Path:
+    return own_file("speakers", recording)
+
+
+def own_file(kind: str, recording: Path) -> Path:
+    """What the user adds to a recording. It stays when the file changes, unlike the cache."""
+    return DATA / kind / f"{hashlib.sha1(str(recording).encode()).hexdigest()[:20]}.json"

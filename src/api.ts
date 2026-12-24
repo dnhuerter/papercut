@@ -52,7 +52,7 @@ export interface Recording {
   name: string;
   size: number;
   duration: number | null;
-  transcript: { language: string | null; words: Word[]; file: string } | null;
+  transcript: { language: string | null; words: Word[]; file: string; why: Record<string, string> } | null;
   markers: Marker[];
   job: { id: string; started: number } | null;
 }
@@ -87,6 +87,9 @@ export const api = {
   audioUrl: (path: string) => `/api/audio?${new URLSearchParams({ path })}`,
   saveMarkers: (path: string, markers: Marker[]) => send("PUT", "/api/markers", { path, markers }),
   transcribe: (path: string) => send<{ job: string }>("POST", "/api/transcribe", { path }),
+  recogniseSpeakers: (path: string) => send<{ job: string }>("POST", "/api/speakers", { path }),
+  /** An empty name brings the recognised one back. */
+  renameSpeaker: (path: string, from: string, to: string) => send("PUT", "/api/speakers", { path, from, to }),
   job: (id: string) => get<Job>(`/api/jobs/${id}`),
   exportRoughCut: (title: string, items: unknown[]) => send<{ job: string }>("POST", "/api/export", { title, items }),
   reveal: (path: string) => send("POST", "/api/reveal", { path }),

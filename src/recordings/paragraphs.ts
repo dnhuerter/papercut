@@ -16,8 +16,14 @@ const PAUSE = 2.5; // seconds of silence that start a new paragraph
 const LONG = 90; // words after which a paragraph ends with its sentence
 const TOO_LONG = 160; // words after which it ends anywhere
 
+/** Everything the panel derives from the words of a transcript. */
+export function readTranscript(words: Word[]) {
+  const paragraphs = buildParagraphs(words);
+  return { words, paragraphs, chapters: buildChapters(words, paragraphs), speakers: [...new Set(words.flatMap((w) => w[3] || []))] };
+}
+
 /** Speaker turns, split at long pauses and after about 90 words. */
-export function buildParagraphs(words: Word[]): Paragraph[] {
+function buildParagraphs(words: Word[]): Paragraph[] {
   const paragraphs: Paragraph[] = [];
   let first = 0;
   for (let i = 1; i <= words.length; i++) {
@@ -35,7 +41,7 @@ function startsParagraph(words: Word[], i: number, length: number) {
 }
 
 /** A chapter starts at a pause or a new speaker after 4 minutes, at the latest after 8. */
-export function buildChapters(words: Word[], paragraphs: Paragraph[]): Chapter[] {
+function buildChapters(words: Word[], paragraphs: Paragraph[]): Chapter[] {
   const chapters: Chapter[] = [];
   for (const { first, speaker } of paragraphs) {
     const time = words[first][1];

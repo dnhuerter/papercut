@@ -8,6 +8,8 @@ const speakerNumber = (id: string) => {
   return m ? Number(m[1]) : null;
 };
 
+export const isNamed = (id: string) => speakerNumber(id) === null;
+
 export function speakerLabel(id: string) {
   const n = speakerNumber(id);
   return n === null ? id : `Speaker ${n + 1}`;
