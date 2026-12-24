@@ -1,4 +1,4 @@
-// Line icons, the app logo and the pictures above the folder lists.
+// Line icons and the app logo.
 
 /** Hairline icons in the current text colour, on a 20 x 20 grid. */
 const ICONS: Record<string, string> = {
@@ -30,18 +30,6 @@ const ICONS: Record<string, string> = {
 
 export function icon(name: string, size = 18): string {
   return `<svg class="line" viewBox="0 0 20 20" style="width:${size}px;height:${size}px" aria-hidden="true">${ICONS[name]}</svg>`;
-}
-
-/**
- * Black-and-white picture for a folder (assets/scans/bw-N.png, local placeholders). A folder always
- * keeps its picture; the empty key (all recordings) gets the first. A missing file removes the block.
- */
-const PICTURES = 5;
-export function photo(key: string): string {
-  let h = 0;
-  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const n = key ? 2 + (h % (PICTURES - 1)) : 1; // root keeps the board photo, folders get the others
-  return `<figure class="photo"><img src="/scans/bw-${n}.png" alt="" onerror="this.closest('figure').remove()"></figure>`;
 }
 
 /** The app logo: two letters on a square, like avmapper's, in ScriptToPod's blue. Same drawing as assets/logo.svg. */

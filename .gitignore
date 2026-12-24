@@ -32,6 +32,6 @@ screenshot-*.png
 .env.*
 *.log
 
-# placeholder pictures with unclear rights (see CREDITS.md)
+# old local pictures with unclear rights, no longer used
 assets/scans/
 !examples/demo/audio/*.wav

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Calmer recordings panel**
+- The photos above the folder lists and the search are gone. Their pink dabs did not go with the blue.
+
 **Folder or files**
 - The Mac dialog for recordings now takes single audio files as well as folders, also several at
   once. One file opens right away. Picked files stay on the list at the start of Recordings until
