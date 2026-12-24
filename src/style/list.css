@@ -1,0 +1,50 @@
+/* ---------- lists: recordings, search hits, projects ---------- */
+.listHead { padding: 28px 28px 18px; }
+.listHead h2 { font: var(--regular) 44px/1.04 var(--sans); letter-spacing: -0.06em; margin: 0 0 14px; padding-bottom: 2px; overflow-wrap: anywhere; }
+.listSearch { margin: 6px 28px 6px; max-width: 320px; }
+.list { width: calc(100% - 56px); margin: 10px 28px 40px; border-collapse: collapse; font-size: 14.5px; }
+.list th { text-align: left; font: 400 11px/1 var(--mono); letter-spacing: 0.015em; text-transform: uppercase; color: var(--ink-2); padding: 14px 10px 12px 0; border-bottom: 1px solid var(--line); }
+.list td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover td { background: var(--fill); }
+.list .num { text-align: right; white-space: nowrap; }
+.list .nm { display: flex; align-items: center; gap: 10px; font-size: 16px; letter-spacing: -0.03em; word-break: break-word; }
+.list .nm svg { width: 17px; height: 17px; color: var(--ink-3); }
+.list .unlist { margin: -6px 0 -6px auto; }
+.list .up td { color: var(--ink-2); font-size: 13.5px; }
+.tag { display: inline-block; font-size: 12.5px; line-height: 1; padding: 4px 9px 5px; border-radius: 2em; background: var(--hover); }
+.tag.muted { background: none; border: 1px solid var(--line); color: var(--ink-3); }
+.srcBody .hint { padding: 0 28px; }
+
+/* transcript search across a folder */
+.searchRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 6px 28px; }
+.searchRow .listSearch { flex: 1; min-width: 200px; margin: 0; }
+.searchModes { display: flex; gap: 6px; }
+.tHits { padding: 4px 28px 40px; }
+.tCount { margin: 6px 0 10px; }
+.tHit { display: grid; grid-template-columns: 74px 1fr; gap: 2px 12px; width: 100%; text-align: left; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--line-2); background: none; cursor: pointer; color: var(--ink); }
+.tHit:hover { background: var(--fill); }
+.tTime { grid-row: span 2; font-size: 12px; color: var(--accent); padding-top: 3px; }
+.tName { font-size: 12.5px; color: var(--ink-2); }
+.tText { font-size: 15px; line-height: 1.5; }
+
+/* projects and folder transcription */
+.folderActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.folderActions .pill.on, .searchModes .pill.on { border-color: var(--accent); color: var(--accent); }
+.queueInfo { margin-left: 4px; }
+.linkForm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.linkForm[hidden] { display: none; }
+.linkForm .search { flex: 1; min-width: 220px; }
+.linkStatus { flex-basis: 100%; }
+.rootActions { padding: 0 28px; margin: 0 0 4px; }
+.projList { padding: 6px 28px 10px; }
+.projList > .label { margin-bottom: 6px; }
+.projRow { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 10px; width: 100%; padding: 12px 6px; border: 0; border-bottom: 1px solid var(--line-2); background: none; color: var(--ink); text-align: left; cursor: pointer; font: var(--regular) 16px/1.3 var(--sans); letter-spacing: -0.03em; }
+.projRow:hover { background: var(--fill); }
+.projRow svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.projRow .label { justify-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tag.q { background: none; border: 1px solid var(--line); color: var(--ink-2); }
+.tag.q.run { border-color: var(--accent); color: var(--accent); }
+.tag.q.err { border-color: var(--alert); color: var(--alert); }
+.tHit.tFile { grid-template-columns: 1fr; }
+.tFile .tName:empty { display: none; }

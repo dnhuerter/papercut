@@ -1,0 +1,18 @@
+/* The order matters: of two equally specific rules, the later one wins. */
+@import "./base.css";
+@import "./controls.css";
+@import "./sidebar.css";
+@import "./workspace.css";
+@import "./menus.css";
+@import "./page.css";
+@import "./comments.css";
+@import "./start.css";
+@import "./messages.css";
+@import "./helpers.css";
+@import "./clip.css";
+@import "./panel.css";
+@import "./list.css";
+@import "./recording.css";
+@import "./speakers.css";
+@import "./export.css";
+@import "./print.css";

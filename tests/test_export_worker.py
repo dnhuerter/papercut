@@ -1,4 +1,4 @@
-"""Unit tests for the rough cut timeline (server/export_worker.py). Standard library only.
+"""Unit tests for the rough cut timeline and its WAVs (server/export/). Standard library only.
 
 python3 -m unittest discover -s tests -p "test_*.py"
 """
@@ -10,9 +10,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
-import export_worker as ew  # noqa: E402
+from export import names, wav  # noqa: E402
+from export.timeline import MIN_GAP, find_repeats, timeline  # noqa: E402
 
-R = ew.RATE
+R = wav.RATE
 A, B = "/rec/Interview.wav", "/rec/Voxpop.wav"
 
 
@@ -32,27 +33,27 @@ def text(t):
 
 class Timeline(unittest.TestCase):
     def test_parts_follow_each_other_without_a_gap(self):
-        events, _, _, _, total, _ = ew.timeline([clip(A, (1.0, 2.0), (3.0, 3.5))], srcs(A=10))
+        events, _, _, _, total, _ = timeline([clip(A, (1.0, 2.0), (3.0, 3.5))], srcs(A=10))
         self.assertEqual([(e["pos"], e["start"], e["length"]) for e in events], [(0, 1 * R, 1 * R), (1 * R, 3 * R, R // 2)])
         self.assertEqual(total, round(1.5 * R))
 
     def test_script_text_becomes_reading_time(self):
         ten_words = " ".join(["word"] * 10)  # 10 words at 150 wpm = 4 s
-        events, texts, _, _, total, _ = ew.timeline([text(ten_words), clip(A, (0, 1))], srcs(A=5))
+        events, texts, _, _, total, _ = timeline([text(ten_words), clip(A, (0, 1))], srcs(A=5))
         self.assertEqual(texts[0]["length"], 4 * R)
         self.assertEqual(events[0]["pos"], 4 * R)
         self.assertEqual(total, 5 * R)
 
     def test_short_text_gets_the_minimum_gap_and_empty_text_none(self):
-        _, texts, _, _, total, _ = ew.timeline([text("Hi."), text("   "), clip(A, (0, 1))], srcs(A=5))
+        _, texts, _, _, total, _ = timeline([text("Hi."), text("   "), clip(A, (0, 1))], srcs(A=5))
         self.assertEqual(len(texts), 1)
-        self.assertEqual(texts[0]["length"], round(ew.MIN_GAP * R))
-        self.assertEqual(total, round(ew.MIN_GAP * R) + R)
+        self.assertEqual(texts[0]["length"], round(MIN_GAP * R))
+        self.assertEqual(total, round(MIN_GAP * R) + R)
 
     def test_positions_are_whole_samples_and_do_not_drift(self):
         # 300 parts of 0.1 s: float seconds would add up to 29.999999..., samples must not.
         parts = [(i * 0.1, i * 0.1 + 0.1) for i in range(300)]
-        events, _, _, _, total, _ = ew.timeline([clip(A, *parts)], srcs(A=60))
+        events, _, _, _, total, _ = timeline([clip(A, *parts)], srcs(A=60))
         for e in events:
             self.assertIsInstance(e["pos"], int)
             self.assertIsInstance(e["length"], int)
@@ -62,36 +63,36 @@ class Timeline(unittest.TestCase):
         self.assertEqual(total, 30 * R)
 
     def test_clip_past_the_end_is_shortened_with_a_warning(self):
-        events, _, _, _, total, warnings = ew.timeline([clip(A, (8.0, 12.0))], srcs(A=10))
+        events, _, _, _, total, warnings = timeline([clip(A, (8.0, 12.0))], srcs(A=10))
         self.assertEqual(events[0]["length"], 2 * R)
         self.assertEqual(total, 2 * R)
         self.assertEqual(len(warnings), 1)
         self.assertIn("shortened", warnings[0])
 
     def test_empty_parts_are_skipped(self):
-        events, _, _, _, _, _ = ew.timeline([clip(A, (2.0, 2.0), (3.0, 1.0), (4.0, 5.0))], srcs(A=10))
+        events, _, _, _, _, _ = timeline([clip(A, (2.0, 2.0), (3.0, 1.0), (4.0, 5.0))], srcs(A=10))
         self.assertEqual(len(events), 1)
 
     def test_no_audio_at_all_is_an_error(self):
         with self.assertRaises(ValueError):
-            ew.timeline([text("Only words here."), clip(A, (2.0, 2.0))], srcs(A=10))
+            timeline([text("Only words here."), clip(A, (2.0, 2.0))], srcs(A=10))
 
     def test_one_track_per_recording_and_speaker_in_order_of_first_use(self):
         items = [clip(B, (0, 1)), clip(A, (0, 1), speaker="SPEAKER_01"), clip(A, (1, 2), speaker="SPEAKER_00"), clip(A, (2, 3), speaker="SPEAKER_01")]
-        _, _, lanes, keys, _, _ = ew.timeline(items, srcs(B=10, A=10))
+        _, _, lanes, keys, _, _ = timeline(items, srcs(B=10, A=10))
         self.assertEqual([lanes[k]["name"] for k in keys], ["Voxpop", "Interview · Speaker 1", "Interview · Speaker 2"])
         self.assertEqual([lanes[k]["no"] for k in keys], [1, 2, 3])
 
     def test_clip_numbers_count_clips_not_parts(self):
-        events, _, _, _, _, _ = ew.timeline([clip(A, (0, 1), (2, 3)), text("between"), clip(B, (0, 1))], srcs(A=10, B=10))
+        events, _, _, _, _, _ = timeline([clip(A, (0, 1), (2, 3)), text("between"), clip(B, (0, 1))], srcs(A=10, B=10))
         self.assertEqual([e["clip"] for e in events], [1, 1, 2])
 
 
 class Repeats(unittest.TestCase):
     def run_repeats(self, items, **frames):
         s = srcs(**frames)
-        events = ew.timeline(items, s)[0]
-        return ew.find_repeats(events, s)
+        events = timeline(items, s)[0]
+        return find_repeats(events, s)
 
     def test_same_passage_used_twice_is_flagged_once(self):
         repeats, warnings = self.run_repeats([clip(A, (4.0, 6.0), (6.5, 8.0)), clip(A, (5.0, 7.0))], A=10)
@@ -126,24 +127,24 @@ class WavReading(unittest.TestCase):
             for ch in (1, 2):
                 f = Path(d) / f"x{ch}.wav"
                 extensible_wav(f, channels=ch)
-                with ew._WavRead(str(f)) as w:  # the fallback itself, whatever this Python is
+                with wav._WavRead(str(f)) as w:  # the fallback itself, whatever this Python is
                     self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()), (ch, 3, 48000, 480))
-                self.assertEqual(ew.wav_params(f), (48000, 3, ch, 480))
+                self.assertEqual(wav.wav_params(f), (48000, 3, ch, 480))
 
 
 class Helpers(unittest.TestCase):
     def test_hms(self):
-        self.assertEqual(ew.hms(3723.5), "01:02:03.500")
-        self.assertEqual(ew.hms(-1, False), "00:00:00")
+        self.assertEqual(names.hms(3723.5), "01:02:03.500")
+        self.assertEqual(names.hms(-1, False), "00:00:00")
 
     def test_safe_file_names(self):
-        self.assertEqual(ew.safe('Ep 1: "Signal/Noise"?'), "Ep 1 - -Signal-Noise-")
-        self.assertEqual(ew.safe("  ...  "), "Untitled")
+        self.assertEqual(names.safe('Ep 1: "Signal/Noise"?'), "Ep 1 - -Signal-Noise-")
+        self.assertEqual(names.safe("  ...  "), "Untitled")
 
     def test_speaker_label(self):
-        self.assertEqual(ew.speaker_label("SPEAKER_00"), "Speaker 1")
-        self.assertEqual(ew.speaker_label("Host"), "Host")
-        self.assertIsNone(ew.speaker_label(None))
+        self.assertEqual(names.speaker_label("SPEAKER_00"), "Speaker 1")
+        self.assertEqual(names.speaker_label("Host"), "Host")
+        self.assertIsNone(names.speaker_label(None))
 
 
 if __name__ == "__main__":

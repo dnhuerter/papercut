@@ -1,0 +1,17 @@
+/* ---------- printing: the pages as on screen, without the app around them ---------- */
+@page { size: A4; margin: 88px 96px 60px; } /* less at the bottom than on screen: a line drawn below the last text must not make an extra page */
+@media print {
+  html, body, .body, .scroller { height: auto; overflow: visible; }
+  body { background: none; }
+  .body, .pageRow { display: block; padding: 0; }
+  .workspace > :not(.scroller), .body > :not(.workspace), body > :not(#app), #app > :not(.body), .comments, #sheets, .pageMeta { display: none !important; }
+  .page { width: auto; min-height: 0 !important; margin: 0 !important; padding: 0; transform: none !important; }
+  .prose { min-height: 0; }
+  /* a page starts with a whole paragraph, or in the middle of one */
+  .prose .pageSpace:not(span) { break-before: page; margin-top: 0; }
+  .prose .pageSpace:not(span)::before { display: none; }
+  span.pageSpace::before { display: block; float: none; height: 0; break-after: page; }
+  .audioPill { print-color-adjust: exact; }
+  .docTitle:empty, .audioPill .edge { display: none; }
+  .commentAnchor { background: none; border: 0; }
+}
