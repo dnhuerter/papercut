@@ -1,12 +1,13 @@
 // Rough cut for the audio editor: sends the script's clips (in order, with the text between
 // them) to the local service, which writes an AAF, one WAV per track, a mix and a cut list.
 import type { Editor } from "@tiptap/core";
-import { api } from "./api";
-import { parts } from "./audio";
+import { api } from "../api";
+import { parts } from "../audio";
+import { toast } from "../ui";
+import { baseName, esc, message, pad } from "../util";
 
 export type RoughCutItem =
-  | { type: "text"; text: string }
-  | { type: "clip"; source: string; name: string; speaker: string | null; text: string; parts: [number, number][] };
+  { type: "text"; text: string } | { type: "clip"; source: string; name: string; speaker: string | null; text: string; parts: [number, number][] };
 
 interface Result {
   folder: string;
@@ -47,12 +48,9 @@ export function collectItems(editor: Editor): RoughCutItem[] {
   return items;
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const base = (p: string) => p.split("/").pop() || p;
-
 let busy = false;
 
-export async function exportRoughCut(title: string, editor: Editor, toast: (m: string) => void) {
+export async function exportRoughCut(title: string, editor: Editor) {
   if (busy) return;
   const items = collectItems(editor);
   if (!items.some((i) => i.type === "clip")) return toast("Drag passages from a recording into the script first");
@@ -75,7 +73,7 @@ export async function exportRoughCut(title: string, editor: Editor, toast: (m: s
     }
   } catch (e) {
     sheet.title.textContent = "Rough cut failed";
-    sheet.body.innerHTML = `<p class="rcError">${esc((e as Error).message)}</p>`;
+    sheet.body.innerHTML = `<p class="rcError">${esc(message(e))}</p>`;
   } finally {
     busy = false;
   }
@@ -92,21 +90,21 @@ function showResult(sheet: ReturnType<typeof openSheet>, r: Result) {
     return `<li class="${ok ? "ok" : "warn"}"><b>${label}</b> ${esc(v.replace(/^(ok|warning|skipped): /, ""))}</li>`;
   };
   sheet.body.innerHTML = `
-    <p class="rcSummary">${m}:${String(s).padStart(2, "0")} min · ${r.clips} clip${r.clips === 1 ? "" : "s"} · ${r.tracks.length} track${r.tracks.length === 1 ? "" : "s"}</p>
+    <p class="rcSummary">${m}:${pad(s)} min · ${r.clips} clip${r.clips === 1 ? "" : "s"} · ${r.tracks.length} track${r.tracks.length === 1 ? "" : "s"}</p>
     <ul class="rcFiles">
-      ${r.files.aaf ? `<li>${esc(base(r.files.aaf))}</li>` : ""}
+      ${r.files.aaf ? `<li>${esc(baseName(r.files.aaf))}</li>` : ""}
       <li>Tracks/ ${r.tracks.map((t) => esc(t.name)).join(", ")}</li>
-      <li>${esc(base(r.files.mix))}</li>
-      ${r.files.cutlist ? `<li>${esc(base(r.files.cutlist))}</li>` : ""}
+      <li>${esc(baseName(r.files.mix))}</li>
+      ${r.files.cutlist ? `<li>${esc(baseName(r.files.cutlist))}</li>` : ""}
     </ul>
     <ul class="rcChecks">
       ${okLine("sync", "In sync")}${okLine("drift", "Drift")}${okLine("duplicates", "Duplicates")}${okLine("aaf", "AAF")}
     </ul>
     ${r.warnings.length ? `<div class="rcWarn"><p>Please look at</p><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
     <div class="rcActions"><button class="pill dark" data-reveal>Show in Finder</button></div>`;
-  sheet.body.querySelector("[data-reveal]")?.addEventListener("click", () =>
-    api.reveal(r.files.aaf || r.files.mix).catch((e) => alertIn(sheet.body, (e as Error).message)),
-  );
+  sheet.body
+    .querySelector("[data-reveal]")
+    ?.addEventListener("click", () => api.reveal(r.files.aaf || r.files.mix).catch((e) => alertIn(sheet.body, message(e))));
 }
 
 function alertIn(el: HTMLElement, msg: string) {

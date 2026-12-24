@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-24
+
+**Code cleaned up, same app**
+- The script and the recordings panel are split into small modules, the server into one module per
+  job. Unused code and copied helpers are gone.
+- A damaged settings or scripts file is now reported. Before, it was treated as empty and could be
+  overwritten by the next save.
+- Clicking into a comment's text no longer moves the cursor back into the script.
+- Switching folders or recordings quickly no longer shows the answer for the previous one.
+- Without Whisper, queued files are marked as failed at once.
+- Browser tests for writing, folders, recordings, search and markers; the pill checks run with the
+  demo episode. Linting and formatting with Biome and ruff, also on GitHub.
+
 ## 2026-12-23
 
 **Same design language as avmapper**

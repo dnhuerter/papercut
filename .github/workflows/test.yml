@@ -23,6 +23,8 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          python -m pip install pyaaf2
+          python -m pip install pyaaf2 ruff==0.17.8
+      - name: Lint and formatting
+        run: npm run lint
       - name: Typecheck, build, unit tests, browser tests
         run: npm test

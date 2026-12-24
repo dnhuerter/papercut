@@ -1,7 +1,8 @@
 """Unit tests for the rough cut timeline (server/export_worker.py). Standard library only.
 
-    python3 -m unittest discover -s tests -p "test_*.py"
+python3 -m unittest discover -s tests -p "test_*.py"
 """
+
 import struct
 import sys
 import tempfile
@@ -22,8 +23,7 @@ def srcs(**frames):
 
 
 def clip(source, *parts, speaker=None, text="words"):
-    return {"type": "clip", "source": source, "name": Path(source).name, "speaker": speaker, "text": text,
-            "parts": [list(p) for p in parts]}
+    return {"type": "clip", "source": source, "name": Path(source).name, "speaker": speaker, "text": text, "parts": [list(p) for p in parts]}
 
 
 def text(t):
@@ -33,8 +33,7 @@ def text(t):
 class Timeline(unittest.TestCase):
     def test_parts_follow_each_other_without_a_gap(self):
         events, _, _, _, total, _ = ew.timeline([clip(A, (1.0, 2.0), (3.0, 3.5))], srcs(A=10))
-        self.assertEqual([(e["pos"], e["start"], e["length"]) for e in events],
-                         [(0, 1 * R, 1 * R), (1 * R, 3 * R, R // 2)])
+        self.assertEqual([(e["pos"], e["start"], e["length"]) for e in events], [(0, 1 * R, 1 * R), (1 * R, 3 * R, R // 2)])
         self.assertEqual(total, round(1.5 * R))
 
     def test_script_text_becomes_reading_time(self):
@@ -78,15 +77,13 @@ class Timeline(unittest.TestCase):
             ew.timeline([text("Only words here."), clip(A, (2.0, 2.0))], srcs(A=10))
 
     def test_one_track_per_recording_and_speaker_in_order_of_first_use(self):
-        items = [clip(B, (0, 1)), clip(A, (0, 1), speaker="SPEAKER_01"), clip(A, (1, 2), speaker="SPEAKER_00"),
-                 clip(A, (2, 3), speaker="SPEAKER_01")]
+        items = [clip(B, (0, 1)), clip(A, (0, 1), speaker="SPEAKER_01"), clip(A, (1, 2), speaker="SPEAKER_00"), clip(A, (2, 3), speaker="SPEAKER_01")]
         _, _, lanes, keys, _, _ = ew.timeline(items, srcs(B=10, A=10))
         self.assertEqual([lanes[k]["name"] for k in keys], ["Voxpop", "Interview · Speaker 1", "Interview · Speaker 2"])
         self.assertEqual([lanes[k]["no"] for k in keys], [1, 2, 3])
 
     def test_clip_numbers_count_clips_not_parts(self):
-        events, _, _, _, _, _ = ew.timeline([clip(A, (0, 1), (2, 3)), text("between"), clip(B, (0, 1))],
-                                            srcs(A=10, B=10))
+        events, _, _, _, _, _ = ew.timeline([clip(A, (0, 1), (2, 3)), text("between"), clip(B, (0, 1))], srcs(A=10, B=10))
         self.assertEqual([e["clip"] for e in events], [1, 1, 2])
 
 
@@ -115,8 +112,9 @@ def extensible_wav(path, channels=1, rate=48000, frames=480):
     """A 24-bit WAVE_FORMAT_EXTENSIBLE file, the kind ffmpeg writes for 24-bit PCM."""
     width = 3
     pcm_guid = struct.pack("<H", 1) + bytes.fromhex("000000001000800000aa00389b71")
-    fmt = struct.pack("<HHLLHHHHL", 0xFFFE, channels, rate, rate * channels * width, channels * width, 24,
-                      22, 24, 4 if channels == 1 else 3) + pcm_guid
+    fmt = (
+        struct.pack("<HHLLHHHHL", 0xFFFE, channels, rate, rate * channels * width, channels * width, 24, 22, 24, 4 if channels == 1 else 3) + pcm_guid
+    )
     data = bytes(frames * channels * width)
     body = b"WAVE" + b"fmt " + struct.pack("<L", len(fmt)) + fmt + b"data" + struct.pack("<L", len(data)) + data
     Path(path).write_bytes(b"RIFF" + struct.pack("<L", len(body)) + body)
@@ -129,8 +127,7 @@ class WavReading(unittest.TestCase):
                 f = Path(d) / f"x{ch}.wav"
                 extensible_wav(f, channels=ch)
                 with ew._WavRead(str(f)) as w:  # the fallback itself, whatever this Python is
-                    self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()),
-                                     (ch, 3, 48000, 480))
+                    self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()), (ch, 3, 48000, 480))
                 self.assertEqual(ew.wav_params(f), (48000, 3, ch, 480))
 
 

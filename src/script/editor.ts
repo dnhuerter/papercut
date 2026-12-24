@@ -1,10 +1,10 @@
 // One editor for everything: script text and audio pills (Tiptap on ProseMirror).
 import { Editor, Mark, mergeAttributes } from "@tiptap/core";
-import StarterKit from "@tiptap/starter-kit";
-import TextAlign from "@tiptap/extension-text-align";
-import { TextStyle, Color, FontSize } from "@tiptap/extension-text-style";
-import Placeholder from "@tiptap/extension-placeholder";
 import CharacterCount from "@tiptap/extension-character-count";
+import Placeholder from "@tiptap/extension-placeholder";
+import TextAlign from "@tiptap/extension-text-align";
+import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import StarterKit from "@tiptap/starter-kit";
 import { Clip } from "./clip";
 
 declare module "@tiptap/core" {
@@ -17,7 +17,7 @@ declare module "@tiptap/core" {
 }
 
 /** Comment anchor: a mark carrying the comment id. Text edits remap it automatically. */
-export const CommentMark = Mark.create({
+const CommentMark = Mark.create({
   name: "comment",
   inclusive: false,
   excludes: "",
@@ -48,8 +48,7 @@ export const CommentMark = Mark.create({
           const type = state.schema.marks.comment;
           state.doc.descendants((node, pos) => {
             node.marks.forEach((m) => {
-              if (m.type === type && m.attrs.id === id)
-                tr.removeMark(pos, pos + node.nodeSize, m);
+              if (m.type === type && m.attrs.id === id) tr.removeMark(pos, pos + node.nodeSize, m);
             });
           });
           if (dispatch) dispatch(tr);
@@ -80,22 +79,8 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
     ],
     editorProps: {
       attributes: { class: "prose", spellcheck: "true" },
-      // passages dragged from the recordings panel arrive as clips
-      handleDrop(view, event) {
-        const raw = event.dataTransfer?.getData("application/x-scripttopod-clip");
-        if (!raw) return false;
-        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
-        if (!at) return false;
-        event.preventDefault();
-        const node = view.state.schema.nodes.clip.create(JSON.parse(raw));
-        const tr = view.state.tr.insert(at.pos, [node, view.state.schema.text(" ")]);
-        view.dispatch(tr);
-        view.focus();
-        return true;
-      },
     },
     onUpdate,
-    onSelectionUpdate: onSelection,
     onTransaction: onSelection,
   });
 }

@@ -1,0 +1,90 @@
+"""Where things live on disk, which folders the app may read, and reading and writing JSON."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent  # the ScriptToPod folder
+# The tests point these at a temporary folder, so they never touch real scripts or exports.
+DATA = Path(os.environ.get("SCRIPTTOPOD_DATA") or ROOT / "data")  # scripts, markers, settings; not the recordings
+EXPORTS = Path(os.environ.get("SCRIPTTOPOD_EXPORTS") or ROOT / "exports")  # rough cuts for the audio editor
+CACHE = DATA / "cache"
+CONFIG = DATA / "config.json"
+AUDIO_EXT = {".wav", ".wave", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
+
+
+class DamagedFile(Exception):
+    """A file with the user's own data cannot be read. Never replace it with an empty one."""
+
+
+def read_json(path: Path, default):
+    """For the user's own data: a missing file gives the default, a damaged one is an error."""
+    try:
+        return json.loads(path.read_text("utf-8"))
+    except FileNotFoundError:
+        return default
+    except ValueError as e:
+        raise DamagedFile(f"{path} is damaged ({e}). Repair it, or move it away to start fresh.") from e
+
+
+def read_cache(path: Path, default):
+    """For files that can be made again: a damaged one counts as missing."""
+    try:
+        return json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    os.replace(tmp, path)
+
+
+def config() -> dict:
+    return read_json(CONFIG, {})
+
+
+# ---------- allowed folders ----------
+def roots() -> list[Path]:
+    """Folders the app may browse. Default: the user's home. Override in data/config.json."""
+    return [Path(r).expanduser().resolve() for r in config().get("roots") or [str(Path.home())]]
+
+
+def add_root(folder: Path) -> None:
+    cfg = config()
+    write_json(CONFIG, {**cfg, "roots": [*(cfg.get("roots") or [str(Path.home())]), str(folder)]})
+
+
+def allowed(p: Path) -> bool:
+    p = p.resolve()
+    examples = ROOT / "examples"  # the example episode always works
+    return any(p == r or r in p.parents for r in roots()) or examples in p.parents
+
+
+# ---------- recordings ----------
+def key_for(p: Path) -> str:
+    """Name for cached results of one version of a file."""
+    st = p.stat()
+    return hashlib.sha1(f"{p.resolve()}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:20]
+
+
+def is_audio(name: str) -> bool:
+    return not name.startswith(".") and os.path.splitext(name)[1].lower() in AUDIO_EXT
+
+
+def audio_files(folder: Path, depth: int = 6):
+    """Every recording in a folder and below, in order."""
+    base = len(folder.parts)
+    for dirpath, dirnames, filenames in os.walk(folder):
+        deeper = len(Path(dirpath).parts) - base < depth
+        dirnames[:] = sorted(d for d in dirnames if deeper and not d.startswith("."))
+        yield from (Path(dirpath) / name for name in sorted(filenames) if is_audio(name))
+
+
+def markers_file(recording: Path) -> Path:
+    return DATA / "markers" / f"{hashlib.sha1(str(recording).encode()).hexdigest()[:20]}.json"

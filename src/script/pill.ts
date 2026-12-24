@@ -1,13 +1,26 @@
 // Audio pill NodeView: a clip of a recording shown as an inline pill in the script.
-import { speakerColor } from "./tiles";
 // Click to open the cut panel (waveform, scrubbing, edges), drag to move, Space to play.
 import { closeHistory } from "@tiptap/pm/history";
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
-import type { Node as PMNode } from "@tiptap/pm/model";
-import { active as playing, createScrubber, loadWindow, playItems, onSourceLoaded, parts, pillWords, sourceDuration, stopPlayback, type Part, type PillWord } from "./audio";
+import {
+  createScrubber,
+  loadWindow,
+  onSourceLoaded,
+  type Part,
+  type PillWord,
+  parts,
+  pillWords,
+  playItems,
+  active as playing,
+  sourceDuration,
+  stopPlayback,
+} from "../audio";
+import { speakerColor } from "../speakers";
+import { hms } from "../util";
 
-export function validClip(a: any) {
+function validClip(a: any) {
   return (
     !!a &&
     typeof a.source === "string" &&
@@ -22,11 +35,15 @@ export function validClip(a: any) {
         a.segments.length > 0 &&
         a.segments.every(
           (p: any, i: number) =>
-            Number.isFinite(p.start) && Number.isFinite(p.end) && p.start >= a.start && p.end <= a.end && p.end > p.start && (!i || p.start >= a.segments[i - 1].end),
+            Number.isFinite(p.start) &&
+            Number.isFinite(p.end) &&
+            p.start >= a.start &&
+            p.end <= a.end &&
+            p.end > p.start &&
+            (!i || p.start >= a.segments[i - 1].end),
         )))
   );
 }
-
 
 function withParts(a: any, ps: Part[], words: PillWord[]) {
   return {
@@ -133,7 +150,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     const inClip = words.filter((w) => parts(a).some((p) => w.end > p.start && w.start < p.end) && w.speaker);
     const spks = new Set(inClip.map((w) => w.speaker));
     const spk = a.speaker || (spks.size === 1 ? [...spks][0] : null);
-    if (spk) dom.style.setProperty("--spk", speakerColor(spk)!);
+    if (spk) dom.style.setProperty("--spk", speakerColor(spk));
     else dom.style.removeProperty("--spk");
     const label = q(".pillLabel");
     label.replaceChildren();
@@ -172,7 +189,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
       const markSpeaker = (element: HTMLElement) => {
         if (!speaker) return;
         element.dataset.speaker = String(w.speaker ?? speaker);
-        element.style.setProperty("--spk", speakerColor(w.speaker ?? speaker)!);
+        element.style.setProperty("--spk", speakerColor(w.speaker ?? speaker));
       };
       const changed = speaker !== lastSpeaker,
         elapsed = paragraphStart < 0 ? 0 : w.start - paragraphStart;
@@ -184,7 +201,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
           const heading = document.createElement("span");
           heading.className = "audioParagraphLabel";
           markSpeaker(heading);
-          const time = [Math.floor(w.start / 3600), Math.floor(w.start / 60) % 60, Math.floor(w.start) % 60].map((n) => String(n).padStart(2, "0")).join(":");
+          const time = hms(w.start);
           heading.dataset.label = [speaker, showTime ? time : null].filter(Boolean).join(" · ");
           heading.setAttribute("aria-label", heading.dataset.label);
           label.append(heading);
@@ -201,7 +218,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
       word.dataset.end = String(w.end);
       word.textContent = w.word.trim();
       markSpeaker(word);
-      Object.assign(word.style, a.meta?.wordStyles?.[w.start + ":" + w.end] || {});
+      Object.assign(word.style, a.meta?.wordStyles?.[`${w.start}:${w.end}`] || {});
       label.append(word, document.createTextNode(" "));
       prior = segment;
     });
@@ -328,7 +345,7 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
       cutIndex = null;
       drag(e, edge);
     };
-    q(`[data-edge=${edge}]`).onclick = (e: MouseEvent) => {
+    q(`[data-edge=${edge}]`).onclick = () => {
       if (!dragging && !suppressClick) {
         cutIndex = null;
         void open(edge);
@@ -378,8 +395,6 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     dom.querySelectorAll<HTMLElement>("[data-inner]").forEach((b) => b.classList.toggle("on", b.dataset.inner === active));
   }
   for (const edge of ["start", "end"] as const) q(`[data-inner=${edge}]`).onpointerdown = (e: PointerEvent) => drag(e, edge);
-  // close an open panel when clicking anywhere outside the pill
-
   canvas.onpointerdown = (e) => drag(e, active, true);
   // Preview: hear the kept start, the kept end, or the transition across a cut
   q(".cutPreview").onclick = (e: MouseEvent) => {
@@ -403,7 +418,9 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     }
     const btn = q(".cutPreview");
     btn.textContent = "■ Stop";
-    status(cutIndex !== null ? "Hearing the transition across the cut" : active === "start" ? "Hearing the start you keep" : "Hearing the end you keep");
+    status(
+      cutIndex !== null ? "Hearing the transition across the cut" : active === "start" ? "Hearing the start you keep" : "Hearing the end you keep",
+    );
     playItems(
       [{ id: "preview", source: a.source, parts: range }],
       () => {},
@@ -422,8 +439,9 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
     a.meta.wordStyles = { ...(a.meta.wordStyles || {}) };
     for (const el of chosen) {
       const w = words[Number(el.dataset.word)],
-        key = w.start + ":" + w.end,
-        style = (a.meta.wordStyles[key] = { ...(a.meta.wordStyles[key] || {}) });
+        key = `${w.start}:${w.end}`,
+        style = { ...(a.meta.wordStyles[key] || {}) };
+      a.meta.wordStyles[key] = style;
       if (command === "fontSize") style.fontSize = value;
       if (command === "foreColor") style.color = value;
       if (command === "bold") style.fontWeight = style.fontWeight === "bold" ? "normal" : "bold";
@@ -497,11 +515,15 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
   dom.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("button,input,canvas,.inlineWord,.cutPanel")) return;
     const textNodes = document.createTreeWalker(q(".pillLabel"), NodeFilter.SHOW_TEXT);
-    let textNode;
-    while ((textNode = textNodes.nextNode())) {
+    while (textNodes.nextNode()) {
       const range = document.createRange();
-      range.selectNodeContents(textNode);
-      if (Array.from(range.getClientRects()).some((r) => e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4)) return;
+      range.selectNodeContents(textNodes.currentNode);
+      if (
+        Array.from(range.getClientRects()).some(
+          (r) => e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4,
+        )
+      )
+        return;
     }
     e.preventDefault();
     e.stopPropagation();
@@ -531,8 +553,8 @@ export function pillNodeView(initial: PMNode, v: EditorView, getPos: () => numbe
   };
 }
 
-// ---------- selected words inside a pill (selection-drag.ts) ----------
-export function selectedWords(label: HTMLElement, range: Range) {
+// ---------- selected words inside a pill ----------
+function selectedWords(label: HTMLElement, range: Range) {
   const before = range.cloneRange();
   before.selectNodeContents(label);
   before.setEnd(range.startContainer, range.startOffset);
@@ -562,7 +584,12 @@ function selectionDrag(label: HTMLElement, view: EditorView, getPos: () => numbe
     if (nativeRange.compareBoundaryPoints(Range.START_TO_START, range) > 0) range.setStart(nativeRange.startContainer, nativeRange.startOffset);
     if (nativeRange.compareBoundaryPoints(Range.END_TO_END, range) < 0) range.setEnd(nativeRange.endContainer, nativeRange.endOffset);
     if (range.collapsed || range.toString().trim() !== selection.toString().trim()) return;
-    if (!Array.from(range.getClientRects()).some((r) => event.clientX >= r.left - 5 && event.clientX <= r.right + 5 && event.clientY >= r.top - 4 && event.clientY <= r.bottom + 4)) return;
+    if (
+      !Array.from(range.getClientRects()).some(
+        (r) => event.clientX >= r.left - 5 && event.clientX <= r.right + 5 && event.clientY >= r.top - 4 && event.clientY <= r.bottom + 4,
+      )
+    )
+      return;
     const words = getWords();
     const chosen = selectedWords(label, range).map((el) => words[Number(el.dataset.word)]);
     if (!chosen.length) return;
@@ -602,7 +629,7 @@ function selectionDrag(label: HTMLElement, view: EditorView, getPos: () => numbe
   };
 }
 
-// ---------- word / whole-pill drag (proof-editor.js beginWordDrag, single editor) ----------
+// ---------- word / whole-pill drag ----------
 interface DragPayload {
   pos: number;
   snapshot: PMNode;
@@ -627,7 +654,7 @@ function beginWordDrag(view: EditorView, payload: DragPayload) {
   marker.style.cssText = "position:fixed;width:3px;pointer-events:none;display:none";
   overlay.append(marker);
   document.body.append(overlay);
-  // pos < 0: a passage dragged in from the recordings panel 
+  // pos < 0: a passage dragged in from the recordings panel
   const external = payload.pos < 0;
   const originalPill = external ? null : (view.nodeDOM(payload.pos) as HTMLElement | null);
   let ghost = originalPill?.cloneNode(true) as HTMLElement | undefined;
@@ -641,9 +668,9 @@ function beginWordDrag(view: EditorView, payload: DragPayload) {
     ghost.setAttribute("aria-hidden", "true");
     ghost.style.cssText = "position:fixed;pointer-events:none;user-select:none;opacity:.5;display:none;box-sizing:border-box;overflow:hidden;";
     Object.assign(ghost.style, {
-      width: payload.whole ? r.width + "px" : "max-content",
+      width: payload.whole ? `${r.width}px` : "max-content",
       maxWidth: payload.whole ? "none" : "360px",
-      maxHeight: Math.min(r.height, 400) + "px",
+      maxHeight: `${Math.min(r.height, 400)}px`,
       background: computed.backgroundColor,
       color: computed.color,
       border: computed.border,
@@ -654,8 +681,8 @@ function beginWordDrag(view: EditorView, payload: DragPayload) {
     overlay.append(ghost);
     if (!payload.whole) {
       ghost.style.display = "block";
-      ghost.style.left = payload.x + 12 + "px";
-      ghost.style.top = payload.y + 12 + "px";
+      ghost.style.left = `${payload.x + 12}px`;
+      ghost.style.top = `${payload.y + 12}px`;
     }
   }
   if (external) {
@@ -690,13 +717,13 @@ function beginWordDrag(view: EditorView, payload: DragPayload) {
     if (ghost && external) {
       ghost.style.display = "block";
       const gr = ghost.getBoundingClientRect();
-      ghost.style.left = Math.max(8, Math.min(e.clientX + 16, innerWidth - gr.width - 8)) + "px";
-      ghost.style.top = Math.max(8, Math.min(e.clientY + 22, innerHeight - gr.height - 8)) + "px";
+      ghost.style.left = `${Math.max(8, Math.min(e.clientX + 16, innerWidth - gr.width - 8))}px`;
+      ghost.style.top = `${Math.max(8, Math.min(e.clientY + 22, innerHeight - gr.height - 8))}px`;
     } else if (ghost && originalPill) {
       originalPill.style.opacity = ".5";
       ghost.style.display = "block";
-      ghost.style.left = e.clientX + 12 + "px";
-      ghost.style.top = e.clientY + 12 + "px";
+      ghost.style.left = `${e.clientX + 12}px`;
+      ghost.style.top = `${e.clientY + 12}px`;
     }
     // gentle auto-scroll near the edges of the script
     if (scroller) {
@@ -716,9 +743,9 @@ function beginWordDrag(view: EditorView, payload: DragPayload) {
     const c = view.coordsAtPos(pos);
     target = pos;
     marker.style.display = "block";
-    marker.style.left = c.left + "px";
-    marker.style.top = c.top + "px";
-    marker.style.height = Math.max(18, c.bottom - c.top) + "px";
+    marker.style.left = `${c.left}px`;
+    marker.style.top = `${c.top}px`;
+    marker.style.height = `${Math.max(18, c.bottom - c.top)}px`;
   };
   const scrollTimer = setInterval(() => autoScroll && scroller?.scrollBy(0, autoScroll), 16);
   abort.signal.addEventListener("abort", () => clearInterval(scrollTimer));
