@@ -26,8 +26,14 @@ rules in [CLAUDE.md](CLAUDE.md).
    export. Note everything that gets in the way.
 
 ## Later
-- **AI voice for host lines.** Speak missing lines locally with Qwen3-TTS (Apache-2.0), cached,
-  always labelled as an AI voice. Optional download package.
+- **AI voice for host lines.** Speak missing lines locally with
+  [Kartoffel-TinyVoca](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small) (German,
+  67 MB, voices `m22` and `f01`), cached, always labelled as an AI voice. Optional download: besides
+  the model only `safetensors` (0.5 MB), as PyTorch already comes with Whisper. CC-BY-4.0, so
+  CREDITS.md has to name it. English names need a pronunciation list ("Signal and Noise" is
+  misread as written). Measure the speed on a Mac first.
+- **Use transcripts that already exist.** Before transcribing, look for finished transcripts in the
+  project folders, then for avmapper files, or check whether avmapper is installed and use it.
 - Automatic loudness levelling.
 - Two monitors: detach the recordings browser into its own window, so recordings sit on one
   screen and the script on the other (both stay in sync: drag clips across, playhead, selection).
