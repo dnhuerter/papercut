@@ -9,7 +9,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const FIRST_PORT = Number(process.env.STP_TEST_PORT || 8791);
-const TESTS = ["app.cjs", "pills.cjs", "roughcut.cjs"];
+const TESTS = ["app.cjs", "pills.cjs", "roughcut.cjs", "writing.cjs"];
 
 /** Data folder and recordings for one service: the demo episode and a short sound without a transcript. */
 function prepare() {

@@ -1,10 +1,10 @@
 // Selected transcript words become a clip in the script: by dragging or with the button.
 
-import type { ClipAttrs } from "../script/clip";
-import { beginClipDrag } from "../script/pill";
+import { dragIntoScript } from "../script/clip/drag";
+import type { ClipAttrs } from "../script/clip/model";
 import { active, editor } from "../script/session";
 import { toast } from "../ui";
-import { $, hms, uid } from "../util";
+import { $, coversText, hms, uid } from "../util";
 import { audio, open } from "./context";
 import { drawOverview } from "./overview";
 
@@ -32,13 +32,6 @@ function selectedWords(box: HTMLElement) {
   const touched = [...box.querySelectorAll<HTMLElement>(".chunk[data-on] [data-i]")].filter((word) => coversText(range, word));
   if (!touched.length) return null;
   return { first: Number(touched[0].dataset.i), last: Number(touched.at(-1)!.dataset.i) };
-}
-
-/** Whether a range covers at least one character of a word; touching its edge does not count. */
-function coversText(range: Range, word: HTMLElement) {
-  const text = document.createRange();
-  text.selectNodeContents(word.firstChild || word);
-  return range.compareBoundaryPoints(Range.END_TO_START, text) < 0 && range.compareBoundaryPoints(Range.START_TO_END, text) > 0;
 }
 
 function selectionClip(): ClipAttrs | null {
@@ -83,5 +76,5 @@ export function dragSelection(e: PointerEvent) {
   e.preventDefault();
   if (!active()) return toast("Open a script first");
   audio.pause();
-  beginClipDrag(editor.view, clip, e.clientX, e.clientY, () => toast(`Inserted ${hms(clip.start)} – ${hms(clip.end)} · Space plays it`));
+  dragIntoScript(editor.view, clip, e, () => toast(`Inserted ${hms(clip.start)} – ${hms(clip.end)} · Space plays it`));
 }

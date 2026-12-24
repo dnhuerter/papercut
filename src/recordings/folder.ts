@@ -1,8 +1,8 @@
 // The folder browser: folders, recordings and pinned projects as a list.
 import { api, detect, type Listing } from "../api";
 import { icon, photo } from "../icons";
-import type { ClipAttrs } from "../script/clip";
-import { beginClipDrag } from "../script/pill";
+import { dragIntoScript } from "../script/clip/drag";
+import type { ClipAttrs } from "../script/clip/model";
 import { active, editor } from "../script/session";
 import { toast } from "../ui";
 import { $, baseName, esc, hms, message, pad, uid, withoutExtension } from "../util";
@@ -166,7 +166,7 @@ function dragFile(start: PointerEvent, file: FileEntry) {
       meta: { id: uid() },
     };
     audio.pause();
-    beginClipDrag(editor.view, clip, e.clientX, e.clientY, () => toast(`Inserted ${title} · drag the pill edges to trim`));
+    dragIntoScript(editor.view, clip, e, () => toast(`Inserted ${title} · drag the pill edges to trim`));
   };
   document.addEventListener("pointermove", onMove, { signal });
   document.addEventListener("pointerup", () => gesture.abort(), { signal });

@@ -41,20 +41,6 @@
   },
   "overrides": [
     {
-      "includes": ["src/script/pill.ts", "src/audio.ts"],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noExcessiveCognitiveComplexity": "off",
-            "noExcessiveLinesPerFunction": "off"
-          },
-          "suspicious": {
-            "noExplicitAny": "off"
-          }
-        }
-      }
-    },
-    {
       "includes": ["src/shell.ts", "tests/**"],
       "linter": {
         "rules": {

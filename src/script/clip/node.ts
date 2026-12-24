@@ -1,18 +1,7 @@
 // Audio pill node: points at the original recording + time range (+ internal cuts).
-// The recording itself is never changed. The NodeView lives in pill.ts.
+// The recording itself is never changed. The NodeView lives in view.ts.
 import { mergeAttributes, Node } from "@tiptap/core";
-import { pillNodeView } from "./pill";
-
-export interface ClipAttrs {
-  source: string; // absolute path of the recording
-  name: string;
-  start: number;
-  end: number;
-  text: string;
-  speaker: string | null;
-  segments: { start: number; end: number }[] | null;
-  meta?: { id?: string; wordStyles?: Record<string, Record<string, string>> } | null;
-}
+import { ClipView } from "./view";
 
 export const Clip = Node.create({
   name: "clip",
@@ -22,15 +11,16 @@ export const Clip = Node.create({
   selectable: true,
   draggable: false,
   addAttributes() {
+    const rendered = false; // everything is in data-clip, also when a clip is copied
     return {
-      source: { default: "" },
-      name: { default: "" },
-      start: { default: 0 },
-      end: { default: 0 },
-      text: { default: "" },
-      speaker: { default: null },
-      segments: { default: null },
-      meta: { default: null },
+      source: { default: "", rendered },
+      name: { default: "", rendered },
+      start: { default: 0, rendered },
+      end: { default: 0, rendered },
+      text: { default: "", rendered },
+      speaker: { default: null, rendered },
+      segments: { default: null, rendered },
+      meta: { default: null, rendered },
     };
   },
   parseHTML() {
@@ -54,6 +44,6 @@ export const Clip = Node.create({
     return node.attrs.text;
   },
   addNodeView() {
-    return ({ node, view, getPos }) => pillNodeView(node, view, getPos);
+    return ({ node, view, getPos }) => new ClipView(node, view, getPos);
   },
 });

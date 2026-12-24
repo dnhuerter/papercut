@@ -9,6 +9,7 @@ const WORDS_PER_MINUTE = 150;
 export function initPage() {
   initTitle();
   $("#outline").addEventListener("click", onOutlineClick);
+  $("#page").addEventListener("click", onMarginClick);
 }
 
 function initTitle() {
@@ -31,6 +32,14 @@ function initTitle() {
     e.preventDefault();
     document.execCommand("insertText", false, e.clipboardData?.getData("text/plain").replace(/\s+/g, " ") || "");
   });
+}
+
+/** A click on the paper beside the text puts the cursor into that line, for example before a clip. */
+function onMarginClick(e: MouseEvent) {
+  const { left, right, top } = editor.view.dom.getBoundingClientRect();
+  if (e.target !== $("#page") || e.clientY < top || !window.getSelection()?.isCollapsed) return;
+  const line = editor.view.posAtCoords({ left: Math.max(left + 1, Math.min(right - 1, e.clientX)), top: e.clientY });
+  if (line) editor.chain().focus().setTextSelection(line.pos).run();
 }
 
 /** Numbered contents from the headings. */

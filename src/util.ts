@@ -24,3 +24,10 @@ export const message = (e: unknown) => (e instanceof Error ? e.message : String(
 
 /** The current value of a CSS variable, for drawing on a canvas. */
 export const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name);
+
+/** Whether a range covers at least one character of a word; touching its edge does not count. */
+export function coversText(range: Range, word: HTMLElement) {
+  const text = document.createRange();
+  text.selectNodeContents(word.firstChild || word);
+  return range.compareBoundaryPoints(Range.END_TO_START, text) < 0 && range.compareBoundaryPoints(Range.START_TO_END, text) > 0;
+}
