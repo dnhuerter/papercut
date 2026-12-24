@@ -80,7 +80,7 @@ function applySize() {
   const v = view();
   document.body.classList.toggle("srcOpen", v.open);
   document.body.classList.toggle("srcFull", v.open && v.full);
-  document.documentElement.style.setProperty("--srcW", `${v.width}vw`);
+  document.documentElement.style.setProperty("--srcW", `${v.width}%`); // in vw the closed panel would slide on every change of the window
   $("#recordingsBtn").classList.toggle("on", v.open);
   requestAnimationFrame(drawOverview);
 }
