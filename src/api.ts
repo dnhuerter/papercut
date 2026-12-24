@@ -29,8 +29,8 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   return v as T;
 }
 
-const get = <T>(url: string, params: Record<string, string> = {}) =>
-  call<T>(Object.keys(params).length ? `${url}?${new URLSearchParams(params)}` : url);
+const get = <T>(url: string, params: Record<string, string> = {}, signal?: AbortSignal) =>
+  call<T>(Object.keys(params).length ? `${url}?${new URLSearchParams(params)}` : url, { signal });
 
 const send = <T>(method: "POST" | "PUT", url: string, body: unknown) =>
   call<T>(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -96,7 +96,7 @@ export const api = {
   exportRoughCut: (title: string, items: unknown[]) => send<{ job: string }>("POST", "/api/export", { title, items }),
   reveal: (path: string) => send("POST", "/api/reveal", { path }),
   search: (path: string, q: string) => get<SearchResult>("/api/search", { path, q }),
-  queue: (path: string) => get<QueueStatus>("/api/queue", { path }),
+  queue: (path: string, signal: AbortSignal) => get<QueueStatus>("/api/queue", { path }, signal),
   queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),
   transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),
   pickFolder: () => send<{ path: string | null }>("POST", "/api/pick-folder", {}),

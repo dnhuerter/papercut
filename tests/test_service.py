@@ -4,10 +4,13 @@ python3 -m unittest discover -s tests -p "test_*.py"
 """
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import files  # noqa: E402
@@ -33,6 +36,41 @@ class Json(unittest.TestCase):
     def test_write_then_read(self):
         files.write_json(self.file, {"title": "Größe"})
         self.assertEqual(files.read_json(self.file, None), {"title": "Größe"})
+
+
+class Recordings(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        for name in ("Interviews/Take 1.wav", "Library/Sounds/Ping.wav", "Talk.key/Data/intro.wav"):
+            (self.home / name).parent.mkdir(parents=True)
+            (self.home / name).write_bytes(b"")
+
+    def in_icloud(self, name):
+        """Pretends that one file or folder is in iCloud only."""
+        real = os.lstat
+        flags = {str(self.home / name): files.ONLY_IN_ICLOUD}
+        fake = lambda p: SimpleNamespace(st_flags=flags.get(str(p), 0), st_mode=real(p).st_mode)  # noqa: E731
+        return mock.patch.object(files.os, "lstat", fake)
+
+    def names(self, folder):
+        return [p.name for p in files.audio_files(folder)]
+
+    def test_the_search_leaves_the_library_of_the_mac_alone(self):
+        with mock.patch.object(files.Path, "home", return_value=self.home):
+            self.assertEqual(self.names(self.home), ["Take 1.wav", "intro.wav"])
+            self.assertEqual(self.names(self.home / "Library"), ["Ping.wav"], "opened on purpose")
+
+    def test_the_search_downloads_nothing_from_icloud(self):
+        with self.in_icloud("Talk.key"):
+            self.assertEqual(self.names(self.home), ["Take 1.wav", "Ping.wav"])
+
+    def test_the_list_does_not_open_a_recording_in_icloud(self):
+        take = self.home / "Interviews/Take 1.wav"
+        with self.in_icloud("Interviews/Take 1.wav"), mock.patch.object(scripttopod.audio, "wav_info") as opened:
+            self.assertIsNone(scripttopod.file_entry(take)["duration"])
+            opened.assert_not_called()
 
 
 class Transcripts(unittest.TestCase):

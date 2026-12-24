@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Opening folders**
+- A folder no longer stays at "Loading…" after a look into the home folder. Counting the recordings
+  there downloaded Keynote and Pages documents from iCloud, and held up everything else.
+- Counting, searching and "Transcribe folder" now leave out the Mac's Library folder and folders that
+  are only in iCloud, and the counting stops when you go on. Open such a folder to use it.
+- Recordings that are only in iCloud are listed without their duration, instead of being downloaded.
+
 **Import from links**
 - Import from link in a folder: paste a public link (a podcast episode or feed, a video page, an
   audio file). The sound is downloaded into the folder, then transcribed. Of a feed or a list

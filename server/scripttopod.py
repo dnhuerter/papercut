@@ -30,7 +30,23 @@ import rough_cut
 import speakers
 import transcription
 import transcripts
-from files import CACHE, DATA, EXPORTS, ROOT, STATE, DamagedFile, add_root, allowed, config, is_audio, markers_file, read_json, roots, write_json
+from files import (
+    CACHE,
+    DATA,
+    EXPORTS,
+    ROOT,
+    STATE,
+    DamagedFile,
+    add_root,
+    allowed,
+    config,
+    is_audio,
+    markers_file,
+    only_in_icloud,
+    read_json,
+    roots,
+    write_json,
+)
 from whisper_setup import whisper_setup
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("SCRIPTTOPOD_PORT", "8790"))
@@ -104,7 +120,8 @@ def get_list(q: dict) -> dict:
 
 
 def file_entry(p: Path) -> dict:
-    info = audio.wav_info(p)  # only the fast way: a folder can hold hundreds of files
+    # only the fast way: a folder can hold hundreds of files
+    info = None if only_in_icloud(p) else audio.wav_info(p)
     return {
         "name": p.name,
         "path": str(p),
