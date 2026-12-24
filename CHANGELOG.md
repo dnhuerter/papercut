@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Search by meaning**
+- The transcript search has a second mode, Meaning: describe a moment and find it, even if those words were
+  never said, also in another language. It shows whole passages, the closest first.
+- It runs on your own machine. New transcripts are read for it after the transcription, older ones
+  with the first search in their folder.
+- Run the setup script once more: it installs two packages and downloads the language model (about 130 MB).
+
 **Import from links**
 - Import from link in a folder: paste a public link (a podcast episode or feed, a video page, an
   audio file). The sound is downloaded into the folder, then transcribed. Of a feed or a list
