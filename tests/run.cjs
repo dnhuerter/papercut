@@ -15,6 +15,7 @@ const TESTS = [
   "meaning.cjs",
   "pages.cjs",
   "pills.cjs",
+  "roles.cjs",
   "roughcut.cjs",
   "speakers.cjs",
   "speed.cjs",

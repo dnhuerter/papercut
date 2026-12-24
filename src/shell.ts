@@ -34,6 +34,7 @@ export const shell = () => `
       <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(32)}</button>
       <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${icon("download", 18)}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
       <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true"><span class="aa">Aa</span></button>
+      <button class="corner" id="rolesBtn" data-label="Who speaks: host, quotes and guesses to check" aria-label="Show or hide who speaks" aria-pressed="true">${icon("speakers", 18)}<span id="rolesOpen"></span></button>
       <div class="menuWrap">
         <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
         <div class="menu up" id="exportMenu" role="menu" hidden>
@@ -87,6 +88,7 @@ export const shell = () => `
           <div id="sheets" aria-hidden="true"></div>
           <div class="pageMeta label" id="pageMeta"></div>
           <h1 class="docTitle" id="docTitle" contenteditable="true" spellcheck="true" data-placeholder="Untitled script" aria-label="Script title"></h1>
+          <div id="roles" role="group" aria-label="Who speaks"></div>
           <div id="editor"></div>
         </article>
         <aside class="comments" id="comments" aria-label="Comments"></aside>

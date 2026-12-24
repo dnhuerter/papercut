@@ -7,6 +7,7 @@ import { $ } from "./util";
 export function initLayout() {
   $("#sidebarBtn").addEventListener("click", toggleSidebar);
   $("#formatToggle").addEventListener("click", toggleFormatbar);
+  $("#rolesBtn").addEventListener("click", toggleRoles);
   document.addEventListener("keydown", (e) => {
     if (!e.metaKey && !e.ctrlKey) return;
     if (e.key === "\\") {
@@ -31,6 +32,9 @@ export function applyLayout() {
   document.body.classList.toggle("noFormat", !formatbar);
   $("#formatToggle").setAttribute("aria-pressed", String(formatbar));
   $("#formatToggle").classList.toggle("on", formatbar);
+  $("#roles").hidden = state.roles === false;
+  $("#rolesBtn").setAttribute("aria-pressed", String(state.roles !== false));
+  $("#rolesBtn").classList.toggle("on", state.roles !== false);
 }
 
 function toggleSidebar() {
@@ -41,6 +45,12 @@ function toggleSidebar() {
 
 function toggleFormatbar() {
   state.formatbar = state.formatbar === false;
+  applyLayout();
+  save(state);
+}
+
+function toggleRoles() {
+  state.roles = state.roles === false;
   applyLayout();
   save(state);
 }

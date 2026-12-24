@@ -11,6 +11,8 @@ import { Indent } from "./indent";
 import { WordKeys } from "./keys";
 import { PageBreak } from "./pages/break";
 import { Pages } from "./pages/view";
+import { SpeakerRole } from "./roles/correct";
+import { RoleMargin } from "./roles/margin";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -87,6 +89,8 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
       WordKeys,
       PageBreak,
       Pages,
+      SpeakerRole,
+      RoleMargin,
     ],
     editorProps: {
       attributes: { class: "prose", spellcheck: "true" },

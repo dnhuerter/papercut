@@ -1,0 +1,17 @@
+/* ---------- who speaks: names in the margin of the page ---------- */
+.role {
+  position: absolute; left: 0; width: 88px; height: 20px; /* the margin is 96px, see page.css */
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 6px;
+  transition: opacity 0.13s;
+}
+.role button { font: 400 10.5px/20px var(--mono); color: var(--ink-3); white-space: nowrap; }
+.role.quote button:first-child { color: var(--accent); }
+.role.guess button:first-child { text-decoration: underline dotted; text-underline-offset: 3px; }
+.role button + button { opacity: 0; }
+.role.quiet { opacity: 0; }
+.role.guess.quiet { opacity: 0.45; }
+.role:hover, .role:focus-within, .role:hover button, .role:focus-within button { opacity: 1; }
+.role button:hover { color: var(--ink); }
+/* how many guesses are left to check */
+#rolesOpen { position: absolute; top: -6px; right: -6px; min-width: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--paper); font: 400 10.5px/17px var(--mono); }
+#rolesOpen:empty { display: none; }

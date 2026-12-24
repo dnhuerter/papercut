@@ -3,6 +3,7 @@ import { marked } from "marked";
 import { api, health, type Recording } from "../api";
 import { esc, uid, withoutExtension } from "../util";
 import { wordToHtml } from "./importWord";
+import { splitAtLabels } from "./roles/split";
 
 export interface Imported {
   title: string;
@@ -40,6 +41,7 @@ export async function importFile(file: File): Promise<Imported> {
 function normalize(html: string, fallback: string): Imported {
   const d = new DOMParser().parseFromString(html, "text/html");
   const body = d.body;
+  splitAtLabels(body);
   // drop empty paragraphs at start
   while (body.firstElementChild && !body.firstElementChild.textContent?.trim() && body.firstElementChild.tagName === "P")
     body.firstElementChild.remove();
