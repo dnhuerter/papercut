@@ -96,6 +96,9 @@ export const api = {
   exportRoughCut: (title: string, items: unknown[]) => send<{ job: string }>("POST", "/api/export", { title, items }),
   reveal: (path: string) => send("POST", "/api/reveal", { path }),
   search: (path: string, q: string) => get<SearchResult>("/api/search", { path, q }),
+  /** Reads the transcripts that are new to the search by meaning; no job if there are none. */
+  prepareMeaning: (path: string) => send<{ job: string | null }>("POST", "/api/meaning", { path }),
+  searchMeaning: (path: string, q: string) => get<SearchResult>("/api/meaning", { path, q }),
   queue: (path: string) => get<QueueStatus>("/api/queue", { path }),
   queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),
   transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),

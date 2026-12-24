@@ -26,6 +26,8 @@ import audio
 import jobs
 import links
 import mac
+import meaning
+import meaning_model
 import rough_cut
 import speakers
 import transcription
@@ -161,6 +163,18 @@ def get_search(q: dict) -> dict:
     return transcripts.search_transcripts(folder_param(q), q.get("q", ""))
 
 
+def post_meaning(q: dict) -> dict:
+    """Gets a folder ready for the search by meaning. No job: it is ready."""
+    folder = folder_param(q)
+    if not meaning_model.available():
+        raise Refused(meaning_model.NO_MODEL, 409)
+    return {"job": meaning.start(folder)}
+
+
+def get_meaning(q: dict) -> dict:
+    return meaning.search(folder_param(q), q.get("q", ""))
+
+
 def get_queue(q: dict) -> dict:
     return transcription.status(folder_param(q))
 
@@ -257,6 +271,8 @@ ROUTES = {
     ("PUT", "/api/markers"): put_markers,
     ("GET", "/api/transcripts"): get_transcripts,
     ("GET", "/api/search"): get_search,
+    ("POST", "/api/meaning"): post_meaning,
+    ("GET", "/api/meaning"): get_meaning,
     ("GET", "/api/queue"): get_queue,
     ("POST", "/api/queue"): post_queue,
     ("POST", "/api/transcribe"): post_transcribe,
