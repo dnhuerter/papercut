@@ -64,6 +64,7 @@ test("a colon in a sentence is no label", () => {
   for (const text of [
     "Und dann war klar: Der Sender ist tot.",
     "Das Problem: Niemand merkte es.",
+    "Richtung: Norden.",
     "https://example.org/a",
     "Moderation ist harte Arbeit.",
     "Um 12:30 war Schluss.",
@@ -107,6 +108,33 @@ test("what follows a label belongs to it, until a new part begins", () => {
 test("only a label speaks for the lines after it", () => {
   assert.equal(short("MOD: Hallo.", "O-Ton Jonas: Still.", line("Es war kalt.", { manual: "quote" }), "Der Morgen kam."), "HQQh");
   assert.equal(short("MOD: Hallo.", "„Es war kalt.“", "Der Morgen kam."), "HQH");
+});
+
+test("a label on its own counts for the lines that look like the first one below it", () => {
+  const quote = { look: "italic" };
+  assert.equal(short("MOD: Hallo.", "OT Jonas", line("Still.", quote), line("Dunkel.", quote), "Der Morgen kam."), "H-QQh");
+});
+
+test("a script that is nearly all host lines: normal text is the host", () => {
+  const narration = Array(12).fill("Ralph geht nach Hause.");
+  assert.equal(
+    short(
+      "OT: The Quiet Night",
+      "Es ist Nacht.",
+      line("Teil 1", { title: true }),
+      "Moderation 1.1",
+      ...narration,
+      line("Ende", { title: true }),
+      "Es wird hell.",
+    ),
+    `QH--${"H".repeat(12)}-H`,
+  );
+});
+
+test("a word with a colon is a name only where names are used", () => {
+  const prose = Array(8).fill("Der Sender stand im Tal.");
+  assert.equal(short(...prose, "Kernfrage: Warum?", "Erste Idee:", "Es war still."), ".".repeat(11));
+  assert.equal(short("MOD: Hallo.", "Jonas: Es war still."), "Hq");
 });
 
 test("a line in another voice than its label is only a guess", () => {

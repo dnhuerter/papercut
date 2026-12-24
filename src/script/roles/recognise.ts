@@ -2,18 +2,21 @@
 // From the safest clue to the least safe one: a correction, a label, the recordings, a name,
 // quotation marks and links, the look, the lines before, and last the style of the words.
 // Pure functions: lines in, guesses out. `why` is shown to the user and tells which rule decided.
+
+import { hms } from "../../util";
 import { type Guess, type Line, maybe, type Read, type Speaker, STRONG, sure } from "./guess";
-import { isCue, readLabel } from "./label";
+import { isCue, type Label, readLabel } from "./label";
 import { fromLook, type Looks, lookRoles } from "./looks";
-import { nameRoles } from "./names";
+import { nameRoles, withoutFalseNames } from "./names";
 import { styleScore } from "./style";
 
 const CONTRADICTS = 3; // points of style that put another clue in doubt
 
 export function recognise(lines: Line[]): (Guess | null)[] {
-  const read = lines.map((line) => ({ ...line, label: readLabel(line.text) }));
+  const read = withoutFalseNames(lines.map((line) => ({ ...line, label: readLabel(line.text) })));
   const names = nameRoles(read);
-  const marked = read.map((line) => fromMarks(line, names));
+  const below = belowLabels(read);
+  const marked = read.map((line, i) => fromMarks(line, names) ?? fromLabelAbove(below[i], names));
   const looks = lookRoles(read, marked);
   const known = knownRoles(read, marked);
   const before = lastLabels(read, marked);
@@ -24,12 +27,28 @@ export function recognise(lines: Line[]): (Guess | null)[] {
   });
 }
 
+/** For every line the label that stands alone above it, as long as the lines look like the first one below the label. */
+function belowLabels(lines: Read[]) {
+  let label: Label | null = null;
+  let look: string | null = null;
+  return lines.map((line) => {
+    if (line.label || line.title) {
+      label = line.label?.alone ? line.label : null;
+      look = null;
+      return null;
+    }
+    look ??= line.look;
+    if (look !== line.look) label = null;
+    return label;
+  });
+}
+
 /** For every line, the labelled line it may belong to. A heading ends that, and so does a line that shows its own speaker. */
 function lastLabels(lines: Read[], marked: (Guess | null)[]) {
   let last: Read | null = null;
   return lines.map((line, i) => {
     const before = last;
-    if (line.label) last = line;
+    if (line.label) last = line.label.alone ? null : line;
     else if (line.title || (marked[i] && marked[i].role !== "cue" && last?.label?.role !== "host")) last = null;
     return before;
   });
@@ -56,7 +75,7 @@ function fromMarks(line: Read, names: Map<string, Guess>): Guess | null {
 function fromRecording({ found }: Line, names: Map<string, Guess>): Guess | null {
   if (!found) return null;
   const isHost = names.get(found.speaker?.toLowerCase() ?? "")?.role === "host";
-  return sure(isHost ? "host" : "quote", `${found.speaker ?? "Someone"} says this in ${found.name}`);
+  return sure(isHost ? "host" : "quote", `${found.speaker ?? "Someone"} says this in ${found.name} at ${hms(found.start)}`);
 }
 
 function fromQuotation({ text, linked }: Line): Guess | null {
@@ -67,11 +86,14 @@ function fromQuotation({ text, linked }: Line): Guess | null {
 }
 
 // ---------- the lines before ----------
+const labelRole = ({ role, name }: Label, names: Map<string, Guess>) => (role ? sure(role, "") : names.get(name!)!);
+
+const fromLabelAbove = (label: Label | null, names: Map<string, Guess>): Guess | null =>
+  label && { ...labelRole(label, names), why: `Below “${label.text}”` };
+
 function fromBefore(line: Read, before: Read | null, names: Map<string, Guess>, known: Set<Speaker>): Guess | null {
   if (!before) return null;
-  const { alone, role, text, name } = before.label!;
-  const guess = role ? sure(role, "") : names.get(name!)!;
-  if (alone) return { ...guess, why: `Below “${text}”` };
+  const guess = labelRole(before.label!, names);
   if (known.size < 2) return maybe("host", "Nothing marks it as a quote");
   return { role: guess.role, sure: guess.sure && line.look === before.look, why: "Goes on from the line before" };
 }

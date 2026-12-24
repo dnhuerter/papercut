@@ -23,7 +23,7 @@ const NAME_WORD = /^(\p{Lu}[\p{L}.'’-]*|von|van|de|der|den|zu)$/u;
 const NUMBER = /^[\d.:–#-]+$/;
 /** Capitalised words in front of a colon that are nobody's name. */
 const NO_NAMES = new Set(
-  "der die das den dem ein eine mein meine sein seine ihr ihre unser und aber oder also denn kurz fazit ergebnis beispiel fakt tipp problem quelle quellen thema wichtig ps the a an my his her our and but or so fact result example source topic nur doch dann heute hier jetzt da was wer wie wo warum what who how why where".split(
+  "richtung einstieg einstiege mögliche möglicher szene akt teil am im zum der die das den dem ein eine mein meine sein seine ihr ihre unser und aber oder also denn kurz fazit ergebnis beispiel fakt tipp problem quelle quellen thema wichtig ps the a an my his her our and but or so fact result example source topic nur doch dann heute hier jetzt da was wer wie wo warum what who how why where".split(
     " ",
   ),
 );

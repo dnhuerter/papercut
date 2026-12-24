@@ -2,6 +2,17 @@
 import { type Guess, maybe, type Read, STRONG, sure } from "./guess";
 import { styleScore } from "./style";
 
+const LABELLED = 0.2; // part of the lines that begin with a label, in a script that uses them
+
+/** "Richtung: Norden" in a script without labels is no name, "Jonas: Hello" in one with labels is. */
+export function withoutFalseNames(lines: Read[]): Read[] {
+  const names = lines.map((l) => l.label?.name);
+  const isRepeated = (name: string) => names.indexOf(name) !== names.lastIndexOf(name);
+  const isCertain = ({ label }: Read) => !!label && (!!label.role || isRepeated(label.name!));
+  const labelled = lines.filter((l) => isCertain(l) && !l.label!.alone).length >= lines.length * LABELLED;
+  return labelled ? lines : lines.map((l) => (isCertain(l) ? l : { ...l, label: null }));
+}
+
 export function nameRoles(lines: Read[]): Map<string, Guess> {
   const byName = linesByName(lines);
   const roles = new Map<string, Guess>();

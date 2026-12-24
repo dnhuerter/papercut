@@ -2,27 +2,29 @@
 import { type Guess, maybe, type Read, type Speaker, STRONG } from "./guess";
 import { styleScore } from "./style";
 
+const MOSTLY = 10; // times as many lines of one speaker as of the other
+
 export interface LookRole {
   role: Speaker;
   examples: number;
 }
-
 /** Null: both the host and the quotes look like this. */
 export type Looks = Map<string, LookRole | null>;
 
-/** The looks in the script, and the role when only one has it. */
+/** The looks in the script, and the speaker when (nearly) only one has it. */
 export function lookRoles(lines: Read[], marked: (Guess | null)[]): Looks {
-  const roles: Looks = new Map();
+  const counts = new Map<string, Record<Speaker, number>>();
   lines.forEach(({ look }, i) => {
     const role = marked[i]?.role;
     if (!role || role === "cue") return;
-    const seen = roles.get(look);
-    if (seen === undefined) roles.set(look, { role, examples: 1 });
-    else if (seen?.role === role) seen.examples++;
-    else roles.set(look, null);
+    if (!counts.has(look)) counts.set(look, { host: 0, quote: 0 });
+    counts.get(look)![role]++;
   });
-  return roles.size ? roles : looksByStyle(lines);
+  if (!counts.size) return looksByStyle(lines);
+  return new Map([...counts].map(([look, { host, quote }]) => [look, mostly("host", host, quote) ?? mostly("quote", quote, host)]));
 }
+
+const mostly = (role: Speaker, examples: number, others: number) => (examples > others * MOSTLY ? { role, examples } : null);
 
 /** Without any mark: two looks that sound different are the two roles. */
 function looksByStyle(lines: Read[]): Looks {
@@ -34,9 +36,9 @@ function looksByStyle(lines: Read[]): Looks {
 }
 
 export function fromLook({ look }: Read, before: Read | null, looks: Looks, known: Set<Speaker>): Guess | null {
-  if (before && (before.label?.alone || (before.look === look && !look))) return null; // normal text goes on as before
   if (!look && known.size < 2) return null; // only the quotes are marked: normal text says nothing
   const same = looks.get(look);
+  if (!look && before?.look === look && !(same && same.examples > MOSTLY)) return null; // normal text goes on as before
   if (same) return { role: same.role, sure: same.examples > 1, why: `Looks like the other ${same.role} lines` };
   if (same === null || !looks.size) return null;
   if (look) return maybe("quote", "Set apart from the other lines");
