@@ -13,9 +13,9 @@ import jobs
 import meaning
 import meaning_model
 import speakers
-from files import CACHE, DATA, ROOT, DamagedFile, audio_files, key_for, read_cache, write_json
+import whisper_speed
+from files import CACHE, DATA, DamagedFile, audio_files, key_for, read_cache, write_json
 from transcripts import cached_transcript, transcript_path
-from whisper_setup import whisper_setup
 
 QUEUE = DATA / "queue.json"
 NO_WHISPER = "No local Whisper found"
@@ -26,20 +26,26 @@ _current: dict = {}  # path, name and start of the file in progress
 
 
 def transcribe(p: Path) -> None:
-    setup = whisper_setup()
-    if not setup:
+    commands = whisper_speed.commands(p, cached_transcript(p))
+    if not commands:
         raise RuntimeError(NO_WHISPER)
-    out = cached_transcript(p)
+    for command in commands:
+        error = _run(command, p)
+        if not error:
+            return refine(p)
+        print(f"Transcription: {p.name} failed with {command[0]}: {error}", flush=True)
+    raise RuntimeError(error)
+
+
+def _run(command: list[str], p: Path) -> str | None:
+    """Runs Whisper once; returns what went wrong."""
     log = CACHE / f"transcribe-{key_for(p)}.log"
-    cmd = [setup["python"], str(ROOT / "server" / "whisper_worker.py"), str(p), str(out), "--model", setup["model"]]
-    if setup["models"]:
-        cmd += ["--models-dir", setup["models"]]
     with open(log, "w") as lf:
-        proc = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT)
-    if proc.returncode or not out.exists():
-        lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
-        raise RuntimeError((lines[-1] if lines else "Transcription failed")[:400])
-    refine(p)
+        proc = subprocess.run(command, stdout=lf, stderr=subprocess.STDOUT)
+    if not proc.returncode and cached_transcript(p).exists():
+        return None
+    lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
+    return (lines[-1] if lines else "Transcription failed")[:400]
 
 
 def refine(p: Path) -> None:

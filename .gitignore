@@ -3,6 +3,7 @@ node_modules/
 app/
 dist/
 .venv/
+.venv-gpu/
 __pycache__/
 *.pyc
 

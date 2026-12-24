@@ -21,6 +21,7 @@ import files  # noqa: E402
 import speakers  # noqa: E402
 import transcription  # noqa: E402
 import transcripts  # noqa: E402
+import whisper_speed  # noqa: E402
 
 INTERVIEW = ROOT / "examples" / "demo" / "audio" / "Interview_Jonas_Reed.wav"
 
@@ -139,7 +140,7 @@ esac
         files.CACHE.mkdir(parents=True)
         printed = io.StringIO()
         with (
-            mock.patch.object(transcription, "whisper_setup", return_value=setup),
+            mock.patch.object(whisper_speed, "whisper_setup", return_value=setup),
             mock.patch.object(speakers, "whisper_setup", return_value=setup),
             contextlib.redirect_stdout(printed),
         ):

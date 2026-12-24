@@ -32,6 +32,7 @@ import rough_cut
 import speakers
 import transcription
 import transcripts
+import whisper_speed
 from files import (
     CACHE,
     DATA,
@@ -75,6 +76,7 @@ def get_health(_) -> dict:
     return {
         "ok": True,
         "whisper": bool(whisper_setup()),
+        "speed": whisper_speed.status(),
         "ffmpeg": bool(audio.ffmpeg()),
         "roots": [str(r) for r in roots()],
         "home": str(ROOT),
@@ -197,6 +199,14 @@ def post_transcribe(q: dict) -> dict:
     return {"job": transcription.start(p)}
 
 
+def put_speed(q: dict) -> dict:
+    """Fast or accurate, for the next transcriptions. The one that is running goes on as it is."""
+    if q.get("speed") not in whisper_speed.CHOICES:
+        raise Refused("Unknown speed")
+    whisper_speed.choose_speed(q["speed"])
+    return whisper_speed.status()
+
+
 def post_import(q: dict) -> dict:
     """Downloads the sound behind a public link into a folder."""
     folder = folder_param(q)
@@ -278,6 +288,7 @@ ROUTES = {
     ("GET", "/api/queue"): get_queue,
     ("POST", "/api/queue"): post_queue,
     ("POST", "/api/transcribe"): post_transcribe,
+    ("PUT", "/api/speed"): put_speed,
     ("POST", "/api/import"): post_import,
     ("POST", "/api/speakers"): post_speakers,
     ("PUT", "/api/speakers"): put_speakers,

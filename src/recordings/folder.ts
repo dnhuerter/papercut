@@ -10,6 +10,7 @@ import { audio, go, saveView, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
 import { linkForm, wireLinks } from "./links";
 import { leaveQueue, watchQueue } from "./queue";
+import { speedSwitch, wireSpeed } from "./speed";
 
 type FileEntry = Listing["files"][number];
 
@@ -51,6 +52,7 @@ function head({ path, files, dirs }: Listing) {
 const actions = (pinned: boolean) => `<div class="folderActions">
     <button class="pill small${pinned ? " on" : ""}" id="pinBtn" title="Keep this folder at the top of Recordings">${pinned ? "★ Project" : "☆ Make project"}</button>
     <button class="pill small dark" id="queueBtn" title="Transcribe every recording in this folder and its subfolders, one after another">Transcribe folder</button>
+    ${speedSwitch()}
     <button class="pill small" id="linkBtn" title="Download a public recording into this folder">Import from link</button>
     <span class="label queueInfo" id="queueInfo"></span>
   </div>${linkForm()}`;
@@ -115,6 +117,7 @@ function wire(body: HTMLElement, { path, files, import: running }: Listing) {
   if (path) {
     $("#pinBtn").onclick = () => togglePin(path);
     watchQueue(path);
+    wireSpeed();
     wireLinks(path, running);
   } else $("#openBtn").onclick = pickRecordings;
 }
