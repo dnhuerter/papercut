@@ -5,6 +5,7 @@ import { $, baseName, esc, hms, message } from "../util";
 import { audio, go, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
 import { findByMeaning } from "./meaning";
+import { leaveQueue } from "./queue";
 
 const TYPING_PAUSE = 250;
 
@@ -16,6 +17,7 @@ export function openSearch() {
   const folder = view().folder || health!.roots[0];
   view().recording = null;
   setOpen(null);
+  leaveQueue();
   audio.pause();
   showCrumbs(folder, "Search");
   $("#srcBody").innerHTML = page(folder);

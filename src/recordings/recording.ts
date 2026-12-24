@@ -9,6 +9,7 @@ import { initFind } from "./find";
 import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
 import { initPlayer, seek } from "./player";
+import { leaveQueue } from "./queue";
 import { dragSelection, insertSelection } from "./selection";
 import { initSpeakers } from "./speakers";
 import { showTranscription } from "./transcribe";
@@ -21,6 +22,7 @@ const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 export async function openRecording(path: string, at?: number) {
   view().recording = path;
   saveView();
+  leaveQueue();
   const body = $("#srcBody");
   body.innerHTML = `<div class="srcLoading label">Opening recording…</div>`;
   let file: Recording;

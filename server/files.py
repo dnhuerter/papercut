@@ -15,6 +15,7 @@ CACHE = DATA / "cache"
 CONFIG = DATA / "config.json"
 STATE = DATA / "state.json"  # the scripts and what is open
 AUDIO_EXT = {".wav", ".wave", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
+ONLY_IN_ICLOUD = 0x40000000  # macOS marks files and folders that are not downloaded yet (SF_DATALESS)
 
 
 class DamagedFile(Exception):
@@ -78,12 +79,27 @@ def is_audio(name: str) -> bool:
     return not name.startswith(".") and os.path.splitext(name)[1].lower() in AUDIO_EXT
 
 
+def only_in_icloud(p: Path) -> bool:
+    """Reading such a file, or looking into such a folder, makes the Mac download it first and wait."""
+    return bool(getattr(os.lstat(p), "st_flags", 0) & ONLY_IN_ICLOUD)
+
+
+def searched(folder: Path) -> bool:
+    """Whether a search through the folder above goes into this one. The user can still open it."""
+    if folder.name.startswith(".") or folder == Path.home() / "Library":
+        return False
+    try:
+        return not only_in_icloud(folder)  # Keynote and Pages documents are folders, too
+    except (FileNotFoundError, PermissionError):  # deleted in the meantime, or closed by macOS
+        return False
+
+
 def audio_files(folder: Path, depth: int = 6):
     """Every recording in a folder and below, in order."""
     base = len(folder.parts)
     for dirpath, dirnames, filenames in os.walk(folder):
         deeper = len(Path(dirpath).parts) - base < depth
-        dirnames[:] = sorted(d for d in dirnames if deeper and not d.startswith("."))
+        dirnames[:] = sorted(d for d in dirnames if deeper and searched(Path(dirpath, d)))
         yield from (Path(dirpath) / name for name in sorted(filenames) if is_audio(name))
 
 

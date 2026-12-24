@@ -9,10 +9,18 @@ const RETRY = 8000; // while the service restarts
 
 let timer = 0;
 let done = 0; // transcribed files when the list was drawn
+let watching = new AbortController();
+
+/** Ends the request that is still counting. A browser keeps few open at a time, and the next view needs one. */
+export function leaveQueue() {
+  clearTimeout(timer);
+  watching.abort();
+}
 
 export function watchQueue(folder: string) {
   const button = $("#queueBtn");
-  clearTimeout(timer);
+  leaveQueue();
+  watching = new AbortController();
   button.onclick = async () => {
     try {
       const status = await api.queueAdd(folder, isBusy(button) ? "cancel" : "add");
@@ -31,14 +39,16 @@ const onScreen = (folder: string) => view().folder === folder && !view().recordi
 
 async function poll(folder: string) {
   if (!onScreen(folder)) return;
+  const { signal } = watching;
   try {
-    const status = await api.queue(folder);
+    const status = await api.queue(folder, signal);
     if (!onScreen(folder)) return;
     // a file finished: draw the list again so it shows Ready
     if (done >= 0 && status.done !== done) return go.folder(folder);
     done = status.done;
     show(folder, status);
   } catch {
+    if (signal.aborted) return;
     timer = window.setTimeout(poll, RETRY, folder);
   }
 }
