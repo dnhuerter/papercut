@@ -6,6 +6,7 @@ import { Plugin } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { $, esc, scaleOf } from "../../util";
 import { ROLES, setRole } from "./correct";
+import { foundIn, onFound } from "./found";
 import type { Guess } from "./guess";
 import type { Role } from "./label";
 import { readLines, type ScriptLine } from "./lines";
@@ -30,6 +31,10 @@ class Margin {
 
   constructor(private view: EditorView) {
     this.resized.observe(view.dom);
+    onFound(() => {
+      this.read = null;
+      this.schedule();
+    });
     this.layer.addEventListener("mousedown", (e) => e.preventDefault()); // the cursor stays in the text
     this.layer.addEventListener("click", this.onClick);
   }
@@ -62,7 +67,7 @@ class Margin {
   private lines() {
     const { doc } = this.view.state;
     if (this.read?.doc !== doc) {
-      const lines = readLines(doc);
+      const lines = readLines(doc).map((line) => ({ ...line, found: foundIn(line.text) }));
       const guesses = recognise(lines);
       this.read = { doc, lines: lines.flatMap((line, i) => (guesses[i] && line.text ? { ...line, guess: guesses[i] } : [])) };
     }

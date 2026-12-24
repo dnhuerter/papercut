@@ -9,6 +9,7 @@ import { initPlayback } from "./script/clip/playback";
 import { highlightComment, initComments, renderComments } from "./script/comments";
 import { initFiles } from "./script/files";
 import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
+import { lookInRecordings } from "./script/roles/look";
 import { initSession, openScript, state } from "./script/session";
 import { initToolbar, syncToolbar } from "./script/toolbar";
 import { initTree, renderTree } from "./script/tree";
@@ -21,6 +22,7 @@ const USED_DELAY = 400; // marking used passages walks through every script, so 
 let usedTimer = 0;
 
 function onEdited() {
+  lookInRecordings();
   renderOutline();
   renderStats();
   renderComments();
@@ -34,6 +36,7 @@ function onSelected() {
 }
 
 function onOpened() {
+  lookInRecordings();
   renderTree();
   renderOutline();
   renderStats();

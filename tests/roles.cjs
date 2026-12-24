@@ -95,6 +95,15 @@ run(async () => {
   await p.setInputFiles("#importInput", { name: "plain.txt", mimeType: "text/plain", buffer: Buffer.from(plain) });
   await p.waitForFunction(() => window.__stp.editor.getText().includes("Good night"));
   await expect("labels below each other in plain text", "Host", "Quote", "Host");
+  // 5. the recordings
+  await p.keyboard.press("Control+j");
+  await p.click(`tr[data-dir="${process.env.REC}"]`);
+  await p.waitForSelector("#queueInfo");
+  await write("<p>It was the most peaceful silence I have ever heard.</p><p>The station was in the valley.</p>");
+  await p.waitForFunction(() => document.querySelector("#roles .role.quote:not(.guess)"));
+  await expect("a line from a recording is a quote", "Quote", "Host?");
+  const why = await p.locator("#roles button").first().getAttribute("title");
+  ok("and says where it is", why.startsWith("Jonas says this in Interview_Jonas_Reed.wav at 00:00:"), why);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

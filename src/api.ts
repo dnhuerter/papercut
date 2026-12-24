@@ -88,6 +88,14 @@ export interface SearchResult {
   more?: boolean;
 }
 
+export interface FoundQuote {
+  path: string;
+  name: string;
+  start: number;
+  end: number;
+  speaker: string | null;
+}
+
 export const api = {
   list: (path = "") => get<Listing>("/api/list", { path }),
   recording: (path: string) => get<Recording>("/api/recording", { path }),
@@ -107,6 +115,8 @@ export const api = {
   /** Reads the transcripts that are new to the search by meaning; no job if there are none. */
   prepareMeaning: (path: string) => send<{ job: string | null }>("POST", "/api/meaning", { path }),
   searchMeaning: (path: string, q: string) => get<SearchResult>("/api/meaning", { path, q }),
+  /** For every line the place in the recordings of a folder where it is said, or null. */
+  findQuotes: (path: string, lines: string[]) => send<{ found: (FoundQuote | null)[] }>("POST", "/api/quotes", { path, lines }),
   queue: (path: string, signal: AbortSignal) => get<QueueStatus>("/api/queue", { path }, signal),
   queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),
   transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),
