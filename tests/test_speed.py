@@ -36,6 +36,7 @@ class Speed(unittest.TestCase):
         self.replace(whisper_speed, "GPU_PYTHON", Path(self.gpu_python))
         self.replace(whisper_speed, "GPU_MODELS", self.folder)
         self.replace(whisper_speed, "whisper_setup", lambda: self.setup)
+        self.replace(whisper_speed, "VOICE_MODEL", self.folder / "voice.onnx")
         self.computer(chip=True, memory=32)
         for model in ("small", "large-v3-turbo", "large-v3"):
             files.write_json(self.folder / model / "config.json", {})

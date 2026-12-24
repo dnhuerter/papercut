@@ -1,17 +1,26 @@
 #!/bin/sh
-# Installs Whisper for the graphics chip of Macs with Apple silicon: its own environment .venv-gpu,
-# and the models that suit this Mac into models/whisper-gpu (up to 5 GB, once).
-# mlx-whisper and the models converted by mlx-community, MIT, fixed versions.
+# What makes Whisper better and faster, once:
+# - Silero's voice detector (MIT, 2 MB), so Whisper can leave out long pauses.
+# - On Macs with Apple silicon, Whisper for the graphics chip: mlx-whisper in its own environment .venv-gpu,
+#   and the models that suit this Mac in models/whisper-gpu (up to 5 GB, converted by mlx-community, MIT).
 set -e
+cd "$(dirname "$0")/.."
+
+VOICE=models/silero-vad-6.0.onnx
+mkdir -p models/whisper-gpu
+if [ ! -f "$VOICE" ]; then
+  curl --fail --location --output "$VOICE.part" https://raw.githubusercontent.com/snakers4/silero-vad/v6.0/src/silero_vad/data/silero_vad.onnx
+  mv "$VOICE.part" "$VOICE"
+fi
+
 if [ "$(uname -s) $(uname -m)" != "Darwin arm64" ]; then
   echo "No Apple silicon here: Whisper runs on the processor."
   exit 0
 fi
-cd "$(dirname "$0")/.."
 [ -d .venv-gpu ] || "${PYTHON:-python3}" -m venv .venv-gpu
 PY=.venv-gpu/bin/python
 $PY -m pip install --upgrade pip
-$PY -m pip install mlx numba numpy scipy tqdm more-itertools tiktoken huggingface_hub imageio-ffmpeg certifi
+$PY -m pip install mlx numba numpy scipy tqdm more-itertools tiktoken huggingface_hub onnxruntime imageio-ffmpeg certifi
 $PY -m pip install --no-deps mlx-whisper==0.4.3 # it asks for PyTorch, which only its converter needs
 
 # A model gets its name only when it is complete.

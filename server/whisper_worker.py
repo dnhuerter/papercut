@@ -2,7 +2,7 @@
 
 On the processor, with a Python that has openai-whisper (the setup script creates one in .venv):
     <python> server/whisper_worker.py <audio> <out.json> [--model small] [--models-dir DIR] [--language de]
-On the graphics chip of a Mac, with a Python that has mlx-whisper (.venv-gpu, from get_gpu_whisper.sh):
+On the graphics chip of a Mac, with a Python that has mlx-whisper (.venv-gpu, from get_whisper_extras.sh):
     <python> server/whisper_worker.py <audio> <out.json> --gpu-model DIR [--language de]
 """
 
@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import tempfile
+from functools import partial
 from pathlib import Path
 
 p = argparse.ArgumentParser()
@@ -20,6 +21,7 @@ p.add_argument("--model", default="small")
 p.add_argument("--models-dir", default=None)
 p.add_argument("--language", default=None)
 p.add_argument("--gpu-model", default=None)
+p.add_argument("--voice-model", default=None, help="Silero's voice detector, to leave out long pauses")
 a = p.parse_args()
 
 # Whisper decodes audio through an `ffmpeg` binary. Use one from PATH, Homebrew, or imageio-ffmpeg.
@@ -45,15 +47,20 @@ try:
 except ImportError:
     pass
 
+import numpy as np  # noqa: E402
 
-def on_gpu() -> dict:
+import speech  # noqa: E402
+
+
+def on_gpu():
     import mlx_whisper
+    from mlx_whisper.audio import load_audio
 
     print(f"graphics chip, model {Path(a.gpu_model).name}", flush=True)
-    return mlx_whisper.transcribe(a.audio, path_or_hf_repo=a.gpu_model, language=a.language, word_timestamps=True, verbose=False)
+    return np.array(load_audio(a.audio)), partial(mlx_whisper.transcribe, path_or_hf_repo=a.gpu_model)
 
 
-def on_cpu() -> dict:
+def on_cpu():
     import whisper
 
     # Prefer a model already on disk: the requested one, else any other local one (small first).
@@ -71,10 +78,29 @@ def on_cpu() -> dict:
         print(f"downloading model {a.model}", flush=True)
         model = whisper.load_model(a.model, device="cpu", download_root=a.models_dir)
     print("model loaded", flush=True)
-    return model.transcribe(a.audio, language=a.language, task="transcribe", word_timestamps=True, fp16=False, verbose=False)
+    return whisper.load_audio(a.audio), partial(model.transcribe, fp16=False)
 
 
-result = on_gpu() if a.gpu_model else on_cpu()
+def transcribe() -> dict:
+    samples, whisper = on_gpu() if a.gpu_model else on_cpu()
+    # Without the text before it, a mistake cannot repeat itself through the rest of the recording.
+    options = {"language": a.language, "word_timestamps": True, "condition_on_previous_text": False, "verbose": False}
+    if not a.voice_model:
+        return whisper(samples, **options)
+    try:
+        chances = speech.voice(samples, a.voice_model)
+    except ImportError as e:  # an older Whisper environment
+        print(f"long pauses stay in: {e}", flush=True)
+        return whisper(samples, **options)
+    length = len(samples) / speech.RATE
+    parts = speech.parts(chances, length)
+    print(f"speech in {sum(end - start for start, end in parts):.0f} of {length:.0f} seconds", flush=True)
+    if not parts:
+        return {"text": "", "segments": [], "language": a.language}
+    return speech.put_back(whisper(speech.cut(samples, parts), **options), parts)
+
+
+result = transcribe()
 tmp = a.out + ".tmp"
 with open(tmp, "w", encoding="utf-8") as f:
     json.dump(result, f, ensure_ascii=False)

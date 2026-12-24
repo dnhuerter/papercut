@@ -11,9 +11,10 @@ from files import CONFIG, ROOT, config, write_json
 from whisper_setup import whisper_setup
 
 WORKER = ROOT / "server" / "whisper_worker.py"
-# Whisper for the graphics chip of Macs with Apple silicon, from get_gpu_whisper.sh
+# Whisper for the graphics chip of Macs with Apple silicon, from get_whisper_extras.sh
 GPU_PYTHON = ROOT / ".venv-gpu" / "bin" / "python"
 GPU_MODELS = ROOT / "models" / "whisper-gpu"
+VOICE_MODEL = ROOT / "models" / "silero-vad-6.0.onnx"  # finds the long pauses, see speech.py
 
 # Best first: where it runs, the model, and the memory in GB a computer needs for it.
 # The first one that is there is used, the next ones step in when it fails.
@@ -56,7 +57,10 @@ def _is_there(where: str, model: str) -> bool:
 
 def commands(recording: Path, out: Path) -> list[list[str]]:
     """What transcribes a recording here, best first."""
-    return [_command(where, model, [str(WORKER), str(recording), str(out)]) for where, model in available(chosen_speed())]
+    worker = [str(WORKER), str(recording), str(out)]
+    if VOICE_MODEL.is_file():
+        worker += ["--voice-model", str(VOICE_MODEL)]
+    return [_command(where, model, worker) for where, model in available(chosen_speed())]
 
 
 def _command(where: str, model: str, worker: list[str]) -> list[str]:
@@ -74,7 +78,7 @@ def status() -> dict:
 
 
 def main() -> None:
-    """Prints the models for the graphics chip that suit this computer, for get_gpu_whisper.sh."""
+    """Prints the models for the graphics chip that suit this computer, for get_whisper_extras.sh."""
     memory = memory_gb()
     print(*dict.fromkeys(next(m for where, m, needs in choices if where == "gpu" and memory >= needs) for choices in CHOICES.values()))
 
