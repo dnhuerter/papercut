@@ -16,6 +16,7 @@ Status: December 2026. Order reflects priority.
   cut list. Checks for passages used twice, duplicate recordings and drift.
 - Writing like in Word: A4 pages with clean breaks, page breaks by hand, tabs, printing and PDF.
 - Search by meaning: find a moment by what it means, also across languages, locally.
+- Who speaks each line of a script, host or recording: from labels, look, transcripts and style, with one-click correction.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.
 
 ## Next
@@ -27,7 +28,7 @@ rules in [CLAUDE.md](CLAUDE.md).
 
 ## Later
 - **Table read with an AI voice.** Hear the whole script before the host lines are recorded:
-  recognise the host lines in the script, speak the missing ones with a placeholder voice, and play
+  speak the host lines that the script marks as such with a placeholder voice, and play
   them in order with the clips from the interviews. Always labelled as an AI voice, cached.
   - Voice: [Kartoffel-TinyVoca](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small) v0.6
     (German, 67 MB, voices `m22` and `f01`), running locally.
@@ -43,5 +44,5 @@ rules in [CLAUDE.md](CLAUDE.md).
 - Projects on disk: a project is a real folder with scripts, recordings, sounds and exports.
 - Script cues: link `[SFX: …]` or `[Music: …]` to sounds automatically.
 - Suggesting mode for script feedback.
-- Matching script quotes against existing recordings.
+- Turn a line that was found in a recording into its clip with one click.
 - Cloud folders (Google Drive, Dropbox) last.

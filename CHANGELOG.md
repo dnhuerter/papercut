@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Who speaks**
+- The margin shows for every line of a script whether the host says it, someone in a recording, or nobody
+  (headings, music, directions). Labels, names, colour, bold and side decide, then the style of the words.
+- Lines that are said in a recording of the open folder are recognised without any mark.
+- Guesses have a question mark, and the button on the left counts them. One click confirms or corrects,
+  and lines with the same name or look follow. The tooltip says why.
+- Word files keep text colours, highlighting, alignment and indents.
+- "MOD:" and "OT:" below each other in one paragraph become paragraphs of their own on import.
+
 **Faster transcription**
 - Whisper runs on the graphics chip of Macs with Apple silicon. The app picks the model from the chip and
   the memory; without the chip, or if it fails, the processor does the work as before.

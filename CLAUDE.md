@@ -22,6 +22,11 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/clip/model.ts` | Every rule for a clip's times and words, as pure functions |
 | `src/script/clip/view.ts` | Puts one clip together from `label`, `words`, `panel`, `waveform` and `drag` |
 | `src/script/clip/around.ts`, `inside.ts` | Keys and selection next to clips, and with the cursor in one |
+| `src/script/wordLooks.ts`, `indent.ts` | Colours, alignment and indents from Word |
+| `src/script/roles/recognise.ts` | Who speaks each line: the order of the clues. Every guess carries a `why` that names its rule |
+| `src/script/roles/label.ts`, `names.ts`, `looks.ts`, `style.ts` | One file per clue, as pure functions |
+| `src/script/roles/lines.ts`, `look.ts`, `found.ts` | Reads the lines of the script; looks for them in the recordings |
+| `src/script/roles/margin.ts`, `correct.ts`, `split.ts` | The names in the margin; corrections by hand; labels below each other on import |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/*` | One file per part of the recordings panel |
 | `src/style/*` | One file per part of the app. `index.css` sets the order: of two equally specific rules, the later one wins |
@@ -32,6 +37,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
 | `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
+| `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the process with the language model |
 | `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
