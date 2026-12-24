@@ -84,6 +84,27 @@ run(async () => {
   await p.click(`tr[data-file="${REC}/Gong.wav"]`);
   await until("a file without a transcript says so", () => /No transcript yet/.test(document.querySelector("#transcript")?.textContent || ""));
 
+  // counting the recordings below a folder can take long, so it ends when the user goes on
+  await p.route("**/api/queue?*", () => {}); // never answers
+  const leaving = [
+    ["a recording", () => p.click(`tr[data-file="${REC}/Gong.wav"]`)],
+    ["the search", () => p.click("#searchRecBtn")],
+    ["another folder", () => p.click('.crumb[data-path=""]')],
+  ];
+  for (const [place, leave] of leaving) {
+    const counting = p.waitForRequest("**/api/queue?*");
+    await p.click('.crumb[data-path=""]');
+    await p.click(".projRow");
+    const request = await counting;
+    const ended = p.waitForEvent("requestfailed", { predicate: (r) => r === request, timeout: 2000 });
+    await leave();
+    await ended.then(
+      () => ok(`counting ends on the way to ${place}`, true),
+      () => ok(`counting ends on the way to ${place}`, false),
+    );
+  }
+  await p.unroute("**/api/queue?*");
+
   // searching all transcripts
   await p.click("#searchRecBtn");
   await until("search starts with every transcript", () => document.querySelectorAll(".tFile").length === 2);

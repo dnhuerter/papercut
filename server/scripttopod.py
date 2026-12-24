@@ -44,6 +44,7 @@ from files import (
     config,
     is_audio,
     markers_file,
+    only_in_icloud,
     picked,
     read_json,
     roots,
@@ -124,7 +125,8 @@ def get_list(q: dict) -> dict:
 
 
 def file_entry(p: Path) -> dict:
-    info = audio.wav_info(p)  # only the fast way: a folder can hold hundreds of files
+    # only the fast way: a folder can hold hundreds of files
+    info = None if only_in_icloud(p) else audio.wav_info(p)
     return {
         "name": p.name,
         "path": str(p),

@@ -7,6 +7,13 @@
   once. One file opens right away. Picked files stay on the list at the start of Recordings until
   you take them off with ×; the file itself is never touched.
 
+**Opening folders**
+- A folder no longer stays at "Loading…" after a look into the home folder. Counting the recordings
+  there downloaded Keynote and Pages documents from iCloud, and held up everything else.
+- Counting, searching and "Transcribe folder" now leave out the Mac's Library folder and folders that
+  are only in iCloud, and the counting stops when you go on. Open such a folder to use it.
+- Recordings that are only in iCloud are listed without their duration, instead of being downloaded.
+
 **Search by meaning**
 - The transcript search has a second mode, Meaning: describe a moment and find it, even if those words were
   never said, also in another language. It shows whole passages, the closest first.

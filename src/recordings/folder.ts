@@ -9,13 +9,14 @@ import { $, baseName, esc, hms, message, pad, uid, withoutExtension } from "../u
 import { audio, go, saveView, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
 import { linkForm, wireLinks } from "./links";
-import { watchQueue } from "./queue";
+import { leaveQueue, watchQueue } from "./queue";
 
 type FileEntry = Listing["files"][number];
 
 export async function openFolder(path: string | null) {
   Object.assign(view(), { folder: path, recording: null });
   setOpen(null);
+  leaveQueue();
   audio.pause();
   saveView();
   const body = $("#srcBody");
