@@ -411,6 +411,7 @@ button.crumb:hover { background: var(--hover); color: var(--ink); }
 .list .num { text-align: right; white-space: nowrap; }
 .list .nm { display: flex; align-items: center; gap: 10px; font-size: 16px; letter-spacing: -0.03em; word-break: break-word; }
 .list .nm svg { width: 17px; height: 17px; color: var(--ink-3); }
+.list .unlist { margin: -6px 0 -6px auto; }
 .list .up td { color: var(--ink-2); font-size: 13.5px; }
 .tag { display: inline-block; font-size: 12.5px; line-height: 1; padding: 4px 9px 5px; border-radius: 2em; background: var(--hover); }
 .tag.muted { background: none; border: 1px solid var(--line); color: var(--ink-3); }

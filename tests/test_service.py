@@ -8,9 +8,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import files  # noqa: E402
+import mac  # noqa: E402
 import scripttopod  # noqa: E402
 import transcripts  # noqa: E402
 
@@ -33,6 +35,67 @@ class Json(unittest.TestCase):
     def test_write_then_read(self):
         files.write_json(self.file, {"title": "Größe"})
         self.assertEqual(files.read_json(self.file, None), {"title": "Größe"})
+
+
+class PickRecordings(unittest.TestCase):
+    """What the Mac's dialog returns: folders, single recordings, or both."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        tmp = Path(folder.name).resolve()
+        self.config = tmp / "config.json"
+        files.write_json(self.config, {"roots": [str(tmp / "home")]})
+        self.outside = tmp / "drive"
+        self.outside.mkdir()
+        self.take, self.other = self.outside / "Take 1.wav", self.outside / "Take 2.wav"
+        self.take.write_bytes(b"")
+        self.other.write_bytes(b"")
+        for patch in (mock.patch.object(files, "CONFIG", self.config), mock.patch.object(sys, "platform", "darwin")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def pick(self, *paths):
+        with mock.patch.object(mac, "choose_recordings", return_value=list(paths)):
+            return scripttopod.post_pick_recordings({})
+
+    def listed(self):
+        return [f["path"] for f in scripttopod.get_list({})["files"]]
+
+    def test_a_picked_file_is_listed_at_the_start_and_nothing_else_is_opened_up(self):
+        self.assertEqual(self.pick(self.take), {"folders": [], "files": [str(self.take)]})
+        self.assertEqual(self.listed(), [str(self.take)])
+        self.assertTrue(files.allowed(self.take))
+        self.assertFalse(files.allowed(self.other))
+        self.assertFalse(files.allowed(self.outside))
+
+    def test_picking_a_file_again_lists_it_once(self):
+        self.pick(self.take)
+        self.pick(self.take, self.other)
+        self.assertEqual(self.listed(), [str(self.take), str(self.other)])
+
+    def test_a_picked_folder_may_be_browsed(self):
+        self.assertEqual(self.pick(self.outside), {"folders": [str(self.outside)], "files": []})
+        self.assertTrue(files.allowed(self.other))
+        self.assertEqual(self.listed(), [])
+
+    def test_cancelling_changes_nothing(self):
+        before = self.config.read_text()
+        self.assertEqual(self.pick(), {"folders": [], "files": []})
+        self.assertEqual(self.config.read_text(), before)
+
+    def test_a_missing_file_is_not_listed_but_comes_back(self):
+        self.pick(self.take)
+        self.take.unlink()
+        self.assertEqual(self.listed(), [])
+        self.take.write_bytes(b"")
+        self.assertEqual(self.listed(), [str(self.take)])
+
+    def test_taking_a_file_off_the_list_keeps_the_file(self):
+        self.pick(self.take, self.other)
+        scripttopod.post_unlist({"path": str(self.take)})
+        self.assertEqual(self.listed(), [str(self.other)])
+        self.assertTrue(self.take.exists())
 
 
 class Transcripts(unittest.TestCase):

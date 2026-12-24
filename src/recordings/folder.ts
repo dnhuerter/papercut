@@ -54,7 +54,7 @@ const actions = (pinned: boolean) => `<div class="folderActions">
     <span class="label queueInfo" id="queueInfo"></span>
   </div>${linkForm()}`;
 
-/** Only at the start: pinned projects and the button for another folder. */
+/** Only at the start: pinned projects and the button for more recordings. */
 function projects({ path }: Listing) {
   if (path) return "";
   const pinned = view().projects || [];
@@ -63,7 +63,7 @@ function projects({ path }: Listing) {
       `<button class="projRow" data-proj="${esc(p)}">${icon("folder", 16)}<span>${esc(baseName(p))}</span><span class="label">${esc(homeShort(p))}</span></button>`,
   );
   return `${pinned.length ? `<div class="projList"><div class="label">Projects</div>${rows.join("")}</div>` : ""}
-    <div class="folderActions rootActions"><button class="pill small" id="openFolderBtn">Open a folder…</button></div>`;
+    <div class="folderActions rootActions"><button class="pill small" id="openBtn">Open folder or files…</button></div>`;
 }
 
 function table({ path, parent, dirs, files }: Listing) {
@@ -75,15 +75,17 @@ function table({ path, parent, dirs, files }: Listing) {
   return `<label class="search listSearch">${icon("search", 16)}<input id="srcFilter" type="search" placeholder="Filter…" aria-label="Filter recordings"></label>
     <table class="list">
       <thead><tr><th>Name</th><th class="num">Duration</th><th>Transcript</th><th class="num">Modified</th></tr></thead>
-      <tbody>${up}${folderRows.join("")}${files.map(fileRow).join("")}</tbody>
+      <tbody>${up}${folderRows.join("")}${files.map((f) => fileRow(f, !path)).join("")}</tbody>
     </table>
     ${dirs.length || files.length ? "" : `<p class="hint">No folders or recordings here.</p>`}`;
 }
 
-function fileRow(f: FileEntry) {
+/** `picked`: a single file on the list at the start, which can be taken off it again. */
+function fileRow(f: FileEntry, picked: boolean) {
+  const unlist = `<button class="iconBtn unlist" title="Take off this list. The file stays." aria-label="Take ${esc(f.name)} off this list">${icon("close", 14)}</button>`;
   const modified = new Date(f.modified * 1000).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
   return `<tr data-file="${esc(f.path)}" data-name="${esc(f.name.toLowerCase())}">
-    <td class="nm">${icon("wave", 14)}${esc(f.name)}</td>
+    <td class="nm">${icon("wave", 14)}${esc(f.name)}${picked ? unlist : ""}</td>
     <td class="num mono">${f.duration ? hms(f.duration) : "–"}</td>
     <td class="state">${f.transcript ? `<span class="tag">Ready</span>` : `<span class="tag muted">None</span>`}</td>
     <td class="num mono">${modified}</td></tr>`;
@@ -96,7 +98,8 @@ function wire(body: HTMLElement, { path, files, import: running }: Listing) {
   const rowAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("tr")?.dataset ?? {};
   rows.addEventListener("click", (e) => {
     const { dir, file } = rowAt(e);
-    if (dir !== undefined) openFolder(dir || null);
+    if (file && (e.target as HTMLElement).closest(".unlist")) unlist(file);
+    else if (dir !== undefined) openFolder(dir || null);
     else if (file) go.recording(file);
   });
   rows.addEventListener("dragstart", (e) => e.preventDefault());
@@ -112,7 +115,7 @@ function wire(body: HTMLElement, { path, files, import: running }: Listing) {
     $("#pinBtn").onclick = () => togglePin(path);
     watchQueue(path);
     wireLinks(path, running);
-  } else $("#openFolderBtn").onclick = pickFolder;
+  } else $("#openBtn").onclick = pickRecordings;
 }
 
 function togglePin(path: string) {
@@ -122,18 +125,30 @@ function togglePin(path: string) {
   openFolder(path);
 }
 
-/** Choose a folder in the Mac's own dialog and keep it as a project. */
-export async function pickFolder() {
+async function unlist(file: string) {
   try {
-    const { path } = await api.pickFolder();
-    if (!path) return;
-    await detect(); // the service allows this folder from now on
-    if (!isProject(path)) view().projects = [path, ...(view().projects || [])];
-    openFolder(path);
+    await api.unlist(file);
+    openFolder(null);
+  } catch (e) {
+    toast(message(e));
+  }
+}
+
+/** Choose folders or audio files in the Mac's own dialog. Folders become projects, files stay on the list at the start. */
+export async function pickRecordings() {
+  try {
+    const { folders, files } = await api.pickRecordings();
+    const chosen = [...folders, ...files];
+    if (!chosen.length) return;
+    await detect(); // the service allows these folders from now on
+    view().projects = [...folders.filter((f) => !isProject(f)), ...(view().projects || [])];
+    if (chosen.length > 1) openFolder(null);
+    else if (files.length) go.recording(files[0]);
+    else openFolder(folders[0]);
   } catch (e) {
     // No Mac dialog (old service, missing permission): choose the folder in the panel instead
     openFolder(view().folder);
-    toast(`The Mac folder dialog did not open (${message(e)}). Browse to the folder here and click “☆ Make project”.`);
+    toast(`The Mac dialog did not open (${message(e)}). Browse to the folder here and click “☆ Make project”.`);
   }
 }
 

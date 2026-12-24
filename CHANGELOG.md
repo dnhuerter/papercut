@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Folder or files**
+- The Mac dialog for recordings now takes single audio files as well as folders, also several at
+  once. One file opens right away. Picked files stay on the list at the start of Recordings until
+  you take them off with ×; the file itself is never touched.
+
 **Import from links**
 - Import from link in a folder: paste a public link (a podcast episode or feed, a video page, an
   audio file). The sound is downloaded into the folder, then transcribed. Of a feed or a list

@@ -4,7 +4,7 @@ import { icon } from "../icons";
 import { $, esc, hms, message, withoutExtension } from "../util";
 import { initChapters } from "./chapters";
 import { audio, type OpenRecording, open, saveView, setOpen, view } from "./context";
-import { showCrumbs } from "./crumbs";
+import { rootOf, showCrumbs } from "./crumbs";
 import { initFind } from "./find";
 import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
@@ -34,7 +34,8 @@ export async function openRecording(path: string, at?: number) {
   if (view().recording !== path) return; // the user went on meanwhile
   const recording = prepare(file);
   setOpen(recording);
-  view().folder = path.slice(0, path.lastIndexOf("/"));
+  const folder = path.slice(0, path.lastIndexOf("/"));
+  view().folder = rootOf(folder) ? folder : null;
   showCrumbs(view().folder, file.name);
   audio.src = api.audioUrl(path);
   body.innerHTML = html(recording);
