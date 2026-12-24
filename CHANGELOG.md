@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**Writing like in Word**
+- The script is shown on A4 pages. Lines and clips are never cut, headings stay with the text below,
+  and the first or last line of a paragraph never stands alone. The number of pages is in the bar.
+- In a window narrower than a page the text runs on without pages.
+- ⌘Enter or the new button starts a new page, Backspace at its top takes the break away. Page breaks
+  from Word files are kept, and go out again with the export for Word.
+- Print or save as PDF (⌘P): the same pages as on screen, without the app around them.
+- Tab puts in a tab or moves a list entry one level deeper, ⇧Tab goes back. With several paragraphs
+  selected, all of them are indented. Tabs from Word files are kept.
+- Spaces at the end of a line no longer move to the next one.
+- Arrow up from the first line leads to the title.
+
 **Import from links**
 - Import from link in a folder: paste a public link (a podcast episode or feed, a video page, an
   audio file). The sound is downloaded into the folder, then transcribed. Of a feed or a list

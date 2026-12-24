@@ -14,6 +14,10 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/audio/*` | Sound for clips. `output.ts` holds the one output: whoever claims it stops the others |
 | `src/script/session.ts` | The open script, the editor and the hooks `opened`, `edited`, `selected` |
 | `src/script/*` | One file per part of the script side: toolbar, comments, tree, import … |
+| `src/script/keys.ts` | Tab and other keys as in a word processor |
+| `src/script/pages/model.ts` | Every rule for where a page ends, as pure functions |
+| `src/script/pages/measure.ts`, `space.ts`, `view.ts` | Reads the heights of the text, pushes lines to the next page, draws the sheets |
+| `src/script/pages/break.ts` | Page breaks by hand |
 | `src/script/clip/model.ts` | Every rule for a clip's times and words, as pure functions |
 | `src/script/clip/view.ts` | Puts one clip together from `label`, `words`, `panel`, `waveform` and `drag` |
 | `src/script/clip/around.ts`, `inside.ts` | Keys and selection next to clips, and with the cursor in one |

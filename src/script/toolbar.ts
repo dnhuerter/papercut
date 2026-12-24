@@ -3,6 +3,7 @@ import { icon } from "../icons";
 import { closeMenus, toggleMenu } from "../ui";
 import { $ } from "../util";
 import { ALIGNMENTS, BODY_SIZE, HEADING_SIZES } from "./formats";
+import { insertPageBreak } from "./pages/break";
 import { editor } from "./session";
 
 const chain = () => editor.chain().focus();
@@ -17,6 +18,7 @@ const COMMANDS: Record<string, () => void> = {
   strike: () => chain().toggleStrike().run(),
   bulletList: () => chain().toggleBulletList().run(),
   orderedList: () => chain().toggleOrderedList().run(),
+  pageBreak: () => insertPageBreak(editor),
 };
 
 export function initToolbar() {
