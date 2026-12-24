@@ -1,0 +1,32 @@
+/* ---------- recordings panel ---------- */
+/* Slides in from the right exactly like the script sidebar slides in from the left, and reaches
+   up over the top bar. Its width comes from --srcW (vw): opens at 50, draggable 30-70. */
+.sources { position: relative; z-index: 5; flex: none; align-self: flex-start; height: 100vh; margin-top: calc(-1 * var(--top)); width: var(--srcW, 50%); border-left: 1px solid var(--line); background: var(--surface); min-width: 0;
+  margin-right: calc(-1 * var(--srcW, 50%)); visibility: hidden;
+  transition: margin 0.25s var(--ease), visibility 0s linear 0.25s; }
+.srcOpen .sources { margin-right: 0; visibility: visible; transition: margin 0.25s var(--ease), visibility 0s; }
+.srcFull .sources { position: absolute; inset: 0; width: auto; height: auto; margin-top: 0; z-index: 30; border-left: 0; }
+.srcFull .sources .resizer { display: none; }
+.resizing, .resizing * { cursor: col-resize !important; user-select: none !important; }
+.resizer { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 2; }
+.resizer:hover { background: linear-gradient(90deg, transparent 3px, var(--line) 3px, var(--line) 5px, transparent 5px); }
+.srcInner { height: 100%; display: flex; flex-direction: column; min-width: 0; }
+.srcHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--top); flex: none; padding: 0 14px 0 20px; background: var(--sand); }
+.srcHeadActions { display: flex; gap: 2px; }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 13.5px; }
+.crumb { color: var(--ink-2); padding: 3px 6px; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+button.crumb:hover { background: var(--hover); color: var(--ink); }
+.crumb.cur { color: var(--ink); }
+.crumbSep { color: var(--ink-3); }
+.srcBody { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.srcLoading { padding: 40px 28px; }
+.srcEmpty { max-width: 420px; margin: 12vh auto; padding: 0 24px; }
+.srcEmpty h3 { font: var(--regular) 27px/1.1 var(--sans); letter-spacing: -0.05em; margin: 0 0 10px; }
+.srcEmpty p { font-size: 15px; color: var(--ink-2); margin: 0 0 18px; }
+
+/* hover zone at the right window edge */
+.edgeZone { position: fixed; right: 0; top: var(--top); bottom: 0; width: 10px; z-index: 40; }
+body.srcOpen .edgeZone { display: none; }
+.edgeZone::before { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.edgeZone::before { right: 0; background: linear-gradient(to left, rgba(20, 20, 19, 0.10), rgba(20, 20, 19, 0)); }
+.edgeZone.hot::before { opacity: 1; }
