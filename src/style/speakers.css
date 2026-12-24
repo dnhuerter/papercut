@@ -1,12 +1,8 @@
-/* ---------- logo, pictures, speakers ---------- */
+/* ---------- logo, speakers ---------- */
 svg.logo { stroke: none; flex: none; }
 .logoCorner { border: 0; background: none; overflow: hidden; }
 .logoCorner svg.logo { width: 32px; height: 32px; }
 #formatToggle[aria-pressed="false"] { color: var(--ink-3); }
-
-/* black-and-white pictures with colour dabs baked in */
-.photo { position: relative; margin: 0; overflow: hidden; background: var(--surface); }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
 
 /* speakers: the name itself carries the colour (deepened a little for legibility), no swatches */
 .spk { font-weight: 400; filter: saturate(1.3) brightness(0.72); }

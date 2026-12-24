@@ -1,19 +1,19 @@
 /* Same design language as avmapper: paper, hairlines, tight Inter, one italic serif accent,
    small mono labels, one strong colour. avmapper is red, ScriptToPod is blue. */
 :root {
-  --surface: #f3f0e7;
-  --paper: #fbf9f3;
-  --sand: #e6e1d3;
+  --surface: #faf9f6;
+  --paper: #ffffff;
+  --sand: #f0eee8;
   --ink: #161614;
   --ink-2: #625f58;
-  --ink-3: #79756c;
-  --line: #c3bfb5;
-  --line-2: #dcd8cc;
+  --ink-3: #726e66;
+  --line: #d3d0c8;
+  --line-2: #e6e4dd;
   --fill: #1616140d;
   --hover: #1616141a;
-  --accent: #1f45b5;
-  --accent-soft: rgba(31, 69, 181, 0.13);
-  --accent-mid: rgba(31, 69, 181, 0.26);
+  --accent: #1a73c9;
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+  --accent-mid: color-mix(in srgb, var(--accent) 26%, transparent);
   --alert: #be2616;
   --wave: #57544c;
   --sans: "Inter Variable", Inter, Arial, sans-serif;

@@ -35,12 +35,12 @@
 .para p { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: -0.015em; }
 .para [data-i] { border-radius: 3px; cursor: text; }
 .para [data-i]:hover { background: var(--hover); }
-.para .used { background: rgba(31, 69, 181, 0.1); box-shadow: 0 1.5px 0 rgba(31, 69, 181, 0.45); }
+.para .used { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: 0 1.5px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
 /* search hits are ochre, so they stay apart from the blue of used passages */
 .para .hit { background: rgba(201, 145, 24, 0.24); }
 .para .hitCur { background: rgba(201, 145, 24, 0.55); }
 .para .now { background: var(--accent); color: var(--surface); box-shadow: 0 0 0 2px var(--accent); }
-.transcript ::selection { background: rgba(31, 69, 181, 0.28); }
+.transcript ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 .followBtn { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--paper); border-color: var(--ink); }
 
 .player { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--surface); flex: none; }

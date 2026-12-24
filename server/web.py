@@ -16,7 +16,6 @@ from params import Refused, recording_param
 from routes import ROUTES
 
 APP = ROOT / "app" / "index.html"
-SCANS = ROOT / "assets" / "scans"  # replaceable pictures, see CREDITS.md
 MAX_BODY = 50 * 1024 * 1024
 LOCAL = r"(127\.0\.0\.1|localhost)(:\d+)?"
 
@@ -82,26 +81,17 @@ class Handler(BaseHTTPRequestHandler):
 
     # ----- files -----
     def send_known_file(self, url) -> bool:
-        """The app itself, its pictures, and recordings. False if the address is none of these."""
+        """The app itself and recordings. False if the address is none of these."""
         if url.path in ("/", "/index.html"):
             if not APP.exists():
                 raise Refused("Build missing: run npm run build", 404)
             self.send_file(APP, "text/html; charset=utf-8")
-        elif url.path.startswith("/scans/"):
-            self.send_picture(url.path[len("/scans/") :])
         elif url.path == "/api/audio":
             p = recording_param(self.query(url))
             self.send_file(p, mimetypes.guess_type(p.name)[0] or "application/octet-stream")
         else:
             return False
         return True
-
-    def send_picture(self, name: str) -> None:
-        kind = mimetypes.guess_type(name)[0] or ""
-        file = SCANS / name
-        if "/" in name or name.startswith(".") or not kind.startswith("image/") or not file.is_file():
-            raise Refused("Not found", 404)
-        self.send_file(file, kind)
 
     def send_file(self, p: Path, kind: str) -> None:
         """Whole, or the part the browser asks for: a recording can be hours long."""

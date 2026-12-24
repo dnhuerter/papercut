@@ -1,25 +1,12 @@
 # Credits
 
-## Pictures in `assets/scans/` (kept local)
-
-The panel headers show black-and-white photos and scans with flat pink dabs. The files live in
-`assets/scans/` and are **not part of the repository**; the screenshots in `docs/` show them.
-Without them, the picture blocks simply disappear.
-
-| File | Shown on |
-| --- | --- |
-| `assets/scans/bw-1.png` | recordings overview |
-| `assets/scans/bw-2.png` … `bw-5.png` | folders and transcript search (each folder keeps one picture) |
-
-To use your own, drop PNG or JPG files with these names into `assets/scans/` (2246 × 1210 works best).
-
 ## Fonts
 
 Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, via Fontsource.
 
 ## Logo
 
-The letters "sp" set in Inter on a blue square (`src/tiles.ts`, `assets/logo.svg`).
+The letters "sp" set in Inter on a blue square (`src/icons.ts`, `assets/logo.svg`).
 
 ## Speaker recognition
 
