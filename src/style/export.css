@@ -1,5 +1,5 @@
 /* ---------- rough cut export ---------- */
-.rcSheet { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(243, 240, 231, 0.82); }
+.rcSheet { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 82%, transparent); }
 .rcCard { width: min(560px, calc(100vw - 48px)); max-height: calc(100vh - 80px); overflow: auto; background: var(--paper); border: 1px solid var(--ink); border-radius: 8px; padding: 22px 26px 24px; }
 .rcHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line-2); padding-bottom: 12px; margin-bottom: 14px; }
 .rcHead h3 { margin: 0; font: var(--regular) 27px/1.1 var(--sans); letter-spacing: -0.05em; }

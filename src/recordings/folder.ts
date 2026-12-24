@@ -1,6 +1,6 @@
 // The folder browser: folders, recordings and pinned projects as a list.
 import { api, detect, type Listing } from "../api";
-import { icon, photo } from "../icons";
+import { icon } from "../icons";
 import { dragIntoScript } from "../script/clip/drag";
 import type { ClipAttrs } from "../script/clip/model";
 import { active, editor } from "../script/session";
@@ -41,8 +41,7 @@ const homeShort = (path: string) => path.replace(/^\/(Users|home)\/[^/]+/, "~");
 function head({ path, files, dirs }: Listing) {
   const total = files.reduce((sum, f) => sum + (f.duration || 0), 0);
   const facts = [`${pad(files.length)}&nbsp; Recordings`, total && hms(total), dirs.length && `${pad(dirs.length)} Folders`];
-  return `<div class="listHead withScan">
-    ${photo(path ?? "")}
+  return `<div class="listHead">
     <h2>${esc(path ? baseName(path) : "Recordings")}</h2>
     <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}</div>
     ${path ? actions(isProject(path)) : ""}

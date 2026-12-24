@@ -1,6 +1,6 @@
 // Search every transcribed recording in a folder and below: the words that were said, or what was meant.
 import { api, health, type SearchResult } from "../api";
-import { icon, photo } from "../icons";
+import { icon } from "../icons";
 import { $, baseName, esc, hms, message } from "../util";
 import { audio, go, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
@@ -59,8 +59,7 @@ export function openSearch() {
 }
 
 const page = (folder: string) => `
-    <div class="listHead withScan">
-      ${photo(`search:${folder}`)}
+    <div class="listHead">
       <h2>Search transcripts</h2>
       <div class="label">Spoken words in ${esc(baseName(folder))} and its subfolders</div>
     </div>

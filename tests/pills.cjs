@@ -95,7 +95,6 @@ run(async () => {
   // 2. whole file row -> pill; an edge drag trims it and keeps the name
   await openFolder();
   await p.locator('tr[data-file$="Gong.wav"]').waitFor();
-  await pause(400); // the picture above the list may be missing, then the rows move up
   const row = mid(await p.locator('tr[data-file$="Gong.wav"]').boundingBox());
   await drag(row, [row[0] - 40, row[1] + 40]);
   await pause(250);

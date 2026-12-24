@@ -38,5 +38,5 @@
 .prose blockquote { margin: 0.8em 0; padding-left: 18px; border-left: 2px solid var(--line); color: var(--ink-2); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0; }
 .prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--ink-3); float: left; height: 0; pointer-events: none; }
-.prose ::selection { background: rgba(31, 69, 181, 0.22); }
-.commentAnchor { background: rgba(31, 69, 181, 0.12); border-bottom: 1.5px solid rgba(31, 69, 181, 0.55); }
+.prose ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.commentAnchor { background: color-mix(in srgb, var(--accent) 12%, transparent); border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); }
