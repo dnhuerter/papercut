@@ -19,6 +19,7 @@ ROUTES = {
     ("GET", "/api/queue"): transcribing.get_queue,
     ("POST", "/api/queue"): transcribing.post_queue,
     ("POST", "/api/transcribe"): transcribing.post_transcribe,
+    ("PUT", "/api/speed"): transcribing.put_speed,
     ("POST", "/api/import"): folders.post_import,
     ("POST", "/api/speakers"): recording.post_speakers,
     ("PUT", "/api/speakers"): recording.put_speakers,

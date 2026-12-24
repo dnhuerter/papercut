@@ -4,9 +4,16 @@
 export interface Health {
   ok: boolean;
   whisper: boolean;
+  speed?: Speed; // missing while an older service is running
   ffmpeg: boolean;
   roots: string[];
   home?: string; // the ScriptToPod folder
+}
+
+/** Fast or accurate, and the Whisper model each one means on this computer. */
+export interface Speed {
+  chosen: "fast" | "accurate";
+  models: Partial<Record<Speed["chosen"], { model: string; gpu: boolean }>>;
 }
 
 export let health: Health | null = null;
@@ -88,6 +95,7 @@ export const api = {
   audioUrl: (path: string) => `/api/audio?${new URLSearchParams({ path })}`,
   saveMarkers: (path: string, markers: Marker[]) => send("PUT", "/api/markers", { path, markers }),
   transcribe: (path: string) => send<{ job: string }>("POST", "/api/transcribe", { path }),
+  chooseSpeed: (speed: Speed["chosen"]) => send<Speed>("PUT", "/api/speed", { speed }),
   recogniseSpeakers: (path: string) => send<{ job: string }>("POST", "/api/speakers", { path }),
   /** An empty name brings the recognised one back. */
   renameSpeaker: (path: string, from: string, to: string) => send("PUT", "/api/speakers", { path, from, to }),

@@ -19,7 +19,7 @@
 /* transcript search across a folder */
 .searchRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 6px 28px; }
 .searchRow .listSearch { flex: 1; min-width: 200px; margin: 0; }
-.searchModes { display: flex; gap: 6px; }
+.searchModes, .speed { display: flex; gap: 6px; }
 .tHits { padding: 4px 28px 40px; }
 .tCount { margin: 6px 0 10px; }
 .tHit { display: grid; grid-template-columns: 74px 1fr; gap: 2px 12px; width: 100%; text-align: left; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--line-2); background: none; cursor: pointer; color: var(--ink); }

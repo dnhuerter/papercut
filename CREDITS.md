@@ -8,6 +8,12 @@ Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, 
 
 The letters "sp" set in Inter on a blue square (`src/icons.ts`, `assets/logo.svg`).
 
+## Transcription
+
+[Whisper](https://github.com/openai/whisper) (MIT) writes the transcripts, on the graphics chip through
+[mlx-whisper](https://github.com/ml-explore/mlx-examples) (MIT). [Silero VAD](https://github.com/snakers4/silero-vad) (MIT) finds the
+long pauses. The setup script downloads the models; they are not part of this repository.
+
 ## Speaker recognition
 
 [Resemblyzer](https://github.com/resemble-ai/Resemblyzer) (Apache-2.0) makes the voice fingerprints; its model is part of the package.

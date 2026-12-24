@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Faster transcription**
+- Whisper runs on the graphics chip of Macs with Apple silicon. The app picks the model from the chip and
+  the memory; without the chip, or if it fails, the processor does the work as before.
+- Fast or Accurate: a switch next to "Transcribe folder" and at every recording without a transcript. It
+  counts for the next transcriptions, the one that is running goes on.
+- Whisper no longer hears long pauses, where it made up sentences or repeated itself. A quiet start no
+  longer makes it guess the wrong language, which also made it slow.
+- For a Whisper installed elsewhere, run `server/get_whisper_extras.sh` once, see the README.
+
 **Lighter, calmer look**
 - The photos above the folder lists and the search are gone. Their pink dabs did not go with the blue.
 - A lighter blue for the accent and the logo, on a lighter, almost white paper.

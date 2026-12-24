@@ -42,6 +42,10 @@ long before the real mix.
 
 **Transcription (local)**
 - Local Whisper with word timestamps. Nothing is uploaded.
+- **Gets the most out of your Mac**: with Apple silicon it runs on the graphics chip, with a model that fits
+  the memory. If that fails, the processor takes over. Switch between **Fast** and **Accurate**; the
+  tooltip says which model that is on your computer.
+- Long pauses are left out, because Whisper makes up text there. The times still match the recording.
 - Transcribe a single file or a **whole folder overnight** as a queue (the Mac stays awake while it runs).
 - **Speakers are told apart and named** after the transcription, also locally. Names come from the
   conversation ("I'm …", "Thanks, …"), the file's name and tags, and the script's roles (`HOST (MAYA):`,
@@ -138,6 +142,15 @@ its language model:
 ./server/get_meaning_model.sh
 ```
 
+Whisper on the graphics chip of Macs with Apple silicon gets its own environment `.venv-gpu`, so yours stays
+as it is. This installs it with the models that suit the Mac (up to 2 GB), and the voice detector that finds long pauses:
+
+```sh
+PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
+```
+
+`"model": "medium"` in `data/config.json` sets one Whisper model by hand. Fast and Accurate then disappear.
+
 `roots` limits which folders the app may browse (default: your home folder). Audio files you open one by one are kept under `recordings`.
 
 
@@ -148,7 +161,7 @@ its language model:
 | `src/` | The app: TypeScript, Vite and Tiptap (ProseMirror). Builds to a single file `app/index.html`. |
 | `src/script/`, `src/recordings/` | The two halves of the app: the script on the left, the recordings panel on the right. |
 | `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. `web.py` takes the requests, `routes.py` lists which function in `answers/` handles each, and the work is in one module per job: files, waveforms, transcripts, the transcription queue, the import from links, the rough cut. It only accepts requests from this machine. |
-| `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. |
+| `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. `whisper_speed.py` picks the model and the chip, `speech.py` leaves out long pauses. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/meaning.py` | Search by meaning: cuts transcripts into passages and keeps their index. `meaning_model.py` runs `meaning_worker.py`, the process with the language model. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. The steps are in `server/export/`. |

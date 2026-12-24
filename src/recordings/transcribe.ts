@@ -3,6 +3,7 @@ import { api, health, type Recording } from "../api";
 import { toast } from "../ui";
 import { $, esc, hms, message } from "../util";
 import { open } from "./context";
+import { speedSwitch, wireSpeed } from "./speed";
 
 const POLL = 4000;
 
@@ -27,8 +28,9 @@ function offer(file: Recording, onDone: () => void, error?: string) {
     file,
     `<h3>No transcript yet</h3>${failed}
       <p>Transcribe this recording on this Mac. It runs in the background; you can keep working.</p>
-      <button class="pill dark" id="transcribeBtn">${error ? "Try again" : "Transcribe"}</button>`,
+      <div class="folderActions"><button class="pill small dark" id="transcribeBtn">${error ? "Try again" : "Transcribe"}</button>${speedSwitch()}</div>`,
   );
+  wireSpeed();
   document.getElementById("transcribeBtn")?.addEventListener("click", async () => {
     try {
       const { job } = await api.transcribe(file.path);
@@ -48,7 +50,7 @@ async function watch(file: Recording, job: { id: string; started: number }, onDo
       const audioLength = open.duration ? ` of ${hms(open.duration)} audio` : "";
       show(
         file,
-        `<h3>Transcribing…</h3><p>Running for ${minutes < 1 ? "less than a minute" : `${minutes} min`}${audioLength}. Long recordings can take a while on the CPU; this window can stay closed meanwhile.</p><div class="spinner"></div>`,
+        `<h3>Transcribing…</h3><p>Running for ${minutes < 1 ? "less than a minute" : `${minutes} min`}${audioLength}. Long recordings can take a while; this window can stay closed meanwhile.</p><div class="spinner"></div>`,
       );
       setTimeout(watch, POLL, file, job, onDone);
     } else if (state === "done") {

@@ -30,6 +30,8 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/answers/*`, `params.py` | One short function per request, the work is in the other modules; checks of paths in a request |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
+| `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
+| `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the process with the language model |
 | `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |

@@ -32,4 +32,7 @@ echo "== Search by meaning"
 .venv/bin/python -m pip install onnxruntime "tokenizers<1"  # version 1 needs Python 3.11
 ./server/get_meaning_model.sh
 
+echo "== Whisper without long pauses, and for the graphics chip of Macs with Apple silicon"
+PYTHON="$PY" ./server/get_whisper_extras.sh
+
 echo "Done. Start ScriptToPod with 'Start ScriptToPod.command'."
