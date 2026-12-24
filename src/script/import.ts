@@ -1,8 +1,8 @@
 // Script import: DOCX, Markdown, TXT, HTML -> clean HTML for the editor.
-import mammoth from "mammoth";
 import { marked } from "marked";
 import { api, health, type Recording } from "../api";
 import { esc, uid, withoutExtension } from "../util";
+import { wordToHtml } from "./importWord";
 
 export interface Imported {
   title: string;
@@ -15,20 +15,7 @@ export async function importFile(file: File): Promise<Imported> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "";
   let html: string;
   if (ext === "docx") {
-    const res = await mammoth.convertToHtml(
-      { arrayBuffer: await file.arrayBuffer() },
-      {
-        styleMap: [
-          "p[style-name='Title'] => h1:fresh",
-          "p[style-name='Titel'] => h1:fresh",
-          "p[style-name='Subtitle'] => h2:fresh",
-          "p[style-name='Untertitel'] => h2:fresh",
-          "u => u",
-          "strike => s",
-        ],
-      },
-    );
-    html = res.value;
+    html = await wordToHtml(file);
   } else if (ext === "md" || ext === "markdown") {
     html = await marked.parse(await file.text());
   } else if (ext === "html" || ext === "htm") {
@@ -64,9 +51,10 @@ function normalize(html: string, fallback: string): Imported {
   }
   if (body.querySelector("h1")) {
     for (const lvl of [3, 2, 1]) {
-      body.querySelectorAll(`h${lvl}`).forEach((h) => {
+      body.querySelectorAll<HTMLElement>(`h${lvl}`).forEach((h) => {
         const n = d.createElement(`h${lvl + 1}`);
         n.innerHTML = h.innerHTML;
+        n.style.cssText = h.style.cssText;
         h.replaceWith(n);
       });
     }

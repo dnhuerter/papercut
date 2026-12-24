@@ -32,10 +32,10 @@ function walk(clip: ClipView, e: KeyboardEvent) {
   leave(clip, back ? clip.pos : clip.pos + 1);
 }
 
-/** The key itself still arrives: the browser types it where the cursor is now. */
+/** Letters still arrive: the browser types them where the cursor is now. Enter and Tab are passed on to the editor. */
 function writeAfter(clip: ClipView, e: KeyboardEvent) {
   leave(clip, clip.pos + 1);
-  if (e.key !== "Enter") return;
+  if (e.key !== "Enter" && e.key !== "Tab") return;
   e.preventDefault();
   clip.editor.someProp("handleKeyDown", (handle) => handle(clip.editor, e));
 }

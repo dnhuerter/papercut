@@ -48,6 +48,8 @@ run(async () => {
   // recognise
   await p.click("#speakersBtn");
   await legendShows("MayaJonas Reed");
+  // the transcript is drawn right after the legend
+  await p.waitForFunction(() => document.querySelector("#transcript .spk")?.textContent === "Maya").catch(() => {});
   ok("names from the script and the file name", (await names()).slice(0, 2).join() === "Maya,Jonas Reed", (await names()).join());
   ok("the reason is in the tooltip", /Jonas/.test(await p.locator("#transcript .spk").nth(1).getAttribute("title")));
   ok("nothing left to recognise", !(await p.locator("#speakersBtn").count()));

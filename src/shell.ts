@@ -37,6 +37,7 @@ export const shell = () => `
       <div class="menuWrap">
         <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
         <div class="menu up" id="exportMenu" role="menu" hidden>
+          <button role="menuitem" data-export="print">${icon("download", 16)}Print or save as PDF (⌘P)</button>
           <button role="menuitem" data-export="html">${icon("download", 16)}Script for Word (.html)</button>
           <button role="menuitem" data-export="txt">${icon("download", 16)}Plain text (.txt)</button>
           <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
@@ -74,14 +75,16 @@ export const shell = () => `
         <button class="iconBtn" id="alignBtn" title="Align left · click to cycle" aria-label="Alignment">${icon("alignleft")}</button>
         <button class="iconBtn" data-cmd="bulletList" title="Bullet list (⇧⌘8)" aria-label="Bullet list">${icon("bullets")}</button>
         <button class="iconBtn" data-cmd="orderedList" title="Numbered list (⇧⌘7)" aria-label="Numbered list">${icon("numbers")}</button>
+        <button class="iconBtn" data-cmd="pageBreak" title="Page break (⌘Enter)" aria-label="Page break">${icon("pageBreak")}</button>
       </div>
       <span class="sep"></span>
       <button class="pill small ghost" id="commentBtn" title="Comment on selection (⌥⌘M)">${icon("comment")}Comment</button>
-      <span class="stats label" id="stats"></span>
+      <span class="stats label"><span id="stats"></span><span id="pageCount"></span></span>
     </div>
     <div class="scroller" id="scroller">
       <div class="pageRow">
         <article class="page" id="page">
+          <div id="sheets" aria-hidden="true"></div>
           <div class="pageMeta label" id="pageMeta"></div>
           <h1 class="docTitle" id="docTitle" contenteditable="true" spellcheck="true" data-placeholder="Untitled script" aria-label="Script title"></h1>
           <div id="editor"></div>

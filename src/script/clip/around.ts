@@ -26,9 +26,9 @@ export function writeAt(editor: EditorView, pos: number) {
   editor.focus();
 }
 
-/** Keys that put something into the text: characters, also through ´ and similar dead keys, and line breaks. */
+/** Keys that put something into the text: characters, also through ´ and similar dead keys, tabs and line breaks. */
 export const isWriting = (e: KeyboardEvent) =>
-  !e.ctrlKey && !e.metaKey && (e.key.length === 1 || e.key === "Enter" || e.key === "Dead" || e.key === "Process");
+  !e.ctrlKey && !e.metaKey && (e.key.length === 1 || ["Enter", "Dead", "Process"].includes(e.key) || (e.key === "Tab" && !e.shiftKey));
 
 const isDeleting = (e: KeyboardEvent) => e.key === "Backspace" || e.key === "Delete";
 

@@ -64,12 +64,14 @@ function exportScript(kind: string) {
   closeMenus();
   if (!s) return;
   const name = s.title.replace(/[\\/:*?"<>|]+/g, "-");
-  if (kind === "aaf") {
+  if (kind === "print") window.print();
+  else if (kind === "aaf") {
     if (health) exportRoughCut(s.title, editor);
     else toast("Start the ScriptToPod service to export audio");
   } else if (kind === "html") {
     const title = esc(s.title);
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body><h1>${title}</h1>${editor.getHTML()}</body></html>`;
+    const text = editor.getHTML().replaceAll("break-before: page", "page-break-before: always"); // the older name, for Word
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>p, li { white-space: pre-wrap }</style></head><body><h1>${title}</h1>${text}</body></html>`;
     download(`${name}.html`, html, "text/html");
   } else download(`${name}.txt`, `${s.title}\n\n${editor.getText({ blockSeparator: "\n\n" })}\n`, "text/plain");
 }

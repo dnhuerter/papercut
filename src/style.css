@@ -223,20 +223,26 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .pageRow { display: flex; justify-content: center; align-items: flex-start; gap: 28px; padding: 44px 32px 120px; }
 .page {
   position: relative; container-type: inline-size;
-  width: 816px; max-width: 100%; min-height: 1056px;
-  padding: 88px 96px 120px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  width: 794px; max-width: 100%; min-height: 1122px; /* A4; sizes and margins as in PAPER, script/pages/model.ts */
+  padding: 88px 96px 96px;
 }
+.sheet, .page.continuous { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.page.continuous { padding-inline: clamp(28px, 9%, 96px); }
+.sheet { position: absolute; left: 0; right: 0; pointer-events: none; }
+.sheet .label { position: absolute; right: 32px; bottom: 28px; font-size: 11px; color: var(--ink-3); }
+.sheet:only-child .label { display: none; }
+/* above the first line of a page; as a float it does not end the line before it */
+.pageSpace::before { content: ""; float: left; width: 100%; height: var(--space); }
+.continuous [data-page-break] { border-top: 1px dashed var(--line); padding-top: 0.75em; }
 .pageMeta { position: absolute; top: 28px; right: 32px; font-size: 11px; color: var(--ink-3); }
 .docTitle {
-  margin: 0 0 28px; outline: 0;
+  position: relative; margin: 0 0 28px; outline: 0;
   font: var(--regular) clamp(34px, 9cqi, 52px)/1.02 var(--sans); letter-spacing: -0.06em; text-wrap: balance;
 }
 .docTitle:empty::before { content: attr(data-placeholder); color: var(--ink-3); }
 
-.prose { outline: 0; font: var(--regular) 12pt/1.6 var(--sans); letter-spacing: -0.015em; color: var(--ink); min-height: 400px; }
+.prose { outline: 0; font: var(--regular) 12pt/1.6 var(--sans); letter-spacing: -0.015em; color: var(--ink); min-height: 400px; position: relative; tab-size: 1.25cm; }
+.prose.ProseMirror { white-space: pre-wrap; } /* spaces at the end of a line stay there, as in Word */
 .prose > * + * { margin-top: 0.75em; }
 .prose p { margin: 0; }
 .prose p + p { margin-top: 0.7em; }
@@ -309,7 +315,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 @media (max-width: 1100px) {
   .comments.has { width: 230px; }
-  .page { padding: 64px 56px 100px; }
 }
 
 /* ---------- header toggles ---------- */
@@ -555,3 +560,22 @@ button.spk:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rcWarn p { margin: 0 0 6px; font-weight: var(--heavy); font-size: 14px; }
 .rcWarn li { font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
 .rcActions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ---------- printing: the pages as on screen, without the app around them ---------- */
+.printing .page { flex: none; max-width: none; }
+@page { size: A4; margin: 88px 96px 60px; } /* less at the bottom than on screen: a line drawn below the last text must not make an extra page */
+@media print {
+  html, body, .body, .scroller { height: auto; overflow: visible; }
+  body { background: none; }
+  .body, .pageRow { display: block; padding: 0; }
+  .workspace > :not(.scroller), .body > :not(.workspace), body > :not(#app), #app > :not(.body), .comments, #sheets, .pageMeta { display: none !important; }
+  .page { width: auto; min-height: 0 !important; padding: 0; }
+  .prose { min-height: 0; }
+  /* a page starts with a whole paragraph, or in the middle of one */
+  .prose .pageSpace:not(span) { break-before: page; margin-top: 0; }
+  .prose .pageSpace:not(span)::before { display: none; }
+  span.pageSpace::before { display: block; float: none; height: 0; break-after: page; }
+  .audioPill { print-color-adjust: exact; }
+  .docTitle:empty, .audioPill .edge { display: none; }
+  .commentAnchor { background: none; border: 0; }
+}
