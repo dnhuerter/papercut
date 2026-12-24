@@ -1,29 +1,30 @@
-// Starts a separate ScriptToPod service with temporary data, runs the browser tests
-// against it and stops it again. Real scripts, settings and exports stay untouched.
+// Runs the browser tests. Every test file gets its own ScriptToPod service with temporary
+// data, so they run side by side, and real scripts, settings and exports stay untouched.
 // Run: npm run test:e2e   (one file: npm run test:e2e pills.cjs)
-// Settings: PYTHON=python3 PLAYWRIGHT=... CHROME=... STP_TEST_PORT=8791
-const { spawn, spawnSync } = require('child_process');
+// Settings: PYTHON=python3 PLAYWRIGHT=... CHROME=... STP_TEST_PORT=8791 (first of one port per file)
+const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PORT = process.env.STP_TEST_PORT || '8791';
-const URL = `http://127.0.0.1:${PORT}/`;
-const TESTS = ['pills.cjs', 'roughcut.cjs'];
+const FIRST_PORT = Number(process.env.STP_TEST_PORT || 8791);
+const TESTS = ['app.cjs', 'pills.cjs', 'roughcut.cjs'];
 
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'scripttopod-test-')));
-const data = path.join(tmp, 'data');
-fs.mkdirSync(data);
-// Recordings to browse: the demo episode, and a short sound without a transcript.
-const rec = path.join(tmp, 'recordings');
-fs.cpSync(path.join(ROOT, 'examples', 'demo', 'audio'), path.join(rec, 'Interviews'), { recursive: true });
-fs.writeFileSync(path.join(rec, 'Gong.wav'), tone(6));
-const settings = { roots: [rec] };
-// Keep the local Whisper/export Python from the real settings, so the AAF can be tested too.
-const cfg = path.join(ROOT, 'data', 'config.json');
-if (fs.existsSync(cfg)) settings.whisperPython = JSON.parse(fs.readFileSync(cfg, 'utf8')).whisperPython;
-fs.writeFileSync(path.join(data, 'config.json'), JSON.stringify(settings));
+/** Data folder and recordings for one service: the demo episode and a short sound without a transcript. */
+function prepare() {
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'scripttopod-test-')));
+  const dirs = { tmp, data: path.join(tmp, 'data'), exports: path.join(tmp, 'exports'), recordings: path.join(tmp, 'recordings') };
+  fs.cpSync(path.join(ROOT, 'examples', 'demo', 'audio'), path.join(dirs.recordings, 'Interviews'), { recursive: true });
+  fs.writeFileSync(path.join(dirs.recordings, 'Gong.wav'), tone(6));
+  const settings = { roots: [dirs.recordings] };
+  // Keep the local Whisper/export Python from the real settings, so the AAF can be tested too.
+  const real = path.join(ROOT, 'data', 'config.json');
+  if (fs.existsSync(real)) settings.whisperPython = JSON.parse(fs.readFileSync(real, 'utf8')).whisperPython;
+  fs.mkdirSync(dirs.data);
+  fs.writeFileSync(path.join(dirs.data, 'config.json'), JSON.stringify(settings));
+  return dirs;
+}
 
 /** A 440 Hz tone as a 16-bit mono WAV. */
 function tone(seconds, rate = 8000) {
@@ -37,47 +38,52 @@ function tone(seconds, rate = 8000) {
   return Buffer.concat([head, pcm]);
 }
 
-if (!fs.existsSync(path.join(ROOT, 'app', 'index.html'))) {
-  console.error('app/index.html is missing. Run `npm run build` first.');
-  process.exit(1);
+/** Starts a program and collects what it prints; `done` resolves with its exit code. */
+function start(command, args, env) {
+  const child = spawn(command, args, { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const run = { child, output: '', done: new Promise((r) => child.on('close', r)) };
+  child.stdout.on('data', (d) => (run.output += d));
+  child.stderr.on('data', (d) => (run.output += d));
+  return run;
 }
 
-const server = spawn(process.env.PYTHON || 'python3', [path.join(ROOT, 'server', 'scripttopod.py'), '--no-browser'], {
-  env: { ...process.env, SCRIPTTOPOD_PORT: PORT, SCRIPTTOPOD_DATA: data, SCRIPTTOPOD_EXPORTS: path.join(tmp, 'exports') },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-let log = '';
-server.stdout.on('data', (d) => (log += d));
-server.stderr.on('data', (d) => (log += d));
+async function untilReady(service, url) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(300); // a busy port makes the service quit at once
+  for (let i = 0; i < 50; i++) {
+    if (service.child.exitCode !== null) throw new Error('The test service stopped. Is the port busy? Set STP_TEST_PORT.');
+    if (await fetch(url + 'api/health').then((r) => r.ok, () => false)) return;
+    await wait(200);
+  }
+  throw new Error('The test service did not start.');
+}
 
-const stop = (code) => {
-  server.kill();
-  fs.rmSync(tmp, { recursive: true, force: true });
-  process.exit(code);
-};
+/** Runs one test file against its own service and returns whether it passed. */
+async function runTest(file, port) {
+  const dirs = prepare();
+  const url = `http://127.0.0.1:${port}/`;
+  const service = start(process.env.PYTHON || 'python3', [path.join(ROOT, 'server', 'scripttopod.py'), '--no-browser'], {
+    SCRIPTTOPOD_PORT: String(port), SCRIPTTOPOD_DATA: dirs.data, SCRIPTTOPOD_EXPORTS: dirs.exports,
+  });
+  let passed = false, report;
+  try {
+    await untilReady(service, url);
+    const test = start(process.execPath, [path.join(__dirname, file)], { STP_URL: url, REC: dirs.recordings });
+    passed = (await test.done) === 0;
+    report = test.output;
+  } catch (e) {
+    report = e.message;
+  }
+  service.child.kill();
+  await service.done;
+  fs.rmSync(dirs.tmp, { recursive: true, force: true });
+  console.log(`\n== ${file}\n${report}${passed ? '' : `\nService log:\n${service.output}`}`);
+  return passed;
+}
 
 (async () => {
-  await new Promise((r) => setTimeout(r, 300)); // a busy port makes the service quit at once
-  for (let i = 0; ; i++) {
-    if (server.exitCode !== null) {
-      console.error(/already running/.test(log) ? `Port ${PORT} is busy. Set STP_TEST_PORT to a free port.` : 'The test service stopped.\n' + log);
-      return stop(1);
-    }
-    try {
-      if ((await fetch(URL + 'api/health')).ok) break;
-    } catch {}
-    if (i > 50) {
-      console.error('The test service did not start.\n' + log);
-      return stop(1);
-    }
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  let failed = 0;
-  for (const t of process.argv.length > 2 ? process.argv.slice(2) : TESTS) {
-    console.log(`\n== ${t}`);
-    const r = spawnSync(process.execPath, [path.join(__dirname, t)], { stdio: 'inherit', env: { ...process.env, STP_URL: URL, REC: rec } });
-    if (r.status !== 0) failed++;
-  }
-  if (failed) console.log('\nService log:\n' + log);
-  stop(failed ? 1 : 0);
+  if (!fs.existsSync(path.join(ROOT, 'app', 'index.html'))) throw new Error('app/index.html is missing. Run `npm run build` first.');
+  const files = process.argv.length > 2 ? process.argv.slice(2) : TESTS;
+  const passed = await Promise.all(files.map((file, i) => runTest(file, FIRST_PORT + i)));
+  process.exitCode = passed.every(Boolean) ? 0 : 1;
 })();
