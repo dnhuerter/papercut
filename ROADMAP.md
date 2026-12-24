@@ -26,12 +26,15 @@ rules in [CLAUDE.md](CLAUDE.md).
    export. Note everything that gets in the way.
 
 ## Later
-- **AI voice for host lines.** Speak missing lines locally with
-  [Kartoffel-TinyVoca](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small) (German,
-  67 MB, voices `m22` and `f01`), cached, always labelled as an AI voice. Optional download: besides
-  the model only `safetensors` (0.5 MB), as PyTorch already comes with Whisper. CC-BY-4.0, so
-  CREDITS.md has to name it. English names need a pronunciation list ("Signal and Noise" is
-  misread as written). Measure the speed on a Mac first.
+- **Table read with an AI voice.** Hear the whole script before the host lines are recorded:
+  recognise the host lines in the script, speak the missing ones with a placeholder voice, and play
+  them in order with the clips from the interviews. Always labelled as an AI voice, cached.
+  - Voice: [Kartoffel-TinyVoca](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small) v0.6
+    (German, 67 MB, voices `m22` and `f01`), running locally.
+  - Optional download: besides the model only `safetensors` (0.5 MB), as PyTorch already comes with
+    Whisper. CC-BY-4.0, so CREDITS.md has to name it.
+  - English names need a pronunciation list ("Signal and Noise" is misread as written). Measure the
+    speed on a Mac first.
 - **Use transcripts that already exist.** Before transcribing, look for finished transcripts in the
   project folders, then for avmapper files, or check whether avmapper is installed and use it.
 - Automatic loudness levelling.
