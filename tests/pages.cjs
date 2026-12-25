@@ -198,7 +198,11 @@ run(async () => {
   // 5. Word: page breaks and tabs come in, page breaks go out
   await p.setInputFiles("#importInput", `${__dirname}/fixtures/page-breaks.docx`);
   await p.waitForFunction(() => window.__stp.editor.getText().includes("After"));
-  await expect("page breaks and tabs from Word", "<p>Host\tHello</p><p break>After</p><p>First</p><p break>second</p>");
+  const cambria = (words) => `<span style="font-family: Cambria, sans-serif; font-size: 11pt;">${words}</span>`;
+  await expect(
+    "page breaks and tabs from Word",
+    `<p>${cambria("Host\tHello")}</p><p break>${cambria("After")}</p><p>${cambria("First")}</p><p break>${cambria("second")}</p>`,
+  );
   const [file] = await Promise.all([p.waitForEvent("download"), p.click("#exportBtn").then(() => p.click('[data-export="html"]'))]);
   const exported = fs.readFileSync(await file.path(), "utf8");
   ok("page breaks in the export for Word", exported.split("page-break-before: always").length === 3);

@@ -22,8 +22,8 @@ long before the real mix.
 ## What it can do today
 
 **Script editor**
-- Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold and lists are kept, from Word
-  also colours, highlighting, alignment and indents.
+- Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold, lists, tables and pictures are kept,
+  from Word also fonts and sizes, colours, highlighting, alignment, indents, headers and footers.
 - **Who speaks**: the margin shows for every line whether the host says it or someone in a recording. It
   goes by labels ("MOD:", "O-Ton Jonas:", "Maya Off:"), names, colour, bold and side, by the transcripts of
   the open folder, and last by the style of the words. Guesses have a question mark, one click corrects them,

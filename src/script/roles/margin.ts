@@ -19,6 +19,8 @@ export const RoleMargin = Extension.create({
   },
 });
 
+const LABEL_HEIGHT = 16;
+
 type Shown = GuessedLine & { guess: Guess };
 
 class Margin {
@@ -55,7 +57,8 @@ class Margin {
     const lines = this.lines();
     const page = $("#page");
     const [top, scale] = [page.getBoundingClientRect().top, scaleOf(page)];
-    const html = lines.map((line, i) => label(line, lines[i - 1], (topOf(this.view, line.pos) - top) / scale)).join("");
+    const place = placer();
+    const html = lines.map((line, i) => label(line, lines[i - 1], place((topOf(this.view, line.pos) - top) / scale))).join("");
     if (this.layer.innerHTML !== html) this.layer.innerHTML = html;
     $("#rolesOpen").textContent = String(lines.filter((l) => !l.guess.sure).length || "");
   }
@@ -67,6 +70,17 @@ class Margin {
   private onClick = (e: MouseEvent) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>("[data-set]");
     if (button) setRole(this.view, Number(button.closest<HTMLElement>("[data-pos]")!.dataset.pos), button.dataset.set as Role);
+  };
+}
+
+/** Cells of a table stand side by side, but there is one margin: a label goes below the ones that are there already. */
+function placer() {
+  const taken: number[] = [];
+  return (wanted: number) => {
+    let top = wanted;
+    for (const other of taken.sort((a, b) => a - b)) if (Math.abs(other - top) < LABEL_HEIGHT) top = other + LABEL_HEIGHT;
+    taken.push(top);
+    return top;
   };
 }
 

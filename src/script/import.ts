@@ -2,12 +2,14 @@
 import { marked } from "marked";
 import { api, health, type Recording } from "../api";
 import { esc, uid, withoutExtension } from "../util";
-import { wordToHtml } from "./importWord";
+import type { Running } from "./pages/running";
 import { splitAtLabels } from "./roles/split";
+import { wordToHtml } from "./word/import";
 
 export interface Imported {
   title: string;
   html: string;
+  running: Running | null; // header and footer
 }
 
 const titleFrom = (fileName: string) => withoutExtension(fileName).replace(/_+/g, " ").trim();
@@ -15,8 +17,9 @@ const titleFrom = (fileName: string) => withoutExtension(fileName).replace(/_+/g
 export async function importFile(file: File): Promise<Imported> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "";
   let html: string;
+  let running: Running | null = null;
   if (ext === "docx") {
-    html = await wordToHtml(file);
+    ({ html, running } = await wordToHtml(file));
   } else if (ext === "md" || ext === "markdown") {
     html = await marked.parse(await file.text());
   } else if (ext === "html" || ext === "htm") {
@@ -30,7 +33,7 @@ export async function importFile(file: File): Promise<Imported> {
   } else {
     throw new Error(`Unsupported file type: .${ext || "?"} (use .docx, .md or .txt)`);
   }
-  return normalize(await audioMarks(html), titleFrom(file.name) || "Untitled script");
+  return { ...normalize(await audioMarks(html), titleFrom(file.name) || "Untitled script"), running };
 }
 
 /**
@@ -38,15 +41,15 @@ export async function importFile(file: File): Promise<Imported> {
  * headings shift down one level when needed, so "Heading 1" in Word = "Heading 1" here
  * (Title = h1, Heading 1 = h2, …).
  */
-function normalize(html: string, fallback: string): Imported {
+function normalize(html: string, fallback: string): Omit<Imported, "running"> {
   const d = new DOMParser().parseFromString(html, "text/html");
   const body = d.body;
   splitAtLabels(body);
   // drop empty paragraphs at start
-  while (body.firstElementChild && !body.firstElementChild.textContent?.trim() && body.firstElementChild.tagName === "P")
-    body.firstElementChild.remove();
+  const isEmpty = (el: Element | null) => el?.tagName === "P" && !el.textContent?.trim() && !el.querySelector("img");
+  while (isEmpty(body.firstElementChild)) body.firstElementChild!.remove();
   let title = fallback;
-  const first = body.firstElementChild;
+  const first = [...body.children].find((el) => el.textContent?.trim()); // a logo may stand above the title
   if (first?.tagName === "H1" && first.textContent?.trim()) {
     title = first.textContent.trim();
     first.remove();

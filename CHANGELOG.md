@@ -2,10 +2,13 @@
 
 ## Unreleased
 
-**A Mac app**
-- ScriptToPod has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
-  service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
-- Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
+**More of the layout from Word**
+- Fonts and font sizes, tables with column widths, merged cells and cell colours, and pictures with their size
+  and crop come along with the import.
+- Headers and footers stand on every page, also in prints and PDFs, with page numbers and a first page of its own.
+- Pages end between the rows of a table. Tab goes to the next cell.
+- Pictures are saved inside the script, no larger than the page needs. Pictures from the web are never loaded.
+- Text after a page break in the middle of a paragraph keeps its look.
 
 **A dark and a light look**
 - Copper on dark is the new default. The half-filled circle at the bottom left switches to graphite on light
@@ -22,6 +25,11 @@
   leads to them. Labels, directions in brackets and crossed-out words are not read.
 - Two German voices, and a list for how names and foreign words are said.
 - Runs on your own machine. Run the setup script once more: it installs one package and downloads the voice (about 60 MB).
+
+**A Mac app**
+- ScriptToPod has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
+  service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
+- Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
 
 **Buttons that stay put**
 - The buttons on the left and right keep their place at the edge of the window. The scripts and the
