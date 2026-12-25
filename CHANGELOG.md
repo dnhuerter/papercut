@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Used passages are grey**
+- What is already in a script is marked in a calm grey in the transcript and the waveform, in both looks. Red stays
+  for what is active, such as the selection and the playhead.
+
 **Export as a Word document**
 - A real `.docx` with headings, fonts, sizes, colours, lists, tables, pictures, headers and footers, page breaks
   and comments. It replaces the `.html` export.

@@ -22,6 +22,7 @@ const TESTS = [
   "speakers.cjs",
   "speed.cjs",
   "theme.cjs",
+  "used.cjs",
   "word.cjs",
   "word-export.cjs",
   "word-layout.cjs",

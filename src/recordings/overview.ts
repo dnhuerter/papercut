@@ -55,7 +55,7 @@ function drawSpeakers({ g, height, x }: Plot, { speakers, paragraphs, words }: O
 }
 
 function drawUsed({ g, height, x }: Plot, { used }: OpenRecording) {
-  g.fillStyle = cssVar("--accent-soft");
+  g.fillStyle = cssVar("--used");
   for (const [from, to] of used) g.fillRect(x(from), 0, Math.max(2, x(to) - x(from)), height - BOTTOM);
 }
 
