@@ -41,7 +41,7 @@ export interface State {
   activeId: string | null;
   sidebar: boolean;
   formatbar?: boolean;
-  theme?: "light" | "dark"; // the look; like the Mac until one is picked
+  theme?: "light" | "dark"; // the look; dark unless "light"
   roles?: boolean; // who speaks, in the margin; shown unless false
   voice?: { name: string; say: string }; // the AI voice, and how it says some words, one "word = spoken" per line
   sources?: SourcesView;

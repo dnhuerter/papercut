@@ -9,7 +9,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | --- | --- |
 | `src/main.ts` | Starts everything, nothing else |
 | `src/shell.ts`, `layout.ts`, `ui.ts` | The page's HTML, panels and their sizes, menus and messages |
-| `src/theme.ts` | The light and the dark look; their colours are in `src/style/base.css` |
+| `src/theme.ts` | The dark look (the default) and the light one; their colours are in `src/style/base.css` |
 | `src/util.ts`, `icons.ts`, `speakers.ts` | Shared helpers. Look here before writing one |
 | `src/api.ts`, `store.ts` | Requests to the server, saved state |
 | `src/macApp.ts` | What the Mac app asks the page before it quits |
