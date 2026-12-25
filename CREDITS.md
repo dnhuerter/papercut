@@ -6,7 +6,7 @@ Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, 
 
 ## Logo
 
-The letters "sp" set in Inter on a blue square (`src/icons.ts`, `assets/logo.svg`).
+The letters "sp" set in Inter in copper on a black square (`src/icons.ts`, `assets/logo.svg`).
 
 ## Transcription
 

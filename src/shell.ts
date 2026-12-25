@@ -47,6 +47,7 @@ export const shell = () => `
         <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
       </div>
     </div>
+    <button class="corner" id="themeBtn">${icon("contrast", 18)}</button>
   </div>
   <aside class="sidebar" id="sidebar">
     <div class="sideHead">

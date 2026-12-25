@@ -40,3 +40,9 @@
 .prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--ink-3); float: left; height: 0; pointer-events: none; }
 .prose ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .commentAnchor { background: color-mix(in srgb, var(--accent) 12%, transparent); border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+/* Text colours from the palette or from Word are made for white paper. On a dark page they get lighter;
+   highlighted text turns dark instead, because highlighters are light. The script itself keeps its colours. */
+@media screen {
+  [data-theme="dark"] .prose [style*="color"]:not([style*="background"]) { -webkit-text-fill-color: oklch(from currentcolor max(l, 0.72) c h); }
+  [data-theme="dark"] .prose [style*="background"] { color: #1c1c1e; }
+}
