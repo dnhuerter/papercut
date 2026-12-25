@@ -34,8 +34,6 @@ export function edgesOf(page: number, pages: number) {
   return fill(edge("header", header) + edge("footer", footer));
 }
 
-export const currentRunning = () => running;
-
 /** Whether the footer already says which page it is. */
 export const hasNumber = () => !!running && JSON.stringify([running.header, running.footer]).includes(PAGE);
 

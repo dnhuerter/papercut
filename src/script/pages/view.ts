@@ -6,8 +6,7 @@ import { type Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view
 import { $ } from "../../util";
 import { measure } from "./measure";
 import { type PageStart, paginate, type Sheet } from "./model";
-import { currentRunning, edgesOf, hasNumber, onRunning } from "./running";
-import { printRules } from "./runningPrint";
+import { edgesOf, hasNumber, onRunning } from "./running";
 import { fitPage } from "./scale";
 import { spaceAbove } from "./space";
 
@@ -38,10 +37,7 @@ class PageView {
   constructor(private view: EditorView) {
     for (const el of [this.page, $("#docTitle"), view.dom, $(".pageRow"), $("#comments")]) this.resized.observe(el);
     window.addEventListener("beforeprint", this.beforePrint);
-    onRunning(() => {
-      $("#runningPrint").textContent = printRules(currentRunning());
-      this.schedule();
-    });
+    onRunning(() => this.schedule());
     this.schedule();
   }
 
@@ -91,7 +87,10 @@ function drawSheets(page: HTMLElement, sheets: Sheet[]) {
   page.style.minHeight = `${last.top + last.height}px`;
   const number = (page: number) => (hasNumber() ? "" : `<span class="label">${page}</span>`);
   const html = sheets
-    .map(({ top, height }, i) => `<div class="sheet" style="top:${top}px;height:${height}px">${edgesOf(i + 1, sheets.length)}${number(i + 1)}</div>`)
+    .map(
+      ({ top, height }, i) =>
+        `<div class="sheet" style="--i:${i};top:${top}px;height:${height}px">${edgesOf(i + 1, sheets.length)}${number(i + 1)}</div>`,
+    )
     .join("");
   if ($("#sheets").innerHTML !== html) $("#sheets").innerHTML = html;
   $("#pageCount").textContent = ` · ${sheets.length} ${sheets.length === 1 ? "page" : "pages"}`;

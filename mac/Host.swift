@@ -25,11 +25,10 @@ final class Host: NSObject, NSApplicationDelegate {
     private func makeWindow() {
         let settings = WKWebViewConfiguration()
         settings.mediaTypesRequiringUserActionForPlayback = []
-        // WebKit leaves window.print() to the app, and prints 1.25 instead of 1.333 pixels per point. Without
-        // the zoom the lines are wider than on screen, and the pages no longer end where the app shows it.
+        // WebKit leaves window.print() to the app
         let print = """
             window.print = () => webkit.messageHandlers.print.postMessage(null);
-            document.head.insertAdjacentHTML("beforeend", "<style>@media print { html { zoom: 0.9375 } }</style>");
+            document.head.append(Object.assign(document.createElement("style"), { textContent: String.raw`\(Host.printStyle)` }));
             """
         settings.userContentController.addUserScript(WKUserScript(source: print, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         settings.userContentController.add(self, name: "print")
@@ -83,7 +82,7 @@ final class Host: NSObject, NSApplicationDelegate {
 
     private func lastPageColour() -> NSColor {
         let saved = UserDefaults.standard.array(forKey: "pageColour") as? [Double]
-        let c = saved?.count == 3 ? saved! : [0.11, 0.11, 0.118]  // the first time: --surface of the dark look
+        let c = saved?.count == 3 ? saved! : [0.086, 0.086, 0.078]  // the first time: --surface of the dark look
         return NSColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: 1)
     }
 
@@ -118,6 +117,24 @@ final class Host: NSObject, NSApplicationDelegate {
     }
 
     // ----- printing -----
+    /// What src/style/print.css needs to come out right in WebKit:
+    /// - It prints 1.25 instead of 1.333 pixels per point. Without the zoom the lines are wider than on screen, and
+    ///   the pages no longer end where the app shows it. A page is 1052 of these pixels: 1122.1333 before the zoom.
+    /// - It ignores page breaks beside the text and at rows of a table. So every sheet gets its place by its number (--i),
+    ///   and the empty row above a page has one line that is as high as the margin, which moves to the next page in one piece.
+    private static let printStyle = #"""
+        @media print {
+          html { zoom: 0.9375; }
+          .sheet { position: absolute; left: 0; right: 0; top: calc(var(--i) * 1122.1333px) !important; }
+          .sheet + .sheet { break-before: auto; }
+          .prose tr.pageSpace { height: 0; break-before: auto; break-inside: auto; }
+          .prose tr.pageSpace::before {
+            display: table-cell; content: "\00a0"; height: auto; float: none; border: 0;
+            font-size: 1px; line-height: 88px; padding: calc(var(--space) - 172px) 0 0;
+          }
+        }
+        """#
+
     @objc func printScript() {
         let paper = NSPrintInfo.shared.copy() as! NSPrintInfo
         paper.paperSize = NSSize(width: 595.28, height: 841.89)  // A4; the margins come from src/style/print.css

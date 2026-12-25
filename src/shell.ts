@@ -99,7 +99,6 @@ export const shell = () => `
     <div class="scroller" id="scroller">
       <div class="pageRow">
         <article class="page" id="page">
-          <style id="runningPrint"></style>
           <div id="sheets" aria-hidden="true"></div>
           <div class="pageMeta label" id="pageMeta"></div>
           <h1 class="docTitle" id="docTitle" contenteditable="true" spellcheck="true" data-placeholder="Untitled script" aria-label="Script title"></h1>
