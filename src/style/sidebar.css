@@ -1,7 +1,7 @@
 /* ---------- header ---------- */
 .top {
   height: var(--top); display: flex; align-items: center;
-  padding: 0 20px; background: var(--sand);
+  padding: 0 20px; background: var(--sand); box-shadow: inset 0 -1px var(--head-line);
 }
 .topLeft { display: flex; align-items: center; }
 .wordmark { font-weight: var(--heavy); font-size: 21px; line-height: 1; letter-spacing: -0.05em; }

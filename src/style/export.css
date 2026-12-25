@@ -12,7 +12,7 @@
 .rcFiles li { padding: 5px 0; border-bottom: 1px solid var(--line-2); font: 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 .rcChecks li { padding: 3px 0 3px 18px; position: relative; font-size: 14px; color: var(--ink-2); }
 .rcChecks li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
-.rcChecks li.warn::before { background: var(--alert); }
+.rcChecks li.warn::before { left: -3px; top: 5px; width: 16px; height: 16px; background: var(--alert); }
 .rcChecks b { color: var(--ink); font-weight: var(--heavy); margin-right: 4px; }
 .rcWarn { border-left: 2px solid var(--alert); padding: 2px 0 2px 14px; margin: 0 0 16px; }
 .rcWarn p { margin: 0 0 6px; font-weight: var(--heavy); font-size: 14px; }
