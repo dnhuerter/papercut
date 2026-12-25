@@ -26,6 +26,11 @@
 - Two German voices, and a list for how names and foreign words are said.
 - Runs on your own machine. Run the setup script once more: it installs one package and downloads the voice (about 60 MB).
 
+**A Mac app**
+- ScriptToPod has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
+  service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
+- Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
+
 **Buttons that stay put**
 - The buttons on the left and right keep their place at the edge of the window. The scripts and the
   recordings open beside them.

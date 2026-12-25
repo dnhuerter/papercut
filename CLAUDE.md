@@ -12,6 +12,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/theme.ts` | The dark look (the default) and the light one; their colours are in `src/style/base.css` |
 | `src/util.ts`, `icons.ts`, `speakers.ts` | Shared helpers. Look here before writing one |
 | `src/api.ts`, `store.ts` | Requests to the server, saved state |
+| `src/macApp.ts` | What the Mac app asks the page before it quits |
 | `src/audio/*` | Sound for clips. `output.ts` holds the one output: whoever claims it stops the others |
 | `src/script/session.ts` | The open script, the editor and the hooks `opened`, `edited`, `selected` |
 | `src/script/*` | One file per part of the script side: toolbar, comments, tree, import … |
@@ -38,7 +39,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/*` | One file per part of the recordings panel |
 | `src/style/*` | One file per part of the app. `index.css` sets the order: of two equally specific rules, the later one wins |
-| `server/scripttopod.py` | Starts the service, nothing else |
+| `server/scripttopod.py` | Starts the service, nothing else. With `--app` it ends together with the Mac app |
 | `server/web.py`, `routes.py` | HTTP; the `ROUTES` table: which address leads to which answer |
 | `server/answers/*`, `params.py` | One short function per request, the work is in the other modules; checks of paths in a request |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
@@ -50,6 +51,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/helper.py` | A process with a model that stays for the next request: search by meaning, voice |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the language model |
 | `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
+| `mac/*` | The Mac app: `Host.swift` the window, `Service.swift` starts the service, `icon.swift` draws the icon from `assets/logo.svg`; `build.sh` builds it |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
 
 ## Rules

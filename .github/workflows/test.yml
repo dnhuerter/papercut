@@ -6,6 +6,13 @@ on:
   pull_request:
 
 jobs:
+  mac-app:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Mac app
+        run: ./mac/build.sh && codesign --verify --strict ScriptToPod.app && iconutil -c iconset ScriptToPod.app/Contents/Resources/ScriptToPod.icns -o icon.iconset
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15

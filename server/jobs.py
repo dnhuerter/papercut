@@ -49,3 +49,9 @@ def running(path: str) -> dict | None:
     """The running job for a recording."""
     with _lock:
         return next(({"id": k, **j} for k, j in _jobs.items() if j.get("path") == path and j["state"] == "running"), None)
+
+
+def busy() -> bool:
+    """Whether any job is running, for example a transcription or an export."""
+    with _lock:
+        return any(j["state"] == "running" for j in _jobs.values())
