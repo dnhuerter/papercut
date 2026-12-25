@@ -19,6 +19,8 @@ const ICONS: Record<string, string> = {
   play: '<path d="M6.5 4v12l9-6z"/>',
   stop: '<rect x="5" y="5" width="10" height="10" rx="1"/>',
   tableRead: '<path d="M3 4.5h8M3 8.5h5M3 12.5h4M3 16.5h4"/><path d="M10.5 8.5v8l6.5-4z"/>',
+  back: '<path d="m12 5-5 5 5 5"/>',
+  home: '<path d="M3 9.5 10 3.5l7 6M5 8v8.5h10V8"/>',
   chevron: '<path d="m7 8 3 3 3-3"/>',
   folder: '<path d="M2.5 6V15a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5A1.5 1.5 0 0 0 16 6H9.5L8 4H4A1.5 1.5 0 0 0 2.5 5.5z"/>',
   doc: '<path d="M5.5 2.5h6l3.5 3.5v10a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16V4a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M11.5 2.5V6H15"/>',

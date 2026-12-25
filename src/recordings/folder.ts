@@ -1,4 +1,4 @@
-// The folder browser: folders, recordings and pinned projects as a list.
+// The folder browser: what is on top of a folder, and what a click does. The list itself is in list.ts.
 import { api, detect, type Listing } from "../api";
 import { icon } from "../icons";
 import { dragIntoScript } from "../script/clip/drag";
@@ -6,16 +6,18 @@ import type { ClipAttrs } from "../script/clip/model";
 import { lookInRecordings } from "../script/roles/look";
 import { active, editor } from "../script/session";
 import { toast } from "../ui";
-import { $, baseName, esc, hms, message, pad, uid, withoutExtension } from "../util";
+import { $, baseName, esc, hms, message, uid, withoutExtension } from "../util";
 import { audio, go, saveView, setOpen, view } from "./context";
 import { showCrumbs } from "./crumbs";
 import { linkForm, wireLinks } from "./links";
+import { listHtml, markOrigin, wireFilter } from "./list";
 import { leaveQueue, watchQueue } from "./queue";
 import { speedSwitch, wireSpeed } from "./speed";
 
 type FileEntry = Listing["files"][number];
 
 export async function openFolder(path: string | null) {
+  const from = view().recording ?? view().folder;
   Object.assign(view(), { folder: path, recording: null });
   setOpen(null);
   leaveQueue();
@@ -27,8 +29,9 @@ export async function openFolder(path: string | null) {
     const listing = await api.list(path || undefined);
     if (view().folder !== path || view().recording) return; // the user went on meanwhile
     showCrumbs(listing.path);
-    body.innerHTML = `${head(listing)}${projects(listing)}${table(listing)}`;
+    body.innerHTML = `${head(listing)}${listHtml(listing, view().projects || [])}`;
     wire(body, listing);
+    if (from !== path) markOrigin(body, from);
     lookInRecordings(true); // other recordings, or a new transcript
   } catch (e) {
     body.innerHTML = `<div class="srcEmpty"><p>${esc(message(e))}</p><button class="pill small" id="backBtn">Back to start</button></div>`;
@@ -38,72 +41,47 @@ export async function openFolder(path: string | null) {
 
 // ---------- html ----------
 const isProject = (path: string) => !!view().projects?.includes(path);
-const homeShort = (path: string) => path.replace(/^\/(Users|home)\/[^/]+/, "~");
 
-function head({ path, files, dirs }: Listing) {
-  const total = files.reduce((sum, f) => sum + (f.duration || 0), 0);
-  const facts = [`${pad(files.length)}&nbsp; Recordings`, total && hms(total), dirs.length && `${pad(dirs.length)} Folders`];
+const FILTER = `<label class="search listSearch">${icon("search", 16)}<input id="srcFilter" type="search" placeholder="Filter…" aria-label="Filter this list"></label>`;
+
+const head = (listing: Listing) => (listing.path ? folderHead(listing.path, listing.files) : startHead());
+
+function startHead() {
+  const hint = `<p class="startHint">Open the folder of an episode and click “☆ Make project”. It then stays here, one click away.</p>`;
   return `<div class="listHead">
-    <h2>${esc(path ? baseName(path) : "Recordings")}</h2>
-    <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}</div>
-    ${path ? actions(isProject(path)) : ""}
+    <div class="titleRow"><h2>Recordings</h2><button class="pill small dark" id="openBtn">Open folder or files…</button></div>
+    ${view().projects?.length ? "" : hint}
+    ${FILTER}
   </div>`;
 }
 
-const actions = (pinned: boolean) => `<div class="folderActions">
-    <button class="pill small${pinned ? " on" : ""}" id="pinBtn" title="Keep this folder at the top of Recordings">${pinned ? "★ Project" : "☆ Make project"}</button>
-    <button class="pill small dark" id="queueBtn" title="Transcribe every recording in this folder and its subfolders, one after another">Transcribe folder</button>
-    ${speedSwitch()}
-    <button class="pill small" id="linkBtn" title="Download a public recording into this folder">Import from link</button>
-    <span class="label queueInfo" id="queueInfo"></span>
-  </div>${linkForm()}`;
-
-/** Only at the start: pinned projects and the button for more recordings. */
-function projects({ path }: Listing) {
-  if (path) return "";
-  const pinned = view().projects || [];
-  const rows = pinned.map(
-    (p) =>
-      `<button class="projRow" data-proj="${esc(p)}">${icon("folder", 16)}<span>${esc(baseName(p))}</span><span class="label">${esc(homeShort(p))}</span></button>`,
-  );
-  return `${pinned.length ? `<div class="projList"><div class="label">Projects</div>${rows.join("")}</div>` : ""}
-    <div class="folderActions rootActions"><button class="pill small" id="openBtn">Open folder or files…</button></div>`;
-}
-
-function table({ path, parent, dirs, files }: Listing) {
-  const up = path && parent !== null ? `<tr data-dir="${esc(parent)}" class="up"><td colspan="4">↑ &nbsp;Up one level</td></tr>` : "";
-  const folderRows = dirs.map(
-    (d) =>
-      `<tr data-dir="${esc(d.path)}" data-name="${esc(d.name.toLowerCase())}"><td class="nm">${icon("folder", 14)}${esc(path ? d.name : homeShort(d.name))}</td><td></td><td></td><td></td></tr>`,
-  );
-  return `<label class="search listSearch">${icon("search", 16)}<input id="srcFilter" type="search" placeholder="Filter…" aria-label="Filter recordings"></label>
-    <table class="list">
-      <thead><tr><th>Name</th><th class="num">Duration</th><th>Transcript</th><th class="num">Modified</th></tr></thead>
-      <tbody>${up}${folderRows.join("")}${files.map((f) => fileRow(f, !path)).join("")}</tbody>
-    </table>
-    ${dirs.length || files.length ? "" : `<p class="hint">No folders or recordings here.</p>`}`;
-}
-
-/** `picked`: a single file on the list at the start, which can be taken off it again. */
-function fileRow(f: FileEntry, picked: boolean) {
-  const unlist = `<button class="iconBtn unlist" title="Take off this list. The file stays." aria-label="Take ${esc(f.name)} off this list">${icon("close", 14)}</button>`;
-  const modified = new Date(f.modified * 1000).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
-  return `<tr data-file="${esc(f.path)}" data-name="${esc(f.name.toLowerCase())}">
-    <td class="nm">${icon("wave", 14)}${esc(f.name)}${picked ? unlist : ""}</td>
-    <td class="num mono">${f.duration ? hms(f.duration) : "–"}</td>
-    <td class="state">${f.transcript ? `<span class="tag">Ready</span>` : `<span class="tag muted">None</span>`}</td>
-    <td class="num mono">${modified}</td></tr>`;
+function folderHead(path: string, files: FileEntry[]) {
+  const total = files.reduce((sum, f) => sum + (f.duration || 0), 0);
+  const pinned = isProject(path);
+  return `<div class="listHead">
+    <div class="titleRow">
+      <h2 title="${esc(path)}">${esc(baseName(path))}</h2>
+      <button class="pill small${pinned ? " on" : ""}" id="pinBtn" title="Keep this folder at the top of Recordings">${pinned ? "★ Project" : "☆ Make project"}</button>
+    </div>
+    <div class="label folderFacts">${total ? `<span>${hms(total)}</span>` : ""}<span id="queueInfo"></span></div>
+    <div class="listTools">
+      <button class="pill small dark" id="queueBtn" title="Transcribe every recording in this folder and its subfolders, one after another">Transcribe folder</button>
+      ${speedSwitch()}
+      <button class="pill small" id="linkBtn" title="Download a public recording into this folder">Import from link</button>
+    </div>
+    ${linkForm()}
+    ${FILTER}
+  </div>`;
 }
 
 // ---------- behaviour ----------
 function wire(body: HTMLElement, { path, files, import: running }: Listing) {
-  body.querySelectorAll<HTMLElement>(".projRow").forEach((b) => (b.onclick = () => openFolder(b.dataset.proj!)));
-  const rows = $("tbody", body);
+  const rows = $(".list", body);
   const rowAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("tr")?.dataset ?? {};
   rows.addEventListener("click", (e) => {
     const { dir, file } = rowAt(e);
     if (file && (e.target as HTMLElement).closest(".unlist")) unlist(file);
-    else if (dir !== undefined) openFolder(dir || null);
+    else if (dir !== undefined) openFolder(dir);
     else if (file) go.recording(file);
   });
   rows.addEventListener("dragstart", (e) => e.preventDefault());
@@ -111,10 +89,7 @@ function wire(body: HTMLElement, { path, files, import: running }: Listing) {
     const file = files.find((f) => f.path === rowAt(e).file);
     if (file && e.button === 0 && !e.shiftKey && !e.metaKey && !e.ctrlKey) dragFile(e, file);
   });
-  $("#srcFilter").addEventListener("input", (e) => {
-    const query = (e.target as HTMLInputElement).value.toLowerCase();
-    body.querySelectorAll<HTMLElement>("tr[data-name]").forEach((tr) => (tr.hidden = !tr.dataset.name!.includes(query)));
-  });
+  wireFilter(body);
   if (path) {
     $("#pinBtn").onclick = () => togglePin(path);
     watchQueue(path);

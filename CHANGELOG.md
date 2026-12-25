@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Finding your way in the recordings**
+- The path at the top stays readable in deep folders: what has no room moves into a "…" menu with the folders above.
+- A back button leads one step up, from a recording to its folder and on. The row you came from is marked.
+- The list has groups: projects, folders and recordings. The start shows projects first.
+- Transcription and import sit in one row, the filter is right above the list, and "Make project" is next to the
+  folder's name.
+
 **ScriptToPod is now Papercut**
 - New name in the app, the setup and start scripts and the README, and "pc" as the logo.
 - Scripts, settings, transcripts and recordings stay where they are. Nothing has to be moved or set up again.

@@ -42,7 +42,7 @@ long before the real mix.
 
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).
-- Browse any folder of audio. Pin folders as projects, or open single audio files.
+- Browse any folder of audio, with the path always in view. Pin folders as projects, or open single audio files.
 - **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
 - Each recording shows an overview waveform, chapters, markers (press M) and the transcript

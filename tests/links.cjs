@@ -65,7 +65,7 @@ run(async () => {
   await p.click('tr[data-dir$="/Interviews"]');
   await p.waitForSelector('tr[data-file$="Voxpop_Market.wav"]');
   ok("another folder shows no import", await p.isHidden("#linkForm"));
-  await p.click(`tr[data-dir="${REC}"]`);
+  await p.click("#srcBack");
   await status()
     .filter({ hasText: /Downloading \d/ })
     .waitFor();
