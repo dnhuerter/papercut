@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-**A light and a dark look**
-- Graphite on light grey, or copper on dark. The half-filled circle at the bottom left switches; until you
-  pick one, the app looks like the rest of your Mac.
+**A dark and a light look**
+- Copper on dark is the new default. The half-filled circle at the bottom left switches to graphite on light
+  grey and back.
 - The dark look lightens dark text colours so they stay readable. The script keeps its colours, and prints
   and PDFs are always on white.
 - The logo is "sp" in copper on black.

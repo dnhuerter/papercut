@@ -1,4 +1,4 @@
-// The light and the dark look: the switch, that it is remembered, readable text colours, and white paper in print.
+// The dark and the light look: the default, the switch, that it is remembered, readable text colours, and white paper in print.
 const { ok, openApp, run } = require("./lib.cjs");
 
 /** Contrast between two colours, as WCAG counts it (4.5 is enough for small text). Read from the painted pixel. */
@@ -22,27 +22,21 @@ const contrast = (page, selector) =>
   }, selector);
 
 run(async () => {
-  const { page: p, errors } = await openApp({ colorScheme: "dark" });
+  const { page: p, errors } = await openApp({ colorScheme: "light" });
   const look = () => p.evaluate(() => document.documentElement.dataset.theme);
   const background = (selector) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, selector);
-  ok("starts like the Mac", (await look()) === "dark");
-  await p.emulateMedia({ colorScheme: "light" });
-  const follows = await p
-    .waitForFunction(() => document.documentElement.dataset.theme === "light", null, { timeout: 5000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  ok("follows the Mac until a look is picked", follows);
-  const lightPage = await background("body");
-
-  await p.click("#themeBtn");
-  ok("the button switches to dark", (await look()) === "dark" && (await background("body")) !== lightPage);
+  ok("starts dark, also on a light Mac", (await look()) === "dark");
+  const darkPage = await background("body");
   ok("the button says where it leads", /light/.test(await p.getAttribute("#themeBtn", "aria-label")));
+  await p.click("#themeBtn");
+  ok("the button switches to light", (await look()) === "light" && (await background("body")) !== darkPage);
   await p.waitForTimeout(1000); // saving waits for a pause
   await p.reload();
   await p.waitForTimeout(1000);
-  ok("the picked look stays after a reload", (await look()) === "dark");
+  ok("the picked look stays after a reload", (await look()) === "light");
+
+  await p.click("#themeBtn");
+  ok("and back to dark", (await look()) === "dark" && (await background("body")) === darkPage);
 
   await p.click("#newScript");
   const html =
@@ -62,8 +56,5 @@ run(async () => {
   await p.emulateMedia({ media: "print" });
   const ink = await p.evaluate(() => getComputedStyle(document.querySelector(".prose")).color);
   ok("print is dark text on white", ink === "rgb(28, 28, 30)", ink);
-  await p.emulateMedia({ media: "screen" });
-  await p.click("#themeBtn");
-  ok("and back to light", (await look()) === "light" && (await background("body")) === lightPage);
   ok("no errors in the page", errors.length === 0, errors.join(" | "));
 });

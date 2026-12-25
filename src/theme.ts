@@ -1,13 +1,10 @@
-// The two looks: light in graphite, dark in copper. Their colours are in style/base.css.
+// The two looks: dark in copper, which is the default, and light in graphite. Their colours are in style/base.css.
 import { drawOverview } from "./recordings/overview";
 import { state } from "./script/session";
 import { save } from "./store";
 import { $ } from "./util";
 
-const system = window.matchMedia("(prefers-color-scheme: dark)");
-
-/** The look the user picked; until then the one of the Mac. */
-const isDark = () => (state.theme ? state.theme === "dark" : system.matches);
+const isDark = () => state.theme !== "light";
 
 export function initTheme() {
   $("#themeBtn").addEventListener("click", () => {
@@ -15,7 +12,6 @@ export function initTheme() {
     applyTheme();
     save(state);
   });
-  system.addEventListener("change", applyTheme);
   applyTheme();
 }
 

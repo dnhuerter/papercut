@@ -1,5 +1,6 @@
 /* Same design language as avmapper: hairlines, tight Inter, one italic serif accent, small mono labels,
-   one strong colour. Two looks: graphite on the light grey of a Mac window, and copper on dark. */
+   one strong colour. Two looks: copper on dark, the default, and graphite on the light grey of a Mac window.
+   The light one stands first because prints always use it. */
 :root {
   color-scheme: light;
   --surface: #f6f6f7;
