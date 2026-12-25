@@ -48,7 +48,10 @@ final class Host: NSObject, NSApplicationDelegate {
         window.backgroundColor = lastPageColour()
         view.isHidden = true  // until the page is there, so that nothing flashes
         pageColour = view.observe(\.underPageBackgroundColor) { [weak self] _, _ in
-            MainActor.assumeIsolated { self?.followPageColour() }
+            Task { @MainActor in
+                guard let self, !self.view.isHidden else { return }
+                await self.followPageColour()
+            }
         }
         window.minSize = NSSize(width: 720, height: 560)
         window.contentView = view
@@ -59,11 +62,23 @@ final class Host: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    /// Shows the page once it has its scripts and its look.
+    private func showPage() async {
+        // Not later than after two seconds: then something is wrong, and the page may say what.
+        let ready = "for (let i = 0; i < 100 && !window.scripttopod; i++) await new Promise((done) => setTimeout(done, 20))"
+        _ = try? await view.callAsyncJavaScript(ready, contentWorld: .page)
+        await followPageColour()
+        view.isHidden = false
+        window.makeFirstResponder(view)
+    }
+
     /// The title bar has the colour of the page, also after a change between light and dark.
-    private func followPageColour() {
-        guard !view.isHidden, let colour = view.underPageBackgroundColor.usingColorSpace(.sRGB) else { return }
-        window.backgroundColor = colour
-        UserDefaults.standard.set([colour.redComponent, colour.greenComponent, colour.blueComponent].map(Double.init), forKey: "pageColour")
+    /// It asks the page: right after the start, underPageBackgroundColor is still a colour of the system.
+    private func followPageColour() async {
+        let ask = "return getComputedStyle(document.body).backgroundColor.match(/\\d+/g).slice(0, 3).map((part) => part / 255)"
+        guard let c = try? await view.callAsyncJavaScript(ask, contentWorld: .page) as? [Double], c.count == 3 else { return }
+        window.backgroundColor = NSColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: 1)
+        UserDefaults.standard.set(c, forKey: "pageColour")
     }
 
     private func lastPageColour() -> NSColor {
@@ -135,9 +150,7 @@ extension Host: WKNavigationDelegate {
     }
 
     func webView(_: WKWebView, didFinish _: WKNavigation!) {
-        view.isHidden = false
-        window.makeFirstResponder(view)
-        followPageColour()
+        Task { await showPage() }
     }
 
     func webView(_: WKWebView, navigationAction _: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
