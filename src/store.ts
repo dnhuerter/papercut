@@ -74,24 +74,41 @@ export function useRemote(fn: (s: State) => Promise<unknown>, status: (msg: stri
 
 let timer: number | undefined;
 let remoteTimer: number | undefined;
+/** Saves after a short pause, or at once with `now`. */
 export function save(state: State, now = false) {
+  if (now) return void saveNow(state);
   clearTimeout(timer);
-  const write = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error("Save failed", e);
-    }
-    if (remote) {
-      clearTimeout(remoteTimer);
-      const push = () =>
-        remote!(state)
-          .then(() => onStatus("Saved"))
-          .catch(() => onStatus("Not saved · service offline"));
-      if (now) push();
-      else remoteTimer = window.setTimeout(push, 500);
-    }
-  };
-  if (now) write();
-  else timer = window.setTimeout(write, 250);
+  timer = window.setTimeout(() => {
+    keepInBrowser(state);
+    clearTimeout(remoteTimer);
+    if (remote) remoteTimer = window.setTimeout(() => push(state), 500);
+  }, 250);
+}
+
+/** Saves without waiting for a pause. Resolves to false if the service did not take it. */
+export function saveNow(state: State): Promise<boolean> {
+  clearTimeout(timer);
+  clearTimeout(remoteTimer);
+  keepInBrowser(state);
+  return push(state);
+}
+
+function keepInBrowser(state: State) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Save failed", e);
+  }
+}
+
+async function push(state: State): Promise<boolean> {
+  if (!remote) return true;
+  try {
+    await remote(state);
+    onStatus("Saved");
+    return true;
+  } catch {
+    onStatus("Not saved · service offline");
+    return false;
+  }
 }

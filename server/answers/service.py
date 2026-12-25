@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 import audio
+import jobs
 import whisper_speed
 from files import DATA, EXPORTS, ROOT, STATE, read_json, roots, write_json
 from params import Refused
@@ -20,6 +21,7 @@ def get_health(_) -> dict:
         "whisper": bool(whisper_setup()),
         "speed": whisper_speed.status(),
         "ffmpeg": bool(audio.ffmpeg()),
+        "busy": jobs.busy(),
         "roots": [str(r) for r in roots()],
         "home": str(ROOT),
         "exports": str(EXPORTS),

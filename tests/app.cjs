@@ -71,6 +71,13 @@ run(async () => {
   await p.click('[data-act="delete"]');
   ok("comment is deleted with its anchor", (await count(".commentCard")) === 0 && (await count(".commentAnchor")) === 0);
 
+  // quitting the Mac app
+  await p.locator(".prose").press("End");
+  await p.keyboard.type("!");
+  const quit = await p.evaluate(() => window.scripttopod.leave());
+  const onDisk = await p.evaluate(async () => JSON.stringify(await (await fetch("/api/state")).json()));
+  ok("quitting saves the last word first", quit.saved && !quit.busy && onDisk.includes("Hello there!"), JSON.stringify(quit));
+
   // scripts and folders
   await p.click("#newFolder");
   await p.keyboard.type("Season 1");

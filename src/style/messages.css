@@ -11,5 +11,10 @@
 .srcOpen .toast { bottom: 84px; }
 
 .errorText { color: var(--alert) !important; font: 14px/1.5 var(--mono) !important; }
+/* red alone does not say "error", because the accent is red, too */
+:is(.errorText, .rcError, .rcWarn > p)::before, .rcChecks li.warn::before {
+  content: "!"; display: inline-block; width: 16px; height: 16px; margin-right: 7px; border-radius: 50%;
+  background: var(--alert); color: var(--surface); font: var(--heavy) 11px/16px var(--sans); text-align: center;
+}
 .spinner { width: 22px; height: 22px; margin: 6px auto; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 999px; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

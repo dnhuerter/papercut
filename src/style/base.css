@@ -1,24 +1,25 @@
-/* Same design language as avmapper: hairlines, tight Inter, one italic serif accent, small mono labels,
-   one strong colour. Two looks: copper on dark, the default, and graphite on the light grey of a Mac window.
+/* Same design language and colours as avmapper: paper and ink, hairlines, tight Inter, one italic serif accent,
+   small mono labels, and red as the one strong colour. Two looks: ink, the default, and paper.
    The light one stands first because prints always use it. */
 :root {
   color-scheme: light;
-  --surface: #f6f6f7;
-  --paper: #ffffff;
-  --sand: #ececee;
-  --ink: #1c1c1e;
-  --ink-2: #5a5a5f;
-  --ink-3: #6c6c71;
-  --line: #d1d1d6;
-  --line-2: #e5e5ea;
-  --fill: #1c1c1e0d;
-  --hover: #1c1c1e1a;
-  --accent: #3f4046;
+  --surface: #f3f0e7;
+  --paper: #fbf9f3;
+  --sand: #e6e1d3;
+  --head-line: transparent; /* below the bars at the top */
+  --ink: #161614;
+  --ink-2: #625f58;
+  --ink-3: #6f6b62;
+  --line: #c3bfb5;
+  --line-2: #dcd8cc;
+  --fill: #1616140d;
+  --hover: #1616141a;
+  --accent: #be2616;
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
   --accent-mid: color-mix(in srgb, var(--accent) 26%, transparent);
-  --alert: #be2616;
+  --alert: var(--accent); /* errors are red like the accent, so they also carry a mark: see messages.css */
   --hit: #c99118;
-  --wave: #85858b;
+  --wave: #57544c;
   --speaker-tone: saturate(1.3) brightness(0.72); /* speaker colours as text */
   --sans: "Inter Variable", Inter, Arial, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
@@ -34,20 +35,20 @@
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --surface: #1c1c1e;
-    --paper: #242427;
-    --sand: #151517;
-    --ink: #f2f1ee;
-    --ink-2: #aeaeb3;
-    --ink-3: #98989e;
-    --line: #3c3c41;
-    --line-2: #303034;
-    --fill: #ffffff12;
-    --hover: #ffffff20;
-    --accent: #eda066;
-    --alert: #ff7a6b;
-    --hit: #e3cf57; /* yellower than in the light look, to stay apart from copper */
-    --wave: #8c8c92;
+    --surface: #161614;
+    --paper: #1f1f1c;
+    --sand: #161614;
+    --head-line: var(--line);
+    --ink: #f3f0e7;
+    --ink-2: #b7b6ac;
+    --ink-3: #99978e;
+    --line: #494944;
+    --line-2: #32322e;
+    --fill: #f3f0e712;
+    --hover: #f3f0e720;
+    --accent: #ff563b;
+    --hit: #e3cf57; /* yellower than in the light look, to stay apart from red */
+    --wave: #99978e;
     --speaker-tone: saturate(1.2) brightness(1.3);
   }
 }

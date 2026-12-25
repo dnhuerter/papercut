@@ -19,7 +19,7 @@
 .list tr:not(.groupHead) { cursor: pointer; }
 .list tr:not(.groupHead):hover td { background: var(--fill); }
 /* where the user just was */
-.list .cameFrom td { background: var(--accent-soft); }
+.list .cameFrom td { background: var(--hover); }
 .list .num { text-align: right; white-space: nowrap; }
 .list .nm { display: flex; align-items: center; gap: 10px; font-size: 16px; letter-spacing: -0.03em; word-break: break-word; }
 .list .nm svg { width: 17px; height: 17px; color: var(--ink-3); }
@@ -56,6 +56,6 @@
 .linkStatus { flex-basis: 100%; }
 .tag.q { background: none; border: 1px solid var(--line); color: var(--ink-2); }
 .tag.q.run { border-color: var(--accent); color: var(--accent); }
-.tag.q.err { border-color: var(--alert); color: var(--alert); }
+.tag.q.err { border-color: var(--alert); background: var(--alert); color: var(--surface); }
 .tHit.tFile { grid-template-columns: 1fr; }
 .tFile .tName:empty { display: none; }
