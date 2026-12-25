@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**A Mac app**
+- ScriptToPod has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
+  service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
+- Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
+
 **Table read**
 - Hear the whole script before anything is recorded: an AI voice reads the host lines, the clips play in
   between. The bar says "AI voice" whenever it speaks, and the line that plays is marked.

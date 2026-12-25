@@ -3,6 +3,7 @@ import "./fonts.css";
 import "./style/index.css";
 import { api, detect } from "./api";
 import { applyLayout, initLayout } from "./layout";
+import { initMacApp } from "./macApp";
 import { initSources } from "./recordings/panel";
 import { refreshUsed } from "./recordings/transcript";
 import { initPlayback } from "./script/clip/playback";
@@ -80,5 +81,6 @@ async function boot() {
   initSources();
   openScript(state.scripts.find((s) => s.id === state.activeId)?.id || state.scripts[0]?.id || null);
   window.addEventListener("beforeunload", () => save(state, true));
+  initMacApp();
 }
 boot();
