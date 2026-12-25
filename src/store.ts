@@ -2,6 +2,7 @@
 // (hourly backups in data/backups). Without it, the browser keeps them.
 
 import type { JSONContent } from "@tiptap/core";
+import type { Running } from "./script/pages/running";
 
 export interface Comment {
   id: string;
@@ -17,6 +18,7 @@ export interface Script {
   folderId: string | null;
   doc: JSONContent | null;
   comments: Comment[];
+  running?: Running; // header and footer of the pages
   updated: number;
 }
 

@@ -20,10 +20,14 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/pages/measure.ts`, `space.ts`, `view.ts` | Reads the heights of the text, pushes lines to the next page, draws the sheets |
 | `src/script/pages/scale.ts` | Makes the pages smaller in a narrow column |
 | `src/script/pages/break.ts` | Page breaks by hand |
+| `src/script/pages/running.ts`, `runningPrint.ts` | Header and footer on every sheet; the same for print, as CSS |
 | `src/script/clip/model.ts` | Every rule for a clip's times and words, as pure functions |
 | `src/script/clip/view.ts` | Puts one clip together from `label`, `words`, `panel`, `waveform` and `drag` |
 | `src/script/clip/around.ts`, `inside.ts` | Keys and selection next to clips, and with the cursor in one |
-| `src/script/wordLooks.ts`, `indent.ts` | Colours, alignment and indents from Word |
+| `src/script/word/import.ts` | Word files: marks what mammoth would lose, converts, puts it back |
+| `src/script/word/file.ts` | The XML inside a Word file and its styles |
+| `src/script/word/looks.ts`, `fonts.ts`, `tables.ts`, `pictures.ts`, `running.ts` | One file per thing that is marked and put back; `running.ts` reads headers and footers |
+| `src/script/table.ts`, `picture.ts`, `indent.ts` | Tables, pictures and indents in the editor |
 | `src/script/roles/recognise.ts` | Who speaks each line: the order of the clues. Every guess carries a `why` that names its rule |
 | `src/script/roles/label.ts`, `names.ts`, `looks.ts`, `style.ts` | One file per clue, as pure functions |
 | `src/script/roles/lines.ts`, `look.ts`, `found.ts` | Reads the lines of the script; looks for them in the recordings |

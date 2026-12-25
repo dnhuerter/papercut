@@ -6,6 +6,9 @@ import { importFile } from "./import";
 import { exportRoughCut } from "./roughcut";
 import { active, editor, newScript } from "./session";
 
+const EXPORT_STYLE =
+  "p, li { white-space: pre-wrap } table { border-collapse: collapse } td, th { border: 1px solid #999; padding: 4px 8px; vertical-align: top }";
+
 export function initFiles() {
   for (const id of ["#importInput", "#emptyImport"])
     $<HTMLInputElement>(id).addEventListener("change", async (e) => {
@@ -25,8 +28,8 @@ export function initFiles() {
 async function importFiles(files: File[]) {
   for (const f of files) {
     try {
-      const { title, html } = await importFile(f);
-      newScript(title, html, active()?.folderId ?? null);
+      const { title, html, running } = await importFile(f);
+      newScript(title, html, active()?.folderId ?? null, running);
       toast(`Imported “${title}”`);
     } catch (e) {
       toast(message(e));
@@ -71,7 +74,7 @@ function exportScript(kind: string) {
   } else if (kind === "html") {
     const title = esc(s.title);
     const text = editor.getHTML().replaceAll("break-before: page", "page-break-before: always"); // the older name, for Word
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>p, li { white-space: pre-wrap }</style></head><body><h1>${title}</h1>${text}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${EXPORT_STYLE}</style></head><body><h1>${title}</h1>${text}</body></html>`;
     download(`${name}.html`, html, "text/html");
   } else download(`${name}.txt`, `${s.title}\n\n${editor.getText({ blockSeparator: "\n\n" })}\n`, "text/plain");
 }
