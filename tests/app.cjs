@@ -19,6 +19,35 @@ run(async () => {
       () => ok(name, false),
     );
 
+  /** Deep folders with long names, more than the path has room for. */
+  async function longPath() {
+    const names = [
+      "Podcasts and other shows",
+      "Signal and Noise",
+      "Season 1 with extras",
+      "Episode 1 - The night shift",
+      "Material from the station",
+    ];
+    fs.mkdirSync(path.join(REC, ...names), { recursive: true });
+    await p.click(".projRow");
+    for (const name of names) await p.click(`tr[data-name="${name.toLowerCase()}"]`);
+    await p.waitForFunction((name) => document.querySelector(".crumb.cur")?.textContent === name, names.at(-1));
+    const cut = () => p.$$eval("#srcCrumbs .crumb", (all) => all.filter((c) => c.offsetWidth && c.scrollWidth > c.clientWidth + 1).length);
+    ok("a long path keeps its names readable", (await cut()) === 0 && (await p.isVisible("#crumbDots")));
+    await p.click("#crumbDots");
+    ok("the menu holds the folders above", (await text("#crumbMenu button")) === "★ recordings", await text("#crumbMenu button"));
+    await p.click("#srcFull");
+    await until("with more room the path is whole", () => !document.querySelector("#crumbDots"));
+    await p.click("#srcFull");
+    await p.click("#crumbDots");
+    await p.click("#crumbMenu button >> nth=1");
+    await until("the menu leads to a folder above", () => document.querySelector(".crumb.cur")?.textContent === "Podcasts and other shows");
+    await p.click('.crumb[data-path=""]');
+    await p.click(".projRow");
+    await p.waitForFunction(() => /transcribed/.test(document.querySelector("#queueInfo")?.textContent || ""));
+    fs.rmSync(path.join(REC, names[0]), { recursive: true });
+  }
+
   // writing
   await p.click("#emptyNew");
   await p.keyboard.type("My script");
@@ -104,10 +133,20 @@ run(async () => {
     "filter hides other rows",
     !(await p.locator('tr[data-name="interviews"]').isVisible()) && (await p.locator('tr[data-name="gong.wav"]').isVisible()),
   );
+  ok("the filter hides a heading without rows", !(await p.locator(".groupHead", { hasText: "Folders" }).isVisible()));
+  await p.fill("#srcFilter", "nothing like this");
+  ok("the filter says when nothing matches", await p.isVisible("#noMatch"));
   await p.click('.crumb[data-path=""]');
   await p.click(".projRow");
   await p.click(`tr[data-file="${REC}/Gong.wav"]`);
   await until("a file without a transcript says so", () => /No transcript yet/.test(document.querySelector("#transcript")?.textContent || ""));
+
+  await p.click("#srcBack");
+  await until("back leads to the folder and marks the recording", () => document.querySelector("tr.cameFrom")?.dataset.name === "gong.wav");
+  await p.click("#srcBack");
+  await until("back leads on to the start and marks the project", () => document.querySelector("tr.cameFrom")?.matches(".projRow"));
+  ok("the start has no back button", await p.isHidden("#srcBack"));
+  await longPath();
 
   // counting the recordings below a folder can take long, so it ends when the user goes on
   await p.route("**/api/queue?*", () => {}); // never answers
