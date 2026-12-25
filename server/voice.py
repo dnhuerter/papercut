@@ -19,7 +19,7 @@ from whisper_setup import whisper_setup
 FOLDER = ROOT / "models" / "kartoffel-tinyvoca-0.6"  # from get_voice.sh
 VOICES = ("m22", "f01")
 STAND_IN = os.environ.get("SCRIPTTOPOD_VOICE_WORKER")  # for the tests: a worker that needs no model
-NO_VOICE = "The table read needs its AI voice. Run 'Setup ScriptToPod.command' once more."
+NO_VOICE = "The table read needs its AI voice. Run 'Setup Papercut.command' once more."
 SPOKEN = CACHE / "voice"
 LOG = DATA / "voice.log"
 KEPT = 30 * 24 * 3600  # seconds a line stays after it was last used

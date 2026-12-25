@@ -50,7 +50,7 @@ function clipInFocus(view: EditorView, target: HTMLElement) {
 }
 
 function play(pos: number) {
-  if (!health) return toast("Start the ScriptToPod service to play recordings");
+  if (!health) return toast("Start the Papercut service to play recordings");
   const pill = editor.view.nodeDOM(pos) as HTMLElement;
   const clip = editor.state.doc.nodeAt(pos)!.attrs as ClipAttrs;
   const from = Number(pill.dataset.seekStart ?? 0); // the word the cursor is at

@@ -73,7 +73,7 @@ def post_import(q: dict) -> dict:
     if not link:
         raise Refused("This is not a web link. It should start with https://")
     if not links.downloader() or not audio.ffmpeg():
-        raise Refused("The import needs yt-dlp and ffmpeg. Run 'Setup ScriptToPod.command' once.", 409)
+        raise Refused("The import needs yt-dlp and ffmpeg. Run 'Setup Papercut.command' once.", 409)
     if jobs.running(str(folder)):
         raise Refused("Another import into this folder is still running", 409)
     return {"job": links.start(link, folder)}

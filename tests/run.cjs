@@ -1,4 +1,4 @@
-// Runs the browser tests. Every test file gets its own ScriptToPod service with temporary
+// Runs the browser tests. Every test file gets its own Papercut service with temporary
 // data, so they run side by side, and real scripts, settings and exports stay untouched.
 // Run: npm run test:e2e   (one file: npm run test:e2e pills.cjs)
 // Settings: PYTHON=python3 PLAYWRIGHT=... CHROME=... STP_TEST_PORT=8791 (first of one port per file)
@@ -13,6 +13,7 @@ const TESTS = [
   "app.cjs",
   "links.cjs",
   "meaning.cjs",
+  "name.cjs",
   "pages.cjs",
   "pills.cjs",
   "read.cjs",

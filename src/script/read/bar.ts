@@ -19,7 +19,7 @@ export function initReading() {
 }
 
 function open() {
-  if (!health) return toast("Start the ScriptToPod service to hear the script");
+  if (!health) return toast("Start the Papercut service to hear the script");
   $("#readBar").hidden = false;
   $("#readBtn").classList.add("on");
   $<HTMLSelectElement>("#readVoice").value = voice().name;

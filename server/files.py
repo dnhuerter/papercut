@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # the ScriptToPod folder
+ROOT = Path(__file__).resolve().parent.parent  # the app's folder
 # The tests point these at a temporary folder, so they never touch real scripts or exports.
 DATA = Path(os.environ.get("SCRIPTTOPOD_DATA") or ROOT / "data")  # scripts, markers, settings; not the recordings
 EXPORTS = Path(os.environ.get("SCRIPTTOPOD_EXPORTS") or ROOT / "exports")  # rough cuts for the audio editor

@@ -58,6 +58,6 @@ async function watch(file: Recording, job: { id: string; started: number }, onDo
       onDone();
     } else offer(file, onDone, error || "unknown error");
   } catch {
-    show(file, `<h3>Service not reachable</h3><p>Is the ScriptToPod window still open?</p>`);
+    show(file, `<h3>Service not reachable</h3><p>Is the Papercut window still open?</p>`);
   }
 }

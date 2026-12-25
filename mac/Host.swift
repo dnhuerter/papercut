@@ -16,7 +16,7 @@ final class Host: NSObject, NSApplicationDelegate {
                 try await service.ready()
                 view.load(URLRequest(url: Service.address))
             } catch {
-                ask("ScriptToPod could not start", error.localizedDescription, ["Quit"])
+                ask("Papercut could not start", error.localizedDescription, ["Quit"])
                 exit(1)
             }
         }
@@ -42,7 +42,7 @@ final class Host: NSObject, NSApplicationDelegate {
         window = NSWindow(
             contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .resizable, .miniaturizable],
             backing: .buffered, defer: false)
-        window.title = "ScriptToPod"
+        window.title = "Papercut"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.backgroundColor = lastPageColour()
@@ -112,7 +112,7 @@ final class Host: NSObject, NSApplicationDelegate {
         }
         if state["busy"] as? Bool == true {
             let text = "A transcription, import or export is running and would stop. A folder in the queue goes on the next time you open the app."
-            return ask("ScriptToPod is still working", text, ["Keep working", "Quit"]) == .alertSecondButtonReturn
+            return ask("Papercut is still working", text, ["Keep working", "Quit"]) == .alertSecondButtonReturn
         }
         return true
     }

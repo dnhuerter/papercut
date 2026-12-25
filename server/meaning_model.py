@@ -13,7 +13,7 @@ from whisper_setup import whisper_setup
 FOLDER = ROOT / "models" / "paraphrase-multilingual-MiniLM-L12-v2"
 FILES = ("model.onnx", "tokenizer.json")
 STAND_IN = os.environ.get("SCRIPTTOPOD_MEANING_WORKER")  # for the tests: a worker that needs no model
-NO_MODEL = "Searching by meaning needs its language model. Run 'Setup ScriptToPod.command' once more."
+NO_MODEL = "Searching by meaning needs its language model. Run 'Setup Papercut.command' once more."
 LOG = DATA / "meaning.log"
 
 

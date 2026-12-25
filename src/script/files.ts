@@ -70,7 +70,7 @@ function exportScript(kind: string) {
   if (kind === "print") window.print();
   else if (kind === "aaf") {
     if (health) exportRoughCut(s.title, editor);
-    else toast("Start the ScriptToPod service to export audio");
+    else toast("Start the Papercut service to export audio");
   } else if (kind === "html") {
     const title = esc(s.title);
     const text = editor.getHTML().replaceAll("break-before: page", "page-break-before: always"); // the older name, for Word
