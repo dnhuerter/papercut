@@ -42,7 +42,7 @@ export const shell = () => `
       <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
       <div class="menu up" id="exportMenu" role="menu" hidden>
         <button role="menuitem" data-export="print">${icon("download", 16)}Print or save as PDF (⌘P)</button>
-        <button role="menuitem" data-export="html">${icon("download", 16)}Script for Word (.html)</button>
+        <button role="menuitem" data-export="docx">${icon("download", 16)}Word document (.docx)</button>
         <button role="menuitem" data-export="txt">${icon("download", 16)}Plain text (.txt)</button>
         <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
       </div>
