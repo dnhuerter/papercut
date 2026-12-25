@@ -1,31 +1,31 @@
-// Colours, alignment and indents from Word. mammoth has no place for them, so every run of text gets a number
+// Fonts, colours, alignment and indents from Word. mammoth has no place for them, so every run of text gets a number
 // in place of its highlighting, which mammoth turns into a class, and the look with that number is put back.
-import JSZip from "jszip";
+import { all, child, create, first, isHeading, settingsOf, setValue, value, type WordFile } from "./file";
+import { fontOf, sizeOf } from "./fonts";
 
 export interface Look {
   color?: string;
   background?: string;
+  font?: string;
+  size?: number; // points
   align?: string;
   indent?: number; // points
 }
 
-const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const ALIGN: Record<string, string> = { center: "center", right: "right", end: "right", both: "justify" };
-const HEADING = /^(heading|title|subtitle|überschrift|titel|untertitel)/i; // they look as the app wants
 const TWIPS = 20; // per point
 
-/** Numbers the looks in a Word file. */
-export async function markLooks(file: ArrayBuffer): Promise<{ file: ArrayBuffer; looks: Look[] }> {
-  const zip = await JSZip.loadAsync(file);
-  const read = async (path: string) => new DOMParser().parseFromString((await zip.file(path)?.async("text")) ?? "<none/>", "text/xml");
-  const [text, styles] = [await read("word/document.xml"), await read("word/styles.xml")];
-  const looks: Look[] = [];
-  for (const run of all(text, "r")) {
-    const look = lookOf(run, styles);
-    if (Object.keys(look).length) mark(run, looks.push(look) - 1);
+/** Numbers the looks in a part of a Word file. The same look has the same number. */
+export function markLooks(part: Document, word: WordFile): Look[] {
+  const looks = new Map<string, { number: number; look: Look }>();
+  for (const run of all(part, "r")) {
+    const look = lookOf(run, word);
+    const key = JSON.stringify(look);
+    if (key === "{}") continue;
+    if (!looks.has(key)) looks.set(key, { number: looks.size, look });
+    mark(run, looks.get(key)!.number);
   }
-  zip.file("word/document.xml", new XMLSerializer().serializeToString(text));
-  return { file: await zip.generateAsync({ type: "arraybuffer" }), looks };
+  return [...looks.values()].map(({ look }) => look);
 }
 
 /** What mammoth makes of the numbers. */
@@ -37,6 +37,8 @@ export function applyLooks(body: HTMLElement, looks: Look[]) {
     for (const span of body.querySelectorAll<HTMLElement>(`span.look${i}`)) {
       span.style.color = look.color ?? "";
       span.style.backgroundColor = look.background ?? "";
+      span.style.fontFamily = look.font ?? "";
+      span.style.fontSize = look.size ? `${look.size}pt` : "";
       const paragraph = span.closest<HTMLElement>("p, h1, h2, h3, h4");
       if (look.align) paragraph?.style.setProperty("text-align", look.align);
       if (look.indent) paragraph?.style.setProperty("margin-left", `${look.indent}pt`);
@@ -44,53 +46,37 @@ export function applyLooks(body: HTMLElement, looks: Look[]) {
   }
 }
 
-// ---------- Word's XML ----------
-const all = (from: Document | Element, name: string) => [...from.getElementsByTagNameNS(W, name)];
-const child = (el: Element | undefined, name: string) => [...(el?.children ?? [])].find((c) => c.localName === name && c.namespaceURI === W);
-const value = (el: Element | undefined, name = "val") => el?.getAttributeNS(W, name) || "";
-
 function mark(run: Element, number: number) {
-  const document = run.ownerDocument;
-  const settings = child(run, "rPr") ?? document.createElementNS(W, "w:rPr");
-  run.prepend(settings);
+  const settings = settingsOf(run, "rPr");
   child(settings, "highlight")?.remove();
-  const highlight = document.createElementNS(W, "w:highlight");
-  highlight.setAttributeNS(W, "w:val", String(number));
+  const highlight = create(run, "highlight");
+  setValue(highlight, String(number));
   settings.append(highlight);
 }
 
-function lookOf(run: Element, styles: Document): Look {
+function lookOf(run: Element, word: WordFile): Look {
   const text = child(run, "rPr");
   const paragraph = child(run.closest("p") ?? undefined, "pPr");
-  const inherited = [value(child(text, "rStyle")), value(child(paragraph, "pStyle"))].flatMap((id) => styleChain(id, styles));
+  const chains = [word.styles.ofText(text), word.styles.ofParagraph(paragraph)];
+  const inherited = chains.filter((chain) => !isHeading(chain)).flat(); // headings keep the app's colours and place
   const texts = [text, ...inherited.map((s) => child(s, "rPr"))];
   const paragraphs = [paragraph, ...inherited.map((s) => child(s, "pPr"))];
-  const first = (places: (Element | undefined)[], name: string) => places.map((p) => child(p, name)).find(Boolean);
+  const fonts = [text, ...chains.flat().map((s) => child(s, "rPr")), word.styles.defaults];
   const isLink = !!run.closest("hyperlink");
   const look: Look = {
     color: isLink ? undefined : textColor(value(first(texts, "color"))),
     background: shade(value(first(texts, "highlight"))) ?? fill(value(first([...texts, ...paragraphs], "shd"), "fill")),
+    font: fontOf(fonts, word),
+    size: sizeOf(fonts),
     align: ALIGN[value(first(paragraphs, "jc"))],
     indent: first(paragraphs, "numPr") ? undefined : indent(first(paragraphs, "ind")),
   };
   return Object.fromEntries(Object.entries(look).filter(([, v]) => v));
 }
 
-/** A style and the ones it builds on. Headings are left out. */
-function styleChain(id: string, styles: Document): Element[] {
-  const chain: Element[] = [];
-  for (let next = id; next; next = value(child(chain.at(-1), "basedOn"))) {
-    const style = all(styles, "style").find((s) => value(s, "styleId") === next);
-    if (!style || chain.includes(style)) break;
-    if (HEADING.test(value(child(style, "name")))) return [];
-    chain.push(style);
-  }
-  return chain;
-}
-
 const hex = (color: string) => (/^[0-9a-f]{6}$/i.test(color) ? `#${color.toLowerCase()}` : undefined);
 const textColor = (color: string) => (/^(000000|ffffff)$/i.test(color) ? undefined : hex(color));
-const fill = (color: string) => (/^ffffff$/i.test(color) ? undefined : hex(color));
+export const fill = (color: string) => (/^ffffff$/i.test(color) ? undefined : hex(color));
 /** Word's names for its markers are CSS colours, apart from this one. */
 const shade = (name: string) => (!name || name === "none" ? undefined : name === "darkYellow" ? "olive" : name.toLowerCase());
 

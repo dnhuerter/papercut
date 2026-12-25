@@ -26,6 +26,7 @@ export const PageBreak = Extension.create({
 
 /** What follows the cursor goes to a new page. */
 export function insertPageBreak(editor: Editor) {
+  if (editor.isActive("table")) return true; // pages end between rows, not inside of cells
   const clip = selectedClip(editor.state);
   if (clip !== null) editor.commands.setTextSelection(clip + 1); // a selected clip is never overwritten
   return split(editor, true);
