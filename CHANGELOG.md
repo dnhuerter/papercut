@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**ScriptToPod is now Papercut**
+- New name in the app, the setup and start scripts and the README, and "pc" as the logo.
+- Scripts, settings, transcripts and recordings stay where they are. Nothing has to be moved or set up again.
+- The scripts to double-click are now `Setup Papercut.command` and `Start Papercut.command`.
+- The Mac app is now `Papercut.app`. An older `ScriptToPod.app` can go, and the new one has to be dragged into the Dock.
+
 **More of the layout from Word**
 - Fonts and font sizes, tables with column widths, merged cells and cell colours, and pictures with their size
   and crop come along with the import.
@@ -16,7 +22,6 @@
 - Errors carry an exclamation mark, so they stay apart from the red of the app.
 - The dark look lightens dark text colours so they stay readable. The script keeps its colours, and prints
   and PDFs are always on white.
-- The logo is "sp" in red on black.
 
 **Table read**
 - Hear the whole script before anything is recorded: an AI voice reads the host lines, the clips play in
@@ -28,9 +33,9 @@
 - Runs on your own machine. Run the setup script once more: it installs one package and downloads the voice (about 60 MB).
 
 **A Mac app**
-- ScriptToPod has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
+- Papercut has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
   service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
-- Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
+- Run the setup script once more, or only `mac/build.sh`, then drag `Papercut.app` into the Dock.
 
 **Buttons that stay put**
 - The buttons on the left and right keep their place at the edge of the window. The scripts and the

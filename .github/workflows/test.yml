@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the Mac app
-        run: ./mac/build.sh && codesign --verify --strict ScriptToPod.app && iconutil -c iconset ScriptToPod.app/Contents/Resources/ScriptToPod.icns -o icon.iconset
+        run: ./mac/build.sh && codesign --verify --strict Papercut.app && iconutil -c iconset Papercut.app/Contents/Resources/Papercut.icns -o icon.iconset
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15

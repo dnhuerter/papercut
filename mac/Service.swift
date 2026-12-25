@@ -3,14 +3,14 @@ import Foundation
 
 final class Service {
     static let address = URL(string: "http://127.0.0.1:8790/")!
-    static let log = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/ScriptToPod.log")
+    static let log = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Papercut.log")
 
     private var process: Process?
     private let input = Pipe()  // the service stops when this end closes, also if the app crashes
 
-    /// The ScriptToPod folder: where build.sh was run, or the one the app lies in if that was moved.
+    /// The app's folder: where build.sh was run, or the one the app lies in if that was moved.
     static var folder: URL? {
-        let built = Bundle.main.object(forInfoDictionaryKey: "ScriptToPodFolder") as? String
+        let built = Bundle.main.object(forInfoDictionaryKey: "PapercutFolder") as? String
         let around = Bundle.main.bundleURL.deletingLastPathComponent()
         return [built.map { URL(fileURLWithPath: $0) }, around].compactMap { $0 }.first {
             FileManager.default.fileExists(atPath: $0.appendingPathComponent("server/scripttopod.py").path)
@@ -21,7 +21,7 @@ final class Service {
     func ready() async throws {
         if await answers() { return }
         guard let folder = Service.folder else {
-            throw Problem("The ScriptToPod folder is not where it was. Run mac/build.sh in it once more.")
+            throw Problem("The app's folder is not where it was. Run mac/build.sh in it once more.")
         }
         let process = try start(in: folder)
         self.process = process

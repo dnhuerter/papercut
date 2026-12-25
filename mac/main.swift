@@ -1,4 +1,4 @@
-// ScriptToPod as a Mac app: starts everything, and the menus.
+// Papercut as a Mac app: starts everything, and the menus.
 import AppKit
 
 @MainActor
@@ -18,10 +18,10 @@ func menus() -> NSMenu {
     }
     let bar = NSMenu()
     bar.items = [
-        submenu("ScriptToPod", [
-            ("About ScriptToPod", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), nil,
-            ("Hide ScriptToPod", #selector(NSApplication.hide(_:)), "h"),
-            ("Quit ScriptToPod", #selector(NSApplication.terminate(_:)), "q"),
+        submenu("Papercut", [
+            ("About Papercut", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), nil,
+            ("Hide Papercut", #selector(NSApplication.hide(_:)), "h"),
+            ("Quit Papercut", #selector(NSApplication.terminate(_:)), "q"),
         ]),
         submenu("File", [
             ("Print…", #selector(Host.printScript), "p"),

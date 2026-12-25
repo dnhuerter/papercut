@@ -66,7 +66,7 @@ def find_voices(p: Path, spoken: list[list[float]]) -> list[list]:
     """[[start, end, speaker], …] from speakers_worker.py."""
     setup, ffmpeg = whisper_setup(), audio.ffmpeg()
     if not setup or not ffmpeg:
-        raise RuntimeError("Recognising speakers needs Whisper and ffmpeg. Run 'Setup ScriptToPod.command' once.")
+        raise RuntimeError("Recognising speakers needs Whisper and ffmpeg. Run 'Setup Papercut.command' once.")
     with tempfile.TemporaryDirectory() as folder:
         plan, out = Path(folder) / "plan.json", Path(folder) / "out.json"
         write_json(plan, {"audio": str(p), "ffmpeg": ffmpeg, "out": str(out), "pieces": spoken})

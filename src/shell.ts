@@ -27,7 +27,7 @@ const readBar = () => `
 export const shell = () => `
 <header class="top">
   <div class="topLeft">
-    <span class="wordmark" title="Build ${__BUILD__}">script<i>to</i>pod</span>
+    <span class="wordmark" title="Build ${__BUILD__}">paper<i>cut</i></span>
   </div>
 </header>
 <div class="body">

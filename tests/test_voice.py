@@ -80,7 +80,7 @@ class NoVoice(Voice):
     program = None
 
     def test_a_missing_voice_is_explained(self):
-        with self.assertRaisesRegex(Refused, "Setup ScriptToPod.command"):
+        with self.assertRaisesRegex(Refused, "Setup Papercut.command"):
             self.speak()
 
 

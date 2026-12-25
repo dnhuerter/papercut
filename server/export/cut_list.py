@@ -12,7 +12,7 @@ from .wav import RATE
 def cut_list(result, srcs, lanes, events, texts) -> str:
     L = [
         f"{result['title']} - rough cut",
-        f"Exported {time.strftime('%Y-%m-%d %H:%M')} by ScriptToPod",
+        f"Exported {time.strftime('%Y-%m-%d %H:%M')} by Papercut",
         "",
         f"Length {hms(result['duration'])}  ·  48 kHz / 24-bit  ·  {len(result['tracks'])} track(s)  ·  "
         f"{result['clips']} clip(s)  ·  {result['gaps']} gap(s) for script text",

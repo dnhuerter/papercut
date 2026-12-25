@@ -1,4 +1,4 @@
-// Talks to the local ScriptToPod service when the app runs from it (http://127.0.0.1:8790).
+// Talks to the local Papercut service when the app runs from it (http://127.0.0.1:8790).
 // Opened as a plain file, the app still works for writing; recordings need the service.
 
 export interface Health {
@@ -8,7 +8,7 @@ export interface Health {
   ffmpeg: boolean;
   busy?: boolean; // a transcription, import or export is running
   roots: string[];
-  home?: string; // the ScriptToPod folder
+  home?: string; // the app's folder
 }
 
 /** Fast or accurate, and the Whisper model each one means on this computer. */

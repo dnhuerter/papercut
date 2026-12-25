@@ -46,4 +46,4 @@ else
   echo "Skipped: it needs Apple's command line tools (xcode-select --install), then run mac/build.sh."
 fi
 
-echo "Done. Start ScriptToPod with ScriptToPod.app, or in the browser with 'Start ScriptToPod.command'."
+echo "Done. Start Papercut with Papercut.app, or in the browser with 'Start Papercut.command'."

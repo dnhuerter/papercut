@@ -96,8 +96,8 @@ function showContent() {
 
 function showServiceHelp() {
   $("#srcCrumbs").innerHTML = `<span class="label">Recordings</span>`;
-  $("#srcBody").innerHTML = `<div class="srcEmpty"><h3>Start the ScriptToPod service</h3>
-    <p>Recordings are read straight from your folders. Double-click <b>Start ScriptToPod.command</b> in the ScriptToPod folder. The app then opens at 127.0.0.1:8790 with recordings available.</p></div>`;
+  $("#srcBody").innerHTML = `<div class="srcEmpty"><h3>Start the Papercut service</h3>
+    <p>Recordings are read straight from your folders. Double-click <b>Start Papercut.command</b> in the app's folder. The app then opens at 127.0.0.1:8790 with recordings available.</p></div>`;
 }
 
 function searchTranscripts() {
@@ -106,7 +106,7 @@ function searchTranscripts() {
 }
 
 async function importRecordings() {
-  if (!health) return toast("Start the ScriptToPod service to add recordings");
+  if (!health) return toast("Start the Papercut service to add recordings");
   await pickRecordings();
   toggleSources(true);
 }
