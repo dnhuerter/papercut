@@ -31,7 +31,11 @@ run(async () => {
     };
     look();
   });
-  const heard = () => p.evaluate(() => window.heard.splice(0));
+  const heard = () =>
+    p.evaluate(async () => {
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); // what just changed is noted with the next picture
+      return window.heard.splice(0);
+    });
 
   // 1. the whole script in order
   await p.click("#newScript");
