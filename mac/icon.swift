@@ -1,5 +1,5 @@
-// Draws the app icon from assets/logo.svg in every size the Mac asks for. Its colours are only in that file.
-// Run by build.sh: icon <logo.svg> <folder.iconset>
+// Draws the app icon in every size the Mac asks for. build.sh takes its shape and colour from assets/logo.svg.
+// Run by build.sh: icon <icon.svg> <folder.iconset>
 import AppKit
 
 let logo = NSImage(contentsOfFile: CommandLine.arguments[1])!

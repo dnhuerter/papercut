@@ -24,9 +24,13 @@ final class Host: NSObject, NSApplicationDelegate {
     private func makeWindow() {
         let settings = WKWebViewConfiguration()
         settings.mediaTypesRequiringUserActionForPlayback = []
-        // WebKit leaves window.print() to the app
-        let print = "window.print = () => webkit.messageHandlers.print.postMessage(null)"
-        settings.userContentController.addUserScript(WKUserScript(source: print, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // WebKit leaves window.print() to the app, and prints 1.25 instead of 1.333 pixels per point. Without
+        // the zoom the lines are wider than on screen, and the pages no longer end where the app shows it.
+        let print = """
+            window.print = () => webkit.messageHandlers.print.postMessage(null);
+            document.head.insertAdjacentHTML("beforeend", "<style>@media print { html { zoom: 0.9375 } }</style>");
+            """
+        settings.userContentController.addUserScript(WKUserScript(source: print, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         settings.userContentController.add(self, name: "print")
         view = WKWebView(frame: .zero, configuration: settings)
         view.navigationDelegate = self
@@ -84,10 +88,7 @@ final class Host: NSObject, NSApplicationDelegate {
     // ----- printing -----
     @objc func printScript() {
         let paper = NSPrintInfo.shared.copy() as! NSPrintInfo
-        paper.paperSize = NSSize(width: 595.28, height: 841.89)  // A4 and its margins, as in src/style/print.css
-        (paper.topMargin, paper.bottomMargin) = (66, 45)
-        (paper.leftMargin, paper.rightMargin) = (72, 72)
-        (paper.isHorizontallyCentered, paper.isVerticallyCentered) = (false, false)
+        paper.paperSize = NSSize(width: 595.28, height: 841.89)  // A4; the margins come from src/style/print.css
         let work = view.printOperation(with: paper)
         work.view?.frame = view.bounds  // without a size WebKit prints nothing
         work.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
