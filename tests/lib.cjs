@@ -32,12 +32,21 @@ const clips = (page) =>
     return found;
   });
 
-/** A small Word file for the import: the paragraphs and styles in Word's own XML. */
-async function word(paragraphs, styles = "") {
+const NAMESPACES = [
+  'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',
+  'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',
+  'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"',
+  'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"',
+  'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"',
+].join(" ");
+
+/** A small Word file for the import: the paragraphs and styles in Word's own XML, and other parts by their path. */
+async function word(paragraphs, styles = "", parts = {}) {
   const main = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const zip = new JSZip();
-  zip.file("word/document.xml", `<w:document xmlns:w="${main}"><w:body>${paragraphs}</w:body></w:document>`);
+  zip.file("word/document.xml", `<w:document ${NAMESPACES}><w:body>${paragraphs}</w:body></w:document>`);
   zip.file("word/styles.xml", `<w:styles xmlns:w="${main}">${styles}</w:styles>`);
+  for (const [path, content] of Object.entries(parts)) zip.file(path, content);
   return { name: "script.docx", mimeType: "application/octet-stream", buffer: await zip.generateAsync({ type: "nodebuffer" }) };
 }
 
@@ -51,4 +60,4 @@ function run(test) {
     });
 }
 
-module.exports = { ok, skip, openApp, clips, word, run };
+module.exports = { ok, skip, openApp, clips, word, NAMESPACES, run };

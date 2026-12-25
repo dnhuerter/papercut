@@ -10,6 +10,9 @@
   /* a page starts with a whole paragraph, or in the middle of one */
   .prose .pageSpace:not(span) { break-before: page; margin-top: 0; }
   .prose .pageSpace:not(span)::before { display: none; }
+  .prose tr.pageSpace { display: none; }
+  .prose tr.pageSpace + tr { break-before: page; }
+  .prose tr { break-inside: avoid; }
   span.pageSpace::before { display: block; float: none; height: 0; break-after: page; }
   .audioPill { print-color-adjust: exact; }
   .docTitle:empty, .audioPill .edge { display: none; }
