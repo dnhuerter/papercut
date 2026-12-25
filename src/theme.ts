@@ -1,4 +1,4 @@
-// The two looks: dark in copper, which is the default, and light in graphite. Their colours are in style/base.css.
+// The two looks: dark, which is the default, and light, both in the colours of avmapper. Their colours are in style/base.css.
 import { drawOverview } from "./recordings/overview";
 import { state } from "./script/session";
 import { save } from "./store";

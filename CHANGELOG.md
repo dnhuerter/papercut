@@ -11,11 +11,12 @@
 - Text after a page break in the middle of a paragraph keeps its look.
 
 **A dark and a light look**
-- Copper on dark is the new default. The half-filled circle at the bottom left switches to graphite on light
-  grey and back.
+- The colours of avmapper: light ink on black with red is the new default. The half-filled circle at the bottom
+  left switches to ink on paper, with a darker red, and back.
+- Errors carry an exclamation mark, so they stay apart from the red of the app.
 - The dark look lightens dark text colours so they stay readable. The script keeps its colours, and prints
   and PDFs are always on white.
-- The logo is "sp" in copper on black.
+- The logo is "sp" in red on black.
 
 **Table read**
 - Hear the whole script before anything is recorded: an AI voice reads the host lines, the clips play in
