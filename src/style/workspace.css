@@ -26,11 +26,12 @@
 .colorA { position: relative; font: var(--heavy) 15px var(--sans); line-height: 1; padding-bottom: 3px; }
 .colorBar { position: absolute; left: -2px; right: -2px; bottom: -2px; height: 3px; border-radius: 2px; background: var(--ink); }
 
-/* ---------- corner controls: small square buttons on the background ---------- */
-.workspace { position: relative; }
-.cornerCol { position: absolute; bottom: 20px; z-index: 6; display: flex; flex-direction: column; gap: 8px; width: 32px; }
-.cornerCol.left { left: 20px; }
-.cornerCol.right { right: 20px; }
+/* ---------- corner controls: small square buttons at both edges of the window ---------- */
+/* They never move: the panels slide out from under them. */
+.cornerCol {
+  position: relative; z-index: 6; flex: none; width: var(--rail); padding-bottom: 20px; background: var(--surface);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px;
+}
 .corner {
   position: relative; box-sizing: border-box; width: 32px; height: 32px; padding: 0;
   display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -43,9 +44,10 @@
 .corner .aa { font: var(--regular) 14px/1 var(--sans); letter-spacing: -0.04em; }
 .corner::after {
   content: attr(data-label); position: absolute; top: 50%; transform: translateY(-50%);
+  padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); /* readable on an open panel */
   font: var(--regular) 12px/1.4 var(--sans); color: var(--ink-2); white-space: nowrap;
   opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
 }
 .cornerCol.left .corner::after { left: calc(100% + 10px); }
 .cornerCol.right .corner::after { right: calc(100% + 10px); }
-.corner:hover::after, .corner:focus-visible::after { opacity: 0.85; transition-duration: 0s; }
+.corner:hover::after, .corner:focus-visible::after { opacity: 1; transition-duration: 0s; }

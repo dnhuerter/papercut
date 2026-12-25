@@ -93,7 +93,8 @@ run(async () => {
   await resize(900);
   const column = await p.locator("#scroller").boundingBox();
   const sheet = await p.locator(".sheet").nth(3).boundingBox();
-  ok("the column follows the window at once", column.width === 900 - 280, String(column.width));
+  // the window without the scripts and the buttons at both edges
+  ok("the column follows the window at once", column.width === 900 - 280 - 2 * 48, String(column.width));
   ok("a narrow window makes the pages smaller", sheet.width < 640 && sheet.x >= column.x && sheet.x + sheet.width <= column.x + column.width);
   ok("page breaks stay where they are", (await pages()) === count && (await firstLetters()) === letters);
   ok("the same page stays in view", Math.abs(sheet.y - column.y) < 60, String(sheet.y - column.y));

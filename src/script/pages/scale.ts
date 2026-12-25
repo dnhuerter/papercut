@@ -3,7 +3,7 @@
 import { $, scaleOf } from "../../util";
 import { PAPER } from "./model";
 
-const SMALLEST = 0.5; // below that the text can't be read, so the column scrolls sideways
+const SMALLEST = 0.45; // below that the text can't be read, so the column scrolls sideways
 
 /** Fits the pages into the column and keeps the text at the top of the window in place. */
 export function fitPage(page: HTMLElement) {

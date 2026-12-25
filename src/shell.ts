@@ -14,6 +14,23 @@ export const shell = () => `
   </div>
 </header>
 <div class="body">
+  <!-- Corner controls: small buttons at both edges of the window. The panels open beside them. Left = script and text, right = audio.
+       New tools are added as another .corner button in the matching column. -->
+  <div class="cornerCol left" role="group" aria-label="Script actions">
+    <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(32)}</button>
+    <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${icon("download", 18)}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
+    <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true"><span class="aa">Aa</span></button>
+    <button class="corner" id="rolesBtn" data-label="Who speaks: host, quotes and guesses to check" aria-label="Show or hide who speaks" aria-pressed="true">${icon("speakers", 18)}<span id="rolesOpen"></span></button>
+    <div class="menuWrap">
+      <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
+      <div class="menu up" id="exportMenu" role="menu" hidden>
+        <button role="menuitem" data-export="print">${icon("download", 16)}Print or save as PDF (⌘P)</button>
+        <button role="menuitem" data-export="html">${icon("download", 16)}Script for Word (.html)</button>
+        <button role="menuitem" data-export="txt">${icon("download", 16)}Plain text (.txt)</button>
+        <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
+      </div>
+    </div>
+  </div>
   <aside class="sidebar" id="sidebar">
     <div class="sideHead">
       <span class="label"><span id="scriptCount">0</span>&nbsp; Scripts</span>
@@ -28,28 +45,6 @@ export const shell = () => `
     <ol class="outline" id="outline"></ol>
   </aside>
   <main class="workspace" id="workspace">
-    <!-- Corner controls: small round buttons on the background. Left = script and text, right = audio.
-         New tools are added as another .corner button in the matching column. -->
-    <div class="cornerCol left" role="group" aria-label="Script actions">
-      <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(32)}</button>
-      <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${icon("download", 18)}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
-      <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true"><span class="aa">Aa</span></button>
-      <button class="corner" id="rolesBtn" data-label="Who speaks: host, quotes and guesses to check" aria-label="Show or hide who speaks" aria-pressed="true">${icon("speakers", 18)}<span id="rolesOpen"></span></button>
-      <div class="menuWrap">
-        <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
-        <div class="menu up" id="exportMenu" role="menu" hidden>
-          <button role="menuitem" data-export="print">${icon("download", 16)}Print or save as PDF (⌘P)</button>
-          <button role="menuitem" data-export="html">${icon("download", 16)}Script for Word (.html)</button>
-          <button role="menuitem" data-export="txt">${icon("download", 16)}Plain text (.txt)</button>
-          <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
-        </div>
-      </div>
-    </div>
-    <div class="cornerCol right" role="group" aria-label="Audio actions">
-      <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon("wave", 18)}</button>
-      <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon("search", 18)}</button>
-      <button class="corner" id="addRecBtn" data-label="Open folder or files…" aria-label="Open folder or files">${icon("folderPlus", 18)}</button>
-    </div>
     <div class="formatbar" id="formatbar" role="toolbar" aria-label="Formatting">
       <div class="group">
         <button class="iconBtn" data-cmd="undo" title="Undo (⌘Z)" aria-label="Undo">${icon("undo")}</button>
@@ -102,6 +97,11 @@ export const shell = () => `
     </div>
   </main>
   <aside class="sources" id="sources" aria-label="Recordings"></aside>
+  <div class="cornerCol right" role="group" aria-label="Audio actions">
+    <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon("wave", 18)}</button>
+    <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon("search", 18)}</button>
+    <button class="corner" id="addRecBtn" data-label="Open folder or files…" aria-label="Open folder or files">${icon("folderPlus", 18)}</button>
+  </div>
 </div>
 <div class="dropOverlay" id="dropOverlay" hidden><div>Drop to import script</div></div>
 <div class="toast" id="toast" hidden></div>
