@@ -6,7 +6,7 @@ import { toast } from "../ui";
 import { $ } from "../util";
 import { addMarker } from "./chapters";
 import { audio, go, open, saveView, view } from "./context";
-import { initCrumbs } from "./crumbs";
+import { crumbsHtml, initCrumbs } from "./crumbs";
 import { openFolder, pickRecordings } from "./folder";
 import { drawOverview } from "./overview";
 import { initAudio, seek, togglePlay } from "./player";
@@ -25,7 +25,7 @@ export function initSources() {
     <div class="resizer" id="srcResize" role="separator" aria-label="Resize recordings panel" aria-orientation="vertical"></div>
     <div class="srcInner">
       <header class="srcHead">
-        <div class="crumbs" id="srcCrumbs"></div>
+        ${crumbsHtml()}
         <div class="srcHeadActions">
           <button class="iconBtn" id="srcFull" title="Full view (⇧⌘J)" aria-label="Toggle full view">${icon("expand")}</button>
           <button class="iconBtn" id="srcClose" title="Close (⌘J)" aria-label="Close recordings">${icon("close")}</button>
