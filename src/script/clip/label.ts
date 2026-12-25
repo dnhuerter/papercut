@@ -19,11 +19,15 @@ interface Paragraph {
 }
 
 export function renderLabel(label: HTMLElement, clip: ClipAttrs, words: Word[], onCut: (cut: number) => void) {
+  const shown = matchingWords(clip, words);
+  label.replaceChildren(...(shown ? spokenWords(shown, onCut) : plainText(clip.text)));
+}
+
+/** The words of the clip in the transcript. Null when a corrected or imported text says something else, which is shown as it is. */
+export function matchingWords(clip: ClipAttrs, words: Word[]): ShownWord[] | null {
   const kept = parts(clip);
   const shown = words.map((w, index) => ({ ...w, index, part: partOf(w, kept) })).filter((w) => w.part >= 0);
-  // A corrected or imported text that says something else than the transcript is shown as it is.
-  const matches = shown.length && bare(shown.map((w) => w.word).join("")) === bare(clip.text);
-  label.replaceChildren(...(matches ? spokenWords(shown, onCut) : plainText(clip.text)));
+  return shown.length && bare(shown.map((w) => w.word).join("")) === bare(clip.text) ? shown : null;
 }
 
 /** The clip's own speaker, or the one speaker of all its words. */
@@ -52,7 +56,7 @@ function spokenWords(shown: ShownWord[], onCut: (cut: number) => void) {
   return nodes;
 }
 
-function paragraphs(shown: ShownWord[]) {
+export function paragraphs(shown: ShownWord[]) {
   const found: Paragraph[] = [];
   let lastTime = Number.NEGATIVE_INFINITY;
   shown.forEach((word, i) => {

@@ -1,13 +1,11 @@
 // Files in and out of the script: import by button or drop, export from the menu.
 import { health } from "../api";
 import { closeMenus, toast, toggleMenu } from "../ui";
-import { $, esc, message } from "../util";
+import { $, message } from "../util";
 import { importFile } from "./import";
 import { exportRoughCut } from "./roughcut";
-import { active, editor, newScript } from "./session";
-
-const EXPORT_STYLE =
-  "p, li { white-space: pre-wrap } table { border-collapse: collapse } td, th { border: 1px solid #999; padding: 4px 8px; vertical-align: top }";
+import { active, editor, newScript, UNTITLED } from "./session";
+import { toWord } from "./toWord/export";
 
 export function initFiles() {
   for (const id of ["#importInput", "#emptyImport"])
@@ -62,7 +60,7 @@ function initFileDrop() {
   });
 }
 
-function exportScript(kind: string) {
+async function exportScript(kind: string) {
   const s = active();
   closeMenus();
   if (!s) return;
@@ -71,17 +69,19 @@ function exportScript(kind: string) {
   else if (kind === "aaf") {
     if (health) exportRoughCut(s.title, editor);
     else toast("Start the Papercut service to export audio");
-  } else if (kind === "html") {
-    const title = esc(s.title);
-    const text = editor.getHTML().replaceAll("break-before: page", "page-break-before: always"); // the older name, for Word
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${EXPORT_STYLE}</style></head><body><h1>${title}</h1>${text}</body></html>`;
-    download(`${name}.html`, html, "text/html");
-  } else download(`${name}.txt`, `${s.title}\n\n${editor.getText({ blockSeparator: "\n\n" })}\n`, "text/plain");
+  } else if (kind === "docx") {
+    try {
+      download(`${name}.docx`, await toWord(s, s.title === UNTITLED ? "" : s.title, editor.getJSON(), editor.schema));
+    } catch (e) {
+      toast(`The Word document could not be written: ${message(e)}`);
+      throw e; // for the console: it is a mistake in the app
+    }
+  } else download(`${name}.txt`, new Blob([`${s.title}\n\n${editor.getText({ blockSeparator: "\n\n" })}\n`], { type: "text/plain;charset=utf-8" }));
 }
 
-function download(name: string, data: string, type: string) {
+function download(name: string, file: Blob) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([data], { type: `${type};charset=utf-8` }));
+  a.href = URL.createObjectURL(file);
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

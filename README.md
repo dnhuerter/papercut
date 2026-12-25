@@ -35,7 +35,10 @@ long before the real mix.
 - Tab and ⇧Tab in text and lists. Page breaks and tabs from Word files are kept.
 - Outline, comments, folders, word count and an estimated running time (150 words per minute).
 - A dark look, and a light one on paper (the half-filled circle at the bottom left). Prints and PDFs are always on white.
-- A collapsible formatting bar (⌥⌘F) and export as `.html` (opens in Word) or `.txt`.
+- A collapsible formatting bar (⌥⌘F) and export as `.txt`.
+- **Export as a Word document** (`.docx`) with fonts, colours, lists, tables, pictures, headers, footers, page breaks
+  and comments. Every clip is in it as a marked block: who speaks, the words, the recording and the times. A short
+  clip in the middle of a sentence stays in its line.
 
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
   play in between, always marked as "AI voice". Guesses are never read, the bar counts what is left out.

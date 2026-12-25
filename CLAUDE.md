@@ -28,6 +28,11 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/word/import.ts` | Word files: marks what mammoth would lose, converts, puts it back |
 | `src/script/word/file.ts` | The XML inside a Word file and its styles |
 | `src/script/word/looks.ts`, `fonts.ts`, `tables.ts`, `pictures.ts`, `running.ts` | One file per thing that is marked and put back; `running.ts` reads headers and footers |
+| `src/script/toWord/export.ts` | The script as a Word document: puts the parts below together |
+| `src/script/toWord/clips.ts` | Every rule for how a clip stands in the document, as pure functions |
+| `src/script/toWord/blocks.ts`, `tables.ts`, `inline.ts`, `looks.ts` | Paragraphs and lists; tables; what stands in a line; fonts and colours |
+| `src/script/toWord/edges.ts`, `comments.ts`, `styles.ts` | Headers and footers; comments; the styles and numbering of the document |
+| `src/script/toWord/xml.ts`, `parts.ts` | Writes elements; the files, links and pictures inside the Word file |
 | `src/script/table.ts`, `picture.ts`, `indent.ts` | Tables, pictures and indents in the editor |
 | `src/script/roles/recognise.ts` | Who speaks each line: the order of the clues. Every guess carries a `why` that names its rule |
 | `src/script/roles/label.ts`, `names.ts`, `looks.ts`, `style.ts` | One file per clue, as pure functions |

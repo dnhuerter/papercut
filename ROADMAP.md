@@ -19,6 +19,7 @@ Status: December 2026. Order reflects priority.
 - Who speaks each line of a script, host or recording: from labels, look, transcripts and style, with one-click correction.
 - Table read: the host lines with a local AI voice (German), in order with the clips.
 - Import from Word with fonts and sizes, tables, pictures, headers and footers.
+- Export as a Word document, with every clip as a marked quote.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.
 
 ## Next
@@ -28,11 +29,11 @@ rules in [CLAUDE.md](CLAUDE.md).
 1. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
    export. Note everything that gets in the way.
 
-2. **Export as a Word document.** A real `.docx` with everything the script holds: text, looks, tables, pictures,
-   headers and footers, and the comments. Checked in Word, Pages and Google Docs.
-3. **The rest of the import from Word.** Comments, suggested changes, hanging indents, line spacing, "page break
-   before", superscript and subscript, small caps, bold and italics that come from a style, letters in numbered
-   lists. Table rows higher than a page.
+2. **Try the Word export in Word, Pages and Google Docs** with a real script. So far it is checked with LibreOffice
+   and against the rules of the file format.
+3. **The rest of the import from Word.** Comments, suggested changes, hanging indents, line spacing,
+   superscript and subscript, small caps, bold and italics that come from a style, letters and first numbers in
+   numbered lists. Table rows higher than a page.
 
 ## Later
 - **Keep the original Word file.** Export writes only the changed paragraphs back into the file that was

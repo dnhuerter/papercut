@@ -1,5 +1,6 @@
 // The layout of a script from Word: fonts and sizes, tables, pictures, headers and footers, on screen and on paper.
 const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
 const zlib = require("node:zlib");
 const { ok, openApp, word, NAMESPACES, run } = require("./lib.cjs");
 
@@ -205,6 +206,14 @@ run(async () => {
   same("the header with its three places", await sides(2, "header"), "Harbour <b>|Episode 1|Draft");
   same("page numbers in the footer", [await sides(1, "footer"), await sides(2, "footer")].join(), "||Page 1 of 2,||Page 2 of 2");
   ok("the first page has its own header", (await p.locator(".sheet").first().locator(".header img").count()) === 1);
+  const before = [await sides(2, "header"), await sides(2, "footer")].join();
+  await p.click("#exportBtn");
+  const [file] = await Promise.all([p.waitForEvent("download"), p.click('[data-export="docx"]')]);
+  await p.setInputFiles("#importInput", { name: "again.docx", mimeType: "", buffer: fs.readFileSync(await file.path()) });
+  await p.waitForFunction((n) => document.querySelectorAll(".treeItem").length === n, ++scripts);
+  await p.waitForTimeout(150);
+  same("header and footer survive export and import", [await sides(2, "header"), await sides(2, "footer")].join(), before);
+  ok("so does the header of the first page", (await p.locator(".sheet").first().locator(".header img").count()) === 1);
   ok("the page is numbered once", (await p.locator(".sheet .label").count()) === 0);
   const paper = await printed();
   ok(

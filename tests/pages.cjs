@@ -1,6 +1,7 @@
 // Writing on pages: where pages end on screen and in print, page breaks by hand, Tab and lists,
 // the keys across a page break, and page breaks from Word.
 const fs = require("node:fs");
+const JSZip = require("jszip");
 const { ok, openApp, run } = require("./lib.cjs");
 const SOURCE = `${process.env.REC}/Interviews/Interview_Jonas_Reed.wav`;
 
@@ -203,8 +204,8 @@ run(async () => {
     "page breaks and tabs from Word",
     `<p>${cambria("Host\tHello")}</p><p break>${cambria("After")}</p><p>${cambria("First")}</p><p break>${cambria("second")}</p>`,
   );
-  const [file] = await Promise.all([p.waitForEvent("download"), p.click("#exportBtn").then(() => p.click('[data-export="html"]'))]);
-  const exported = fs.readFileSync(await file.path(), "utf8");
-  ok("page breaks in the export for Word", exported.split("page-break-before: always").length === 3);
+  const [file] = await Promise.all([p.waitForEvent("download"), p.click("#exportBtn").then(() => p.click('[data-export="docx"]'))]);
+  const exported = await (await JSZip.loadAsync(fs.readFileSync(await file.path()))).file("word/document.xml").async("string");
+  ok("page breaks in the export for Word", exported.split("<w:pageBreakBefore/>").length === 3);
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

@@ -2,7 +2,7 @@
 // page breaks, tabs, the look of the text, tables, pictures, headers and footers.
 import mammoth from "mammoth";
 import type { Running } from "../pages/running";
-import { child, openWord, readXml, relationshipsOf, type WordFile } from "./file";
+import { all, child, create, first, openWord, readXml, relationshipsOf, setValue, value, type WordFile } from "./file";
 import { applyLooks, lookStyles, markLooks } from "./looks";
 import { applyPictures, markPictures } from "./pictures";
 import { readRunning } from "./running";
@@ -35,18 +35,31 @@ export async function wordToHtml(file: File): Promise<{ html: string; running: R
 
 /** One part of the file as HTML. mammoth only reads the document itself, so the part takes its place. */
 async function convert(part: Document, links: Document, word: WordFile) {
+  for (const paragraph of all(part, "p")) markPageBreak(paragraph, word);
   const [looks, tables, pictures] = [markLooks(part, word), markTables(part), markPictures(part)];
   const write = (path: string, xml: Document) => word.zip.file(path, new XMLSerializer().serializeToString(xml));
   write(DOCUMENT, part);
   write(relationshipsOf(DOCUMENT), links);
   const arrayBuffer = await word.zip.generateAsync({ type: "arraybuffer" });
   const styleMap = [...STYLES, ...lookStyles(looks), ...tableStyles(tables)];
-  const { value } = await mammoth.convertToHtml({ arrayBuffer }, { styleMap });
-  const { body } = new DOMParser().parseFromString(value.replaceAll(PAGE_BREAK, PAGE_MARK), "text/html");
+  const { value: html } = await mammoth.convertToHtml({ arrayBuffer }, { styleMap });
+  const { body } = new DOMParser().parseFromString(html.replaceAll(PAGE_BREAK, PAGE_MARK), "text/html");
   applyLooks(body, looks);
   applyTables(body, tables);
   await applyPictures(body, pictures);
   return body;
+}
+
+/** "Page break before" becomes a break at the start of the paragraph, which mammoth knows. */
+function markPageBreak(paragraph: Element, { styles }: WordFile) {
+  const settings = child(paragraph, "pPr");
+  const setting = first([settings, ...styles.ofParagraph(settings).map((s) => child(s, "pPr"))], "pageBreakBefore");
+  if (!setting || /^(0|false|off)$/.test(value(setting))) return;
+  const [run, mark] = [create(paragraph, "r"), create(paragraph, "br")];
+  setValue(mark, "page", "type");
+  run.append(mark);
+  if (settings) settings.after(run);
+  else paragraph.prepend(run);
 }
 
 /** A header or footer with the frame of a document around it. */

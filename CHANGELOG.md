@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Export as a Word document**
+- A real `.docx` with headings, fonts, sizes, colours, lists, tables, pictures, headers and footers, page breaks
+  and comments. It replaces the `.html` export.
+- Clips are set apart in the document and marked as "O-Ton" (in English scripts "Clip") with the speaker, the words, the
+  recording and the times. A short clip in the middle of a sentence stays in its line, with a tint.
+- "Page break before" from Word files is kept on import, too.
+
 **Finding your way in the recordings**
 - The path at the top stays readable in deep folders: what has no room moves into a "…" menu with the folders above.
 - A back button leads one step up, from a recording to its folder and on. The row you came from is marked.

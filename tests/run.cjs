@@ -23,6 +23,7 @@ const TESTS = [
   "speed.cjs",
   "theme.cjs",
   "word.cjs",
+  "word-export.cjs",
   "word-layout.cjs",
   "writing.cjs",
 ];
