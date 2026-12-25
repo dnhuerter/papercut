@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Buttons that stay put**
+- The buttons on the left and right keep their place at the edge of the window. The scripts and the
+  recordings open beside them.
+
 **Who speaks**
 - The margin shows for every line of a script whether the host says it, someone in a recording, or nobody
   (headings, music, directions). Labels, names, colour, bold and side decide, then the style of the words.

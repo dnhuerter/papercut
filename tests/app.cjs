@@ -68,8 +68,26 @@ run(async () => {
   ok("plain text export", /\.txt$/.test(file.suggestedFilename()), file.suggestedFilename());
 
   // browsing recordings
+  /** Where the buttons at both edges are, once the panels stand still. */
+  const buttons = async () => {
+    await p.waitForTimeout(400);
+    return p.$$eval(".corner", (all) => all.map((b) => `${b.getBoundingClientRect().x},${b.getBoundingClientRect().y}`).join(" "));
+  };
+  const bothClosed = await p.click("#sidebarBtn").then(buttons);
   await p.keyboard.press("Control+j");
   ok("recordings panel opens", await has("srcOpen"));
+  const recordingsOpen = await buttons();
+  const bothOpen = await p.click("#sidebarBtn").then(buttons);
+  ok("buttons stay in place when the panels open", recordingsOpen === bothClosed && bothOpen === bothClosed, `${bothClosed} / ${bothOpen}`);
+  const covered = await p.$$eval(
+    ".corner",
+    (all) =>
+      all.filter((b) => {
+        const box = b.getBoundingClientRect();
+        return !b.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      }).length,
+  );
+  ok("open panels leave the buttons free", covered === 0);
   await p.click(`tr[data-dir="${REC}"]`);
   await until("folder shows its transcripts", () => /2 of 3 transcribed/.test(document.querySelector("#queueInfo")?.textContent || ""));
   await p.click("#pinBtn");
