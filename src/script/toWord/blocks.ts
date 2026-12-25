@@ -10,6 +10,7 @@ interface Place {
   style?: string;
   left: number; // twips
   list?: { id: number; level: number };
+  inTable?: boolean;
   numbered?: boolean; // the first paragraph of a list entry has the number
 }
 interface Settings {
@@ -24,6 +25,11 @@ interface Settings {
 const START: Place = { left: 0 };
 const ALIGN: Record<string, string> = { center: "center", right: "right", justify: "both" };
 
+/** A thin empty line below tables and between clips. Without it Word makes one table of two, and one block of two clips. */
+const GAP = el("p", {}, el("pPr", {}, el("spacing", { before: 0, after: 0, line: 120, lineRule: "exact" })));
+const joins = (above: Node, below: Node) => above.type === "table" || (hasClipAt(above, -1) && hasClipAt(below, 0));
+const hasClipAt = ({ type, content = [] }: Node, end: 0 | -1) => type === "paragraph" && "clip" in pieces(content).at(end)!;
+
 export class Blocks {
   readonly lists: List[] = [];
 
@@ -32,7 +38,7 @@ export class Blocks {
   write(nodes: Node[], place: Place = START): string {
     return nodes
       .map((node, i) => {
-        const gap = node.type === "table" && nodes[i - 1]?.type === "table" ? el("p") : ""; // Word would join the two
+        const gap = i && joins(nodes[i - 1], node) ? GAP : "";
         return gap + this.block(node, i ? { ...place, numbered: false } : place);
       })
       .join("");
@@ -52,7 +58,7 @@ export class Blocks {
       case "horizontalRule":
         return paragraph({ place, border: el("bottom", { val: "single", sz: 6, space: 1, color: "D1D1D6" }) }, "");
       case "table":
-        return table(node, (content) => this.write(content));
+        return table(node, (content) => this.write(content, { left: 0, inTable: true }));
       default:
         return this.write(node.content ?? [], place);
     }
@@ -68,9 +74,9 @@ export class Blocks {
 
   private paragraph({ attrs, content = [] }: Node, place: Place) {
     return pieces(content)
-      .map((piece, i) => {
+      .map((piece, i, all) => {
         const here = { place: i ? { ...place, numbered: false } : place, pageBreak: !i && attrs?.pageBreak };
-        if ("clip" in piece) return this.clip(piece, here);
+        if ("clip" in piece) return (i && "clip" in all[i - 1] ? GAP : "") + this.clip(piece, here);
         return paragraph({ ...here, indent: attrs?.indent, align: attrs?.textAlign }, inline(piece.text, this.context));
       })
       .join("");
@@ -103,6 +109,7 @@ export function paragraph({ style, place, pageBreak, indent = 0, align, border }
     pageBreak ? el("pageBreakBefore") : "",
     isNumbered ? el("numPr", {}, val("ilvl", place.list!.level), val("numId", place.list!.id)) : "",
     border ? el("pBdr", {}, border) : "",
+    place.inTable ? el("spacing", { after: 0 }) : "",
     left && !(isNumbered && !indent) ? el("ind", { left, hanging: isNumbered ? listIndent(0).hanging : undefined }) : "",
     val("jc", ALIGN[align ?? ""]),
   ].join("");

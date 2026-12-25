@@ -2,7 +2,7 @@
 import { PAGE, PAGES } from "../pages/running";
 import { type ClipText, quoted } from "./clips";
 import type { Comments } from "./comments";
-import { type Font, textSettings } from "./looks";
+import { type Font, textSettings, webAddress } from "./looks";
 import type { Links, Picture } from "./parts";
 import { CLIP } from "./styles";
 import { el, type Node, text, val } from "./xml";
@@ -64,10 +64,9 @@ const field = (code: string, settings: string) =>
   run(settings, words("1")) +
   run(settings, el("fldChar", { fldCharType: "end" }));
 
-/** Links inside of the document, such as those of imported footnotes, stay text: their targets are not kept. */
 function linked(node: Node, xml: string, { links }: Context) {
-  const href: string | undefined = node.marks?.find((m) => m.type === "link")?.attrs?.href;
-  return href && /^(https?|mailto):/i.test(href) ? el("hyperlink", { "r:id": links.add("hyperlink", href, true) }, xml) : xml;
+  const href = webAddress(node);
+  return href ? el("hyperlink", { "r:id": links.add("hyperlink", href, true) }, xml) : xml;
 }
 
 let drawings = 0; // every drawing needs its own number

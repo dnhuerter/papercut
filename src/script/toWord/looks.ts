@@ -18,6 +18,12 @@ const FAMILIES: Record<string, string> = { serif: "roman", monospace: "modern" }
 type TextStyle = { color?: string; backgroundColor?: string; fontFamily?: string; fontSize?: string };
 const styleOf = (node: Node) => (node.marks?.find((m) => m.type === "textStyle")?.attrs ?? {}) as TextStyle;
 
+/** Links inside of the document, such as those of imported footnotes, stay text: their targets are not kept. */
+export function webAddress(node: Node): string | undefined {
+  const href = node.marks?.find((m) => m.type === "link")?.attrs?.href;
+  return /^(https?|mailto):/i.test(href ?? "") ? href : undefined;
+}
+
 /** `"Courier New", monospace` is Courier New. */
 const fontName = (css: string | null | undefined) => css?.split(",")[0].replace(/["']/g, "").trim() || undefined;
 
@@ -29,10 +35,11 @@ function points(css: string | null | undefined) {
 /** The settings of a piece of text. What is the same as in the whole document is left out. The order is Word's. */
 export function textSettings(node: Node, base: Font, inHeading = false) {
   const has = (type: string) => !!node.marks?.some((m) => m.type === type);
+  const isLink = !!webAddress(node);
   const { color, backgroundColor, fontFamily, fontSize } = styleOf(node);
   const [font, size] = [fontName(fontFamily), points(fontSize)];
   const settings = [
-    has("link") ? val("rStyle", "Hyperlink") : "",
+    isLink ? val("rStyle", "Hyperlink") : "",
     font && font !== base.name ? fonts(font) : "",
     has("bold") ? el("b") : "",
     has("italic") ? el("i") : "",
@@ -40,7 +47,7 @@ export function textSettings(node: Node, base: Font, inHeading = false) {
     val("color", hex(color)),
     size && (inHeading || size !== base.size) ? sizes(size) : "",
     background(backgroundColor),
-    has("underline") && !has("link") ? val("u", "single") : "",
+    has("underline") && !isLink ? val("u", "single") : "",
     shading(backgroundColor),
   ].join("");
   return settings && el("rPr", {}, settings);

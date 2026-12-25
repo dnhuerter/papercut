@@ -72,21 +72,17 @@ const bar = (color: string, space: number) => el("left", { val: "single", sz: 18
 const tint = el("shd", { val: "clear", color: "auto", fill: TINT });
 
 /**
- * A clip is a tinted block with a bar on its left: who, what, and from where. Word joins neighbours with the same
- * border into one block, together with the space between them. So the colour of the label's bar differs by a hair,
- * and two clips in a row stay two blocks.
+ * A clip is a tinted block with a bar on its left: who, what, and from where. Word draws paragraphs with the same
+ * borders and indents as one block. The lines above and below have the colour of the block, so they are its padding.
  */
 function clipStyles(small: string) {
-  const block = (color: string, before: number, after: number, more = "") =>
-    more + el("pBdr", {}, bar(color, 10)) + tint + spacing(before, after) + el("ind", { left: 260, right: 120 });
+  const padding = (side: string) => el(side, { val: "single", sz: 4, space: 5, color: TINT });
+  const box = el("pBdr", {}, padding("top"), bar(ACCENT, 10), padding("bottom")) + tint;
+  const block = (before: number, after: number) => box + spacing(before, after) + el("ind", { left: 260, right: 120 });
   return [
-    style(CLIP.label, "Clip Label", {
-      paragraph: block("BE2617", 200, 0, el("keepNext")),
-      text: bold + val("color", ACCENT) + small,
-      next: CLIP.text,
-    }),
-    style(CLIP.text, "Clip Text", { paragraph: block(ACCENT, 0, 0) }),
-    style(CLIP.source, "Clip Source", { paragraph: block(ACCENT, 0, 240), text: val("color", GREY) + small, next: "Normal" }),
+    style(CLIP.label, "Clip Label", { paragraph: el("keepNext") + block(200, 0), text: bold + val("color", ACCENT) + small, next: CLIP.text }),
+    style(CLIP.text, "Clip Text", { paragraph: block(0, 0) }),
+    style(CLIP.source, "Clip Source", { paragraph: block(0, 280), text: val("color", GREY) + small, next: "Normal" }),
     style(CLIP.inline, "Clip Inline", { type: "character", text: tint }),
   ];
 }
