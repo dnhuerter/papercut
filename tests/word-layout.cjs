@@ -1,4 +1,5 @@
 // The layout of a script from Word: fonts and sizes, tables, pictures, headers and footers, on screen and on paper.
+const { execFileSync } = require("node:child_process");
 const zlib = require("node:zlib");
 const { ok, openApp, word, NAMESPACES, run } = require("./lib.cjs");
 
@@ -56,6 +57,12 @@ run(async () => {
   const same = (name, found, wanted) => ok(name, found === wanted, found === wanted ? "" : `wanted ${wanted}, found ${found}`);
   const pdf = async () => (await p.pdf({ preferCSSPageSize: true })).toString("latin1");
   const pdfPages = async () => (await pdf()).match(/\/Type\s*\/Page\b/g).length;
+
+  /** The words on every page of the PDF. */
+  const printed = async () => {
+    const input = await p.pdf({ preferCSSPageSize: true });
+    return execFileSync("pdftotext", ["-layout", "-", "-"], { input, encoding: "utf8" }).split("\f").slice(0, -1);
+  };
 
   // 1. fonts and sizes: from the text, its style, the document, and the theme
   const defaults =
@@ -196,22 +203,31 @@ run(async () => {
   same("page numbers in the footer", [await sides(1, "footer"), await sides(2, "footer")].join(), "||Page 1 of 2,||Page 2 of 2");
   ok("the first page has its own header", (await p.locator(".sheet").first().locator(".header img").count()) === 1);
   ok("the page is numbered once", (await p.locator(".sheet .label").count()) === 0);
-  const rules = await p.textContent("#runningPrint");
+  const paper = await printed();
   ok(
     "print has them, too",
-    rules.includes('"Harbour \\3c b>"') &&
-      rules.includes("color: rgb(192, 0, 0)") &&
-      rules.includes('"Page " counter(page) " of " counter(pages)') &&
-      (await pdfPages()) === 2,
-    rules.slice(0, 300),
+    paper.length === 2 && paper[0].includes("Page 1 of 2") && /Harbour <b>\s+Episode 1\s+Draft[\s\S]*two[\s\S]*Page 2 of 2/.test(paper[1]),
+    paper.join(" / "),
   );
   await p.click("#newScript");
   await p.waitForTimeout(100);
-  ok("another script has none of it", (await p.locator(".running").count()) === 0 && (await p.textContent("#runningPrint")) === "");
+  ok("another script has none of it", (await p.locator(".running").count()) === 0);
   await p.waitForTimeout(700);
   await p.reload();
   await p.locator(".treeItem", { hasText: "script" }).nth(1).click();
   await p.waitForSelector(".running.footer");
   ok("they are saved with the script", (await sides(2, "footer")).endsWith("Page 2 of 2"));
+  const long = Array.from({ length: 60 }, (_, i) => paragraph(text(`Line ${i} ${"and some more words ".repeat(i % 23)}`))).join("");
+  const rows = table([9000], ...Array.from({ length: 50 }, (_, i) => cell(`Row ${i} ${"of the table ".repeat(i % 9)}`)));
+  scripts = await p.locator(".treeItem").count();
+  await open(long + rows + long + section.replace("<w:titlePg/>", ""), "", running);
+  const count = await p.locator(".sheet").count();
+  const everyPage = await printed();
+  const wrong = everyPage.filter((page, i) => !new RegExp(`^\\s*Harbour <b>[\\s\\S]*Page ${i + 1} of ${count}\\s*$`).test(page));
+  ok(
+    "print has them at the top and bottom of every page",
+    everyPage.length === count && !wrong.length,
+    `${count} pages, ${everyPage.length} in print. ${wrong[0] ?? ""}`,
+  );
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

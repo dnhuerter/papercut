@@ -213,7 +213,7 @@ npm run test:e2e pills.cjs   # only one of them
 npm run lint        # Biome and ruff (pip install ruff); npm run format fixes what it can
 ```
 
-The browser tests need ffmpeg and a Playwright Chromium (`npx playwright install chromium`); the import
+The browser tests need ffmpeg, poppler (`pdftotext`) and a Playwright Chromium (`npx playwright install chromium`); the import
 checks also need `yt-dlp` and are skipped without it.
 They never touch your scripts or exports. A map of the modules and the rules for
 new code are in [CLAUDE.md](CLAUDE.md). Without `pyaaf2` the AAF check is skipped.

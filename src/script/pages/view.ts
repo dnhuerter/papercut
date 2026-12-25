@@ -6,8 +6,7 @@ import { type Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view
 import { $ } from "../../util";
 import { measure } from "./measure";
 import { type PageStart, paginate, type Sheet } from "./model";
-import { currentRunning, edgesOf, hasNumber, onRunning } from "./running";
-import { printRules } from "./runningPrint";
+import { edgesOf, hasNumber, onRunning } from "./running";
 import { fitPage } from "./scale";
 import { spaceAbove } from "./space";
 
@@ -38,10 +37,7 @@ class PageView {
   constructor(private view: EditorView) {
     for (const el of [this.page, $("#docTitle"), view.dom, $(".pageRow"), $("#comments")]) this.resized.observe(el);
     window.addEventListener("beforeprint", this.beforePrint);
-    onRunning(() => {
-      $("#runningPrint").textContent = printRules(currentRunning());
-      this.schedule();
-    });
+    onRunning(() => this.schedule());
     this.schedule();
   }
 

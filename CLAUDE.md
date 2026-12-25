@@ -21,7 +21,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/pages/measure.ts`, `space.ts`, `view.ts` | Reads the heights of the text, pushes lines to the next page, draws the sheets |
 | `src/script/pages/scale.ts` | Makes the pages smaller in a narrow column |
 | `src/script/pages/break.ts` | Page breaks by hand |
-| `src/script/pages/running.ts`, `runningPrint.ts` | Header and footer on every sheet; the same for print, as CSS |
+| `src/script/pages/running.ts` | Header and footer on every sheet; `print.css` puts the sheets on paper, too |
 | `src/script/clip/model.ts` | Every rule for a clip's times and words, as pure functions |
 | `src/script/clip/view.ts` | Puts one clip together from `label`, `words`, `panel`, `waveform` and `drag` |
 | `src/script/clip/around.ts`, `inside.ts` | Keys and selection next to clips, and with the cursor in one |
