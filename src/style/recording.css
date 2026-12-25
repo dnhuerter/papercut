@@ -35,7 +35,7 @@
 .para p { margin: 0; font-size: 16px; line-height: 1.6; letter-spacing: -0.015em; }
 .para [data-i] { border-radius: 3px; cursor: text; }
 .para [data-i]:hover { background: var(--hover); }
-.para .used { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: 0 1.5px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.para .used { background: var(--used); box-shadow: 0 1.5px 0 var(--used-line); }
 /* search hits are yellow, so they stay apart from used passages */
 .para .hit { background: color-mix(in srgb, var(--hit) 24%, transparent); }
 .para .hitCur { background: color-mix(in srgb, var(--hit) 55%, transparent); }
