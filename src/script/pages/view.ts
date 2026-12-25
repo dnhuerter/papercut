@@ -87,7 +87,10 @@ function drawSheets(page: HTMLElement, sheets: Sheet[]) {
   page.style.minHeight = `${last.top + last.height}px`;
   const number = (page: number) => (hasNumber() ? "" : `<span class="label">${page}</span>`);
   const html = sheets
-    .map(({ top, height }, i) => `<div class="sheet" style="--i:${i};top:${top}px;height:${height}px">${edgesOf(i + 1, sheets.length)}${number(i + 1)}</div>`)
+    .map(
+      ({ top, height }, i) =>
+        `<div class="sheet" style="--i:${i};top:${top}px;height:${height}px">${edgesOf(i + 1, sheets.length)}${number(i + 1)}</div>`,
+    )
     .join("");
   if ($("#sheets").innerHTML !== html) $("#sheets").innerHTML = html;
   $("#pageCount").textContent = ` · ${sheets.length} ${sheets.length === 1 ? "page" : "pages"}`;
