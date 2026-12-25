@@ -64,7 +64,7 @@ function drawVisible({ g, height, x }: Plot, { words }: OpenRecording) {
   const range = visibleWords();
   if (!range) return;
   const from = x(words[range[0]][1]);
-  g.fillStyle = "rgba(20,20,19,0.06)";
+  g.fillStyle = cssVar("--fill");
   g.fillRect(from, 0, Math.max(3, x(words[range[1]][2]) - from), height - BOTTOM);
 }
 
@@ -132,7 +132,7 @@ function envelope(values: number[], width: number, mid: number, height: number):
 }
 
 function drawHits({ g, x }: Plot, { hits, words }: OpenRecording) {
-  g.fillStyle = "#c99118";
+  g.fillStyle = cssVar("--hit");
   for (const i of hits.at) g.fillRect(x(words[i][1]) - 0.75, 0, 1.5, 8);
 }
 

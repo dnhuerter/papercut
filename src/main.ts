@@ -16,6 +16,7 @@ import { initToolbar, syncToolbar } from "./script/toolbar";
 import { initTree, renderTree } from "./script/tree";
 import { shell } from "./shell";
 import { normalize, save, useRemote } from "./store";
+import { applyTheme, initTheme } from "./theme";
 import { initMenus, toast } from "./ui";
 import { $ } from "./util";
 
@@ -66,6 +67,7 @@ async function loadScripts() {
 async function boot() {
   $("#app").innerHTML = shell();
   initSession({ opened: onOpened, edited: onEdited, selected: onSelected });
+  initTheme();
   initMenus();
   initPage();
   initToolbar();
@@ -76,6 +78,7 @@ async function boot() {
   initReading();
   initLayout();
   await loadScripts();
+  applyTheme();
   applyLayout();
   initSources();
   openScript(state.scripts.find((s) => s.id === state.activeId)?.id || state.scripts[0]?.id || null);
