@@ -29,5 +29,5 @@ button.crumb:hover { background: var(--hover); color: var(--ink); }
 .edgeZone { position: fixed; right: 0; top: var(--top); bottom: 0; width: 8px; z-index: 40; }
 body.srcOpen .edgeZone { display: none; }
 .edgeZone::before { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-.edgeZone::before { right: 0; background: linear-gradient(to left, rgba(20, 20, 19, 0.10), rgba(20, 20, 19, 0)); }
+.edgeZone::before { right: 0; background: linear-gradient(to left, var(--hover), transparent); }
 .edgeZone.hot::before { opacity: 1; }

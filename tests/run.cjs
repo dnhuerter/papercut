@@ -20,6 +20,7 @@ const TESTS = [
   "roughcut.cjs",
   "speakers.cjs",
   "speed.cjs",
+  "theme.cjs",
   "word.cjs",
   "writing.cjs",
 ];

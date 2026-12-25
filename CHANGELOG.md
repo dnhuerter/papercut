@@ -7,6 +7,13 @@
   service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
 - Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
 
+**A light and a dark look**
+- Graphite on light grey, or copper on dark. The half-filled circle at the bottom left switches; until you
+  pick one, the app looks like the rest of your Mac.
+- The dark look lightens dark text colours so they stay readable. The script keeps its colours, and prints
+  and PDFs are always on white.
+- The logo is "sp" in copper on black.
+
 **Table read**
 - Hear the whole script before anything is recorded: an AI voice reads the host lines, the clips play in
   between. The bar says "AI voice" whenever it speaks, and the line that plays is marked.
@@ -39,8 +46,7 @@
 - For a Whisper installed elsewhere, run `server/get_whisper_extras.sh` once, see the README.
 
 **Lighter, calmer look**
-- The photos above the folder lists and the search are gone. Their pink dabs did not go with the blue.
-- A lighter blue for the accent and the logo, on a lighter, almost white paper.
+- The photos above the folder lists and the search are gone.
 
 **Folder or files**
 - The Mac dialog for recordings now takes single audio files as well as folders, also several at
