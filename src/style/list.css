@@ -45,6 +45,6 @@
 .projRow .label { justify-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .tag.q { background: none; border: 1px solid var(--line); color: var(--ink-2); }
 .tag.q.run { border-color: var(--accent); color: var(--accent); }
-.tag.q.err { border-color: var(--alert); color: var(--alert); }
+.tag.q.err { border-color: var(--alert); background: var(--alert); color: var(--surface); }
 .tHit.tFile { grid-template-columns: 1fr; }
 .tFile .tName:empty { display: none; }

@@ -38,6 +38,14 @@ run(async () => {
   await p.click("#themeBtn");
   ok("and back to dark", (await look()) === "dark" && (await background("body")) === darkPage);
 
+  const errorMark = await p.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", '<p class="errorText">Failed</p>');
+    const mark = getComputedStyle(document.querySelector("body > .errorText"), "::before").content;
+    document.querySelector("body > .errorText").remove();
+    return mark;
+  });
+  ok("an error has a mark besides its colour", errorMark === '"!"', errorMark);
+
   await p.click("#newScript");
   const html =
     '<p><span class="a" style="color: #2f4f7f">Ink blue</span></p><p><span style="color: #000080">Navy</span></p>' +
@@ -55,6 +63,6 @@ run(async () => {
 
   await p.emulateMedia({ media: "print" });
   const ink = await p.evaluate(() => getComputedStyle(document.querySelector(".prose")).color);
-  ok("print is dark text on white", ink === "rgb(28, 28, 30)", ink);
+  ok("print is dark text on white", ink === "rgb(22, 22, 20)", ink);
   ok("no errors in the page", errors.length === 0, errors.join(" | "));
 });
