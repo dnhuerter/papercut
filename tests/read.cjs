@@ -1,0 +1,132 @@
+// The table read: host lines with the AI voice and clips in order, stopping and going on, and what is left out.
+// A stand-in replaces the voice (voice_stand_in.py). The rules themselves are in unit/read.cjs.
+const { ok, openApp, run } = require("./lib.cjs");
+
+run(async () => {
+  const { page: p, errors } = await openApp();
+  p.setDefaultTimeout(8000);
+  const clip = (source, start, end, speaker) =>
+    `<span data-clip='${JSON.stringify({ source: `${process.env.REC}/${source}`, name: source, start, end, text: source, speaker })}'></span>`;
+  const jonas = clip("Interviews/Interview_Jonas_Reed.wav", 1, 1.6, "Jonas");
+  const gong = clip("Gong.wav", 0, 0.5, null);
+  const now = () => p.locator("#readNow").textContent();
+  const until = (text) => p.waitForFunction((t) => document.querySelector("#readNow").textContent === t, text);
+  const left = () => p.locator("#readLeft").textContent();
+  const cursorIn = (words) =>
+    p.evaluate((w) => {
+      const { editor } = window.__stp;
+      editor.state.doc.descendants((n, pos) => void (n.isText && n.text.includes(w) && editor.commands.setTextSelection(pos + 1)));
+    }, words);
+
+  const asked = [];
+  p.on("request", (r) => r.method() === "POST" && r.url().endsWith("/api/voice") && asked.push(r.postDataJSON()));
+  /** Everything the bar shows and every line that is marked, in order. */
+  await p.evaluate(() => {
+    window.heard = [];
+    const look = () => {
+      const marked = document.querySelector(".audioPill.playing") ? "pill" : document.querySelector(".reading")?.textContent;
+      const shown = [document.querySelector("#readNow").textContent, marked].filter(Boolean).join(" > ");
+      if (shown && window.heard.at(-1) !== shown) window.heard.push(shown);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const heard = () => p.evaluate(() => window.heard.splice(0));
+
+  // 1. the whole script in order
+  await p.click("#newScript");
+  await p.evaluate(
+    (html) => window.__stp.editor.commands.setContent(html),
+    `<h2>Part 1</h2><p>MOD: Guten Abend.</p><p>O-Ton Jonas: ${jonas}</p><p>[SFX: rain]</p><p>MOD: Signal and Noise.</p><p>${gong}</p>` +
+      "<p>O-Ton Mira: Es war dunkel.</p><p>MOD: Gute Nacht.</p>",
+  );
+  await cursorIn("Part 1");
+  await p.click("#readBtn");
+  await until("Stopped");
+  const order = (await heard()).join(" | ");
+  const wanted =
+    "Getting ready … | AI voice > MOD: Guten Abend. | Clip · Jonas > pill | AI voice > MOD: Signal and Noise. | Clip · Gong.wav > pill | AI voice > MOD: Gute Nacht. | Stopped";
+  ok("host lines and clips play in order", order === wanted, order === wanted ? "" : order);
+  ok("labels are not spoken", asked.map((a) => a.text).join() === "Guten Abend.,Signal and Noise.,Gute Nacht.", JSON.stringify(asked));
+  ok(
+    "the male voice speaks first",
+    asked.every((a) => a.voice === "m22"),
+  );
+  ok("nothing stays marked", (await p.locator(".reading, .playing").count()) === 0);
+  ok("a quote without a clip is counted", (await left()) === "1 quote without a clip", await left());
+
+  // 2. the voice, and how it says names
+  await p.selectOption("#readVoice", "f01");
+  await p.click("#readSayBtn");
+  await p.fill("#readWords", "Signal and Noise = Signal änd Neus");
+  await p.keyboard.press("Escape");
+  asked.length = 0;
+  await cursorIn("Signal and");
+  await p.click("#readPlay");
+  await until("AI voice");
+  ok("starts at the line of the cursor", (await p.locator(".reading").textContent()) === "MOD: Signal and Noise.");
+  ok(
+    "says a name as written down, with the chosen voice",
+    asked[0].text === "Signal änd Neus." && asked[0].voice === "f01",
+    JSON.stringify(asked[0]),
+  );
+
+  // 3. stopping, going on, editing
+  await until("Clip · Gong.wav");
+  await p.locator(".prose").press("Space");
+  await until("Stopped");
+  ok("Space stops it and writes nothing", !(await p.evaluate(() => window.__stp.editor.getText().includes("  "))));
+  await heard();
+  await p.click("#readPlay");
+  await until("Clip · Gong.wav");
+  ok("goes on where it stopped", !(await heard()).some((h) => h.startsWith("AI voice")));
+  await p.evaluate(() => window.__stp.editor.commands.insertContentAt(0, "<p>MOD: Neu.</p>"));
+  await until("AI voice");
+  ok("an edit while it plays does not shift the mark", (await p.locator(".reading").textContent()) === "MOD: Gute Nacht.");
+  await until("Stopped");
+
+  // 4. guesses
+  await p.evaluate(() =>
+    window.__stp.editor.commands.setContent("<p>MOD: Guten Abend.</p><p>Well, honestly, I mean, I was just, you know, really scared.</p>"),
+  );
+  ok("a guess is counted", (await left()) === "1 guess", await left());
+  await cursorIn("MOD");
+  asked.length = 0;
+  await p.click("#readPlay");
+  await until("AI voice");
+  await until("Stopped");
+  ok("and not spoken", asked.length === 1 && asked[0].text === "Guten Abend.", JSON.stringify(asked));
+  await p.click("#readLeft");
+  ok("a click goes to it", await p.evaluate(() => window.__stp.editor.state.selection.$from.parent.textContent.startsWith("Well")));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+
+  // 5. what goes wrong is shown, after what is ready has been heard
+  await p.evaluate(
+    (html) => window.__stp.editor.commands.setContent(html),
+    `<p>MOD: Guten Abend.</p><p>${clip("Missing.wav", 0, 1, null)}</p><p>MOD: Gute Nacht.</p>`,
+  );
+  await cursorIn("Abend");
+  await heard();
+  await p.click("#readPlay");
+  await p.waitForSelector("#toast:not([hidden])");
+  ok("a missing recording ends it after the line before", (await heard()).includes("AI voice > MOD: Guten Abend."));
+  ok(
+    "and says so",
+    (await now()) === "Stopped" && /not found: Missing\.wav/.test(await p.locator("#toast").textContent()),
+    await p.locator("#toast").textContent(),
+  );
+  await p.evaluate(() => window.__stp.editor.commands.setContent("<p>The station was in the valley.</p>"));
+  await p.click("#readPlay");
+  ok("without a host line it says what to do", (await p.locator("#toast").textContent()).includes("MOD:"));
+
+  // 6. leaving
+  await p.evaluate(() => window.__stp.editor.commands.setContent(`<p>MOD: ${"Guten Abend. ".repeat(40)}</p>`));
+  await p.click("#readPlay");
+  await until("AI voice");
+  await p.click("#newScript");
+  await until("Stopped");
+  ok("another script stops it", true);
+  await p.click("#readBtn");
+  ok("the button closes the bar", !(await p.locator("#readBar").isVisible()));
+  ok("no page errors", errors.length === 0, errors.join(" | "));
+});

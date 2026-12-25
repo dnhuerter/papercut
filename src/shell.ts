@@ -2,10 +2,27 @@
 // in script/ and recordings/.
 import { icon, logo } from "./icons";
 import { COLORS, FONT_SIZES, PARAGRAPH_STYLES } from "./script/formats";
+import { VOICES } from "./script/read/voices";
 
 declare const __BUILD__: string;
 
 const options = (list: [string, string][]) => list.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
+
+const readBar = () => `
+    <div class="readBar" id="readBar" role="group" aria-label="Table read" hidden>
+      <button class="iconBtn" id="readPlay" title="Play from the cursor, or stop (Space)" aria-label="Play">${icon("play")}</button>
+      <span class="label" id="readNow" role="status"></span>
+      <label class="selectPill"><select id="readVoice" aria-label="AI voice">${options(Object.entries(VOICES))}</select>${icon("chevron", 12)}</label>
+      <div class="menuWrap">
+        <button class="pill small ghost" id="readSayBtn" title="How the AI voice says names and foreign words" aria-expanded="false">Pronunciation</button>
+        <div class="menu readSay" id="readSay" hidden>
+          <p>The voice speaks German. Write down how it should say other words, one per line.</p>
+          <textarea id="readWords" aria-label="Pronunciation" placeholder="Signal and Noise = Signal änd Neus" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <button id="readLeft" title="Left out of the table read. Click to go there"></button>
+      <button class="iconBtn" id="readClose" title="Close" aria-label="Close table read">${icon("close", 16)}</button>
+    </div>`;
 
 export const shell = () => `
 <header class="top">
@@ -46,10 +63,12 @@ export const shell = () => `
       </div>
     </div>
     <div class="cornerCol right" role="group" aria-label="Audio actions">
+      <button class="corner" id="readBtn" data-label="Table read: hear the script with an AI voice" aria-label="Table read">${icon("tableRead", 18)}</button>
       <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon("wave", 18)}</button>
       <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon("search", 18)}</button>
       <button class="corner" id="addRecBtn" data-label="Open folder or files…" aria-label="Open folder or files">${icon("folderPlus", 18)}</button>
     </div>
+    ${readBar()}
     <div class="formatbar" id="formatbar" role="toolbar" aria-label="Formatting">
       <div class="group">
         <button class="iconBtn" data-cmd="undo" title="Undo (⌘Z)" aria-label="Undo">${icon("undo")}</button>

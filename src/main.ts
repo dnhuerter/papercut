@@ -9,6 +9,7 @@ import { initPlayback } from "./script/clip/playback";
 import { highlightComment, initComments, renderComments } from "./script/comments";
 import { initFiles } from "./script/files";
 import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
+import { initReading, refreshReading, resetReading } from "./script/read/bar";
 import { lookInRecordings } from "./script/roles/look";
 import { initSession, openScript, state } from "./script/session";
 import { initToolbar, syncToolbar } from "./script/toolbar";
@@ -26,6 +27,7 @@ function onEdited() {
   renderOutline();
   renderStats();
   renderComments();
+  refreshReading();
   clearTimeout(usedTimer);
   usedTimer = window.setTimeout(refreshUsed, USED_DELAY);
 }
@@ -41,6 +43,7 @@ function onOpened() {
   renderOutline();
   renderStats();
   renderComments();
+  resetReading();
   onSelected();
 }
 
@@ -70,6 +73,7 @@ async function boot() {
   initTree();
   initFiles();
   initPlayback();
+  initReading();
   initLayout();
   await loadScripts();
   applyLayout();

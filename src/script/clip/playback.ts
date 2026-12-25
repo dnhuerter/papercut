@@ -64,7 +64,8 @@ function play(pos: number) {
   );
 }
 
-function highlight(pill: HTMLElement, time: number) {
+/** Also for the table read. */
+export function highlight(pill: HTMLElement, time: number) {
   clearHighlight();
   pill.classList.add("playing");
   for (const word of pill.querySelectorAll<HTMLElement>(".inlineWord")) {
@@ -72,7 +73,7 @@ function highlight(pill: HTMLElement, time: number) {
   }
 }
 
-function clearHighlight() {
+export function clearHighlight() {
   for (const el of document.querySelectorAll(".wordPlaying")) el.classList.remove("wordPlaying");
   for (const el of document.querySelectorAll(".audioPill.playing")) el.classList.remove("playing");
 }

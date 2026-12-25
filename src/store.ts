@@ -42,6 +42,7 @@ export interface State {
   sidebar: boolean;
   formatbar?: boolean;
   roles?: boolean; // who speaks, in the margin; shown unless false
+  voice?: { name: string; say: string }; // the AI voice, and how it says some words, one "word = spoken" per line
   sources?: SourcesView;
 }
 

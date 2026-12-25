@@ -11,6 +11,7 @@ import { Indent } from "./indent";
 import { WordKeys } from "./keys";
 import { PageBreak } from "./pages/break";
 import { Pages } from "./pages/view";
+import { ReadingPlace } from "./read/place";
 import { SpeakerRole } from "./roles/correct";
 import { RoleMargin } from "./roles/margin";
 
@@ -91,6 +92,7 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
       Pages,
       SpeakerRole,
       RoleMargin,
+      ReadingPlace,
     ],
     editorProps: {
       attributes: { class: "prose", spellcheck: "true" },
