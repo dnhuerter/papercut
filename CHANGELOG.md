@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Table read**
+- Hear the whole script before anything is recorded: an AI voice reads the host lines, the clips play in
+  between. The bar says "AI voice" whenever it speaks, and the line that plays is marked.
+- It starts at the cursor, Space stops it, and it goes on where it stopped.
+- Only lines that are certain are read. Guesses and quotes without a clip are left out and counted; a click
+  leads to them. Labels, directions in brackets and crossed-out words are not read.
+- Two German voices, and a list for how names and foreign words are said.
+- Runs on your own machine. Run the setup script once more: it installs one package and downloads the voice (about 60 MB).
+
 **Who speaks**
 - The margin shows for every line of a script whether the host says it, someone in a recording, or nobody
   (headings, music, directions). Labels, names, colour, bold and side decide, then the style of the words.

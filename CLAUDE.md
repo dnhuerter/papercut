@@ -27,6 +27,9 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/roles/label.ts`, `names.ts`, `looks.ts`, `style.ts` | One file per clue, as pure functions |
 | `src/script/roles/lines.ts`, `look.ts`, `found.ts` | Reads the lines of the script; looks for them in the recordings |
 | `src/script/roles/margin.ts`, `correct.ts`, `split.ts` | The names in the margin; corrections by hand; labels below each other on import |
+| `src/script/roles/guessed.ts`, `spoken.ts` | The recognised lines, once per version of the script; what of a host line is said |
+| `src/script/read/plan.ts` | Every rule for what the table read plays and leaves out, as pure functions |
+| `src/script/read/read.ts`, `place.ts`, `bar.ts` | Plays the plan; marks where it is; the bar with its controls |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/*` | One file per part of the recordings panel |
 | `src/style/*` | One file per part of the app. `index.css` sets the order: of two equally specific rules, the later one wins |
@@ -38,7 +41,9 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
-| `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the process with the language model |
+| `server/voice.py` | The AI voice: keeps every spoken line. `get_voice.sh` downloads the model |
+| `server/helper.py` | A process with a model that stays for the next request: search by meaning, voice |
+| `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the language model |
 | `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
 

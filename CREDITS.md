@@ -25,6 +25,12 @@ long pauses. The setup script downloads the models; they are not part of this re
 [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) and [tokenizers](https://github.com/huggingface/tokenizers)
 (Apache-2.0) run it. The setup script downloads the model; it is not part of this repository.
 
+## AI voice
+
+[Kartoffel-TinyVoca-Small](https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-Small) v0.6 by SebastianBodza
+([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) reads the host lines, unchanged. It brings the pronunciation
+package dizione (Apache-2.0). The setup script downloads it; it is not part of this repository.
+
 ## Libraries for the audio export
 
 [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT) writes the AAF. ffmpeg converts recordings to 48 kHz WAV.
