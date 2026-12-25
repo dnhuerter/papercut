@@ -7,10 +7,6 @@
   service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
 - Run the setup script once more, or only `mac/build.sh`, then drag `ScriptToPod.app` into the Dock.
 
-**A light and a dark look**
-- Graphite on light grey, or copper on dark. The half-filled circle at the bottom left switches; until you
-  pick one, the app looks like the rest of your Mac.
-
 **A dark and a light look**
 - Copper on dark is the new default. The half-filled circle at the bottom left switches to graphite on light
   grey and back.
