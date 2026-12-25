@@ -6,6 +6,7 @@
 - New name in the app, the setup and start scripts and the README, and "pc" as the logo.
 - Scripts, settings, transcripts and recordings stay where they are. Nothing has to be moved or set up again.
 - The scripts to double-click are now `Setup Papercut.command` and `Start Papercut.command`.
+- The Mac app is now `Papercut.app`. An older `ScriptToPod.app` can go, and the new one has to be dragged into the Dock.
 
 **More of the layout from Word**
 - Fonts and font sizes, tables with column widths, merged cells and cell colours, and pictures with their size
@@ -29,6 +30,11 @@
   leads to them. Labels, directions in brackets and crossed-out words are not read.
 - Two German voices, and a list for how names and foreign words are said.
 - Runs on your own machine. Run the setup script once more: it installs one package and downloads the voice (about 60 MB).
+
+**A Mac app**
+- Papercut has its own window and its own place in the Dock, no Terminal and no browser needed. It starts the
+  service and ends it when you quit. Changes are saved first, and it asks if a transcription is still running.
+- Run the setup script once more, or only `mac/build.sh`, then drag `Papercut.app` into the Dock.
 
 **Buttons that stay put**
 - The buttons on the left and right keep their place at the edge of the window. The scripts and the

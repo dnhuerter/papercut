@@ -39,4 +39,11 @@ echo "== AI voice for the table read"
 echo "== Whisper without long pauses, and for the graphics chip of Macs with Apple silicon"
 PYTHON="$PY" ./server/get_whisper_extras.sh
 
-echo "Done. Start Papercut with 'Start Papercut.command'."
+echo "== The Mac app"
+if xcrun --find swiftc >/dev/null 2>&1; then
+  ./mac/build.sh
+else
+  echo "Skipped: it needs Apple's command line tools (xcode-select --install), then run mac/build.sh."
+fi
+
+echo "Done. Start Papercut with Papercut.app, or in the browser with 'Start Papercut.command'."

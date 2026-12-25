@@ -6,6 +6,7 @@ export interface Health {
   whisper: boolean;
   speed?: Speed; // missing while an older service is running
   ffmpeg: boolean;
+  busy?: boolean; // a transcription, import or export is running
   roots: string[];
   home?: string; // the app's folder
 }
@@ -97,6 +98,7 @@ export interface FoundQuote {
 }
 
 export const api = {
+  health: () => get<Health>("/api/health"),
   list: (path = "") => get<Listing>("/api/list", { path }),
   recording: (path: string) => get<Recording>("/api/recording", { path }),
   peaks: (path: string) => get<{ peaks: number[]; duration: number }>("/api/peaks", { path }),
