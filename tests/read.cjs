@@ -98,6 +98,19 @@ run(async () => {
   ok("and not spoken", asked.length === 1 && asked[0].text === "Guten Abend.", JSON.stringify(asked));
   await p.click("#readLeft");
   ok("a click goes to it", await p.evaluate(() => window.__stp.editor.state.selection.$from.parent.textContent.startsWith("Well")));
+  await p.keyboard.press("Control+j");
+  await p.click("#readSayBtn");
+  await p.waitForTimeout(400);
+  const fits = await p.evaluate(() => {
+    const column = document.querySelector("#workspace").getBoundingClientRect();
+    return ["#readPlay", "#readLeft", "#readClose", "#readSay"].every((part) => {
+      const { left, right } = document.querySelector(part).getBoundingClientRect();
+      return left >= column.left && right <= column.right;
+    });
+  });
+  ok("the bar fits beside the recordings", fits);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Control+j");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
 
   // 5. what goes wrong is shown, after what is ready has been heard

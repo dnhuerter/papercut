@@ -59,11 +59,11 @@ const recordingsOpen = () => document.body.classList.contains("srcOpen");
 
 /**
  * Resting at the right edge of the window peeks the recordings panel. A soft shade shows the zone
- * while the pointer is in it. A peeked panel slides back when the pointer leaves it, unless you
- * clicked inside (then it stays open).
+ * while the pointer is in it. A peeked panel slides back when the pointer leaves it and the buttons
+ * beside it, unless you clicked there (then it stays open).
  */
 function initPeek() {
-  const panel = $("#sources");
+  const parts = [$("#sources"), $(".cornerCol.right")];
   const zone = document.createElement("div");
   zone.className = "edgeZone";
   zone.setAttribute("aria-hidden", "true");
@@ -84,16 +84,18 @@ function initPeek() {
     clearTimeout(timer);
     zone.classList.remove("hot");
   });
-  panel.addEventListener("pointerdown", () => (peeking = false));
-  panel.addEventListener("pointerenter", () => clearTimeout(timer));
-  panel.addEventListener("pointerleave", (e) => {
-    if (!peeking || e.buttons) return;
-    timer = window.setTimeout(() => {
-      if (!peeking || panel.matches(":hover")) return;
-      peeking = false;
-      toggleSources(false);
-    }, 450);
-  });
+  for (const part of parts) {
+    part.addEventListener("pointerdown", () => (peeking = false));
+    part.addEventListener("pointerenter", () => clearTimeout(timer));
+    part.addEventListener("pointerleave", (e) => {
+      if (!peeking || e.buttons) return;
+      timer = window.setTimeout(() => {
+        if (!peeking || parts.some((p) => p.matches(":hover"))) return;
+        peeking = false;
+        toggleSources(false);
+      }, 450);
+    });
+  }
 }
 
 /**

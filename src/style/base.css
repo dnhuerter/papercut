@@ -23,6 +23,7 @@
   --heavy: 610;
   --side: 280px;
   --top: 46px;
+  --rail: 48px;
   --ease: cubic-bezier(0.16, 0.85, 0.23, 1);
 }
 /* Inter in its display cut at every size, like avmapper. !important because every font shorthand resets it. */
