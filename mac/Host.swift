@@ -67,7 +67,8 @@ final class Host: NSObject, NSApplicationDelegate {
     }
 
     private func lastPageColour() -> NSColor {
-        guard let c = UserDefaults.standard.array(forKey: "pageColour") as? [Double], c.count == 3 else { return .white }
+        let saved = UserDefaults.standard.array(forKey: "pageColour") as? [Double]
+        let c = saved?.count == 3 ? saved! : [0.11, 0.11, 0.118]  // the first time: --surface of the dark look
         return NSColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: 1)
     }
 
