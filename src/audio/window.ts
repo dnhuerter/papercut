@@ -71,7 +71,10 @@ async function decodePart(url: string, wav: WavInfo, from: number, to: number) {
 /** `partial` is false when the server sent the whole file instead. */
 async function fetchRange(url: string, first: number, last: number) {
   const response = await fetch(url, { headers: { Range: `bytes=${first}-${last}` } });
-  if (!response.ok) throw Error("Audio source unavailable");
+  if (!response.ok) {
+    const { error } = await response.json().catch(() => ({}));
+    throw Error(error || "Audio source unavailable");
+  }
   const partial = response.status === 206;
   const size = Number(response.headers.get("Content-Length"));
   if (!partial && (!size || size > 64 * MB)) {

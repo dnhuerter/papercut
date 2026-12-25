@@ -1,0 +1,89 @@
+// The bar of the table read: play and stop, what is heard, the voice, how it says names, and what is left out.
+import { health } from "../../api";
+import { icon } from "../../icons";
+import { save } from "../../store";
+import { toast, toggleMenu } from "../../ui";
+import { $, message } from "../../util";
+import { editor, state } from "../session";
+import type { Step } from "./plan";
+import { currentPlan, forgetReading, isReading, startReading, stopReading, voice } from "./read";
+
+export function initReading() {
+  $("#readBtn").addEventListener("click", () => ($("#readBar").hidden ? open() : close()));
+  $("#readClose").addEventListener("click", close);
+  $("#readPlay").addEventListener("click", () => (isReading() ? stopReading() : play()));
+  $("#readLeft").addEventListener("click", showNextLeftOut);
+  $("#readSayBtn").addEventListener("click", () => toggleMenu($("#readSay"), $("#readSayBtn")));
+  $("#readVoice").addEventListener("change", (e) => remember({ name: (e.target as HTMLSelectElement).value }));
+  $("#readWords").addEventListener("input", (e) => remember({ say: (e.target as HTMLTextAreaElement).value }));
+}
+
+function open() {
+  if (!health) return toast("Start the ScriptToPod service to hear the script");
+  $("#readBar").hidden = false;
+  $("#readBtn").classList.add("on");
+  $<HTMLSelectElement>("#readVoice").value = voice().name;
+  $<HTMLTextAreaElement>("#readWords").value = voice().say;
+  refreshReading();
+  play();
+}
+
+function close() {
+  stopReading();
+  $("#readBar").hidden = true;
+  $("#readBtn").classList.remove("on");
+}
+
+function play() {
+  const callbacks = { onStep: showStep, onStop: () => showState("Stopped"), onError: (e: unknown) => toast(message(e)) };
+  if (startReading(callbacks)) return showState("Getting ready …");
+  showState("Nothing to play yet");
+  toast("No line is marked as host yet. Put “MOD:” in front of the host lines, or confirm the guesses in the margin.");
+}
+
+function showStep(step: Step) {
+  showState("clip" in step ? `Clip · ${step.clip.speaker || step.clip.name}` : "AI voice");
+}
+
+function showState(text: string) {
+  $("#readNow").textContent = text;
+  $("#readPlay").innerHTML = icon(isReading() ? "stop" : "play");
+  $("#readPlay").setAttribute("aria-label", isReading() ? "Stop" : "Play");
+}
+
+function remember(change: { name?: string; say?: string }) {
+  state.voice = { ...voice(), ...change };
+  save(state);
+  stopReading(); // the next play uses it
+}
+
+/** After an edit: what the table read leaves out. */
+export function refreshReading() {
+  if ($("#readBar").hidden) return;
+  const { guesses, quotes } = currentPlan();
+  const left = [count(guesses.length, "guess", "guesses"), count(quotes.length, "quote without a clip", "quotes without a clip")];
+  $("#readLeft").textContent = left.filter(Boolean).join(", ");
+  $("#readLeft").hidden = !guesses.length && !quotes.length;
+}
+
+const count = (n: number, one: string, more: string) => (n ? `${n} ${n === 1 ? one : more}` : "");
+
+/** Puts the cursor into the next line that is left out, guesses first. */
+function showNextLeftOut() {
+  const { guesses, quotes } = currentPlan();
+  const places = guesses.length ? guesses : quotes;
+  const next = places.find((pos) => pos >= editor.state.selection.from) ?? places[0];
+  if (next === undefined) return;
+  editor
+    .chain()
+    .focus()
+    .setTextSelection(next + 1)
+    .scrollIntoView()
+    .run();
+}
+
+/** Another script is open. */
+export function resetReading() {
+  forgetReading();
+  refreshReading();
+}

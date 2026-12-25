@@ -1,16 +1,14 @@
 // Shows beside every line who speaks. A click corrects it. The labels are not in the text but on a layer
 // of their own, so they are never in the way of the cursor.
 import { Extension } from "@tiptap/core";
-import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { $, esc, scaleOf } from "../../util";
 import { ROLES, setRole } from "./correct";
-import { foundIn, onFound } from "./found";
+import { onFound } from "./found";
 import type { Guess } from "./guess";
+import { forgetGuesses, type GuessedLine, guessedLines } from "./guessed";
 import type { Role } from "./label";
-import { readLines, type ScriptLine } from "./lines";
-import { recognise } from "./recognise";
 
 const NAMES: Record<Role, string> = { host: "Host", quote: "Quote", cue: "Not spoken" };
 
@@ -21,18 +19,17 @@ export const RoleMargin = Extension.create({
   },
 });
 
-type Shown = ScriptLine & { guess: Guess };
+type Shown = GuessedLine & { guess: Guess };
 
 class Margin {
   private layer = $("#roles");
   private frame = 0;
   private resized = new ResizeObserver(() => this.schedule());
-  private read: { doc: PMNode; lines: Shown[] } | null = null;
 
   constructor(private view: EditorView) {
     this.resized.observe(view.dom);
     onFound(() => {
-      this.read = null;
+      forgetGuesses();
       this.schedule();
     });
     this.layer.addEventListener("mousedown", (e) => e.preventDefault()); // the cursor stays in the text
@@ -63,15 +60,8 @@ class Margin {
     $("#rolesOpen").textContent = String(lines.filter((l) => !l.guess.sure).length || "");
   }
 
-  /** Recognised once per version of the script. */
   private lines() {
-    const { doc } = this.view.state;
-    if (this.read?.doc !== doc) {
-      const lines = readLines(doc).map((line) => ({ ...line, found: foundIn(line.text) }));
-      const guesses = recognise(lines);
-      this.read = { doc, lines: lines.flatMap((line, i) => (guesses[i] && line.text ? { ...line, guess: guesses[i] } : [])) };
-    }
-    return this.read!.lines;
+    return guessedLines(this.view.state.doc).filter((line): line is Shown => !!line.guess && !!line.text);
   }
 
   private onClick = (e: MouseEvent) => {

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from answers import export, folders, recording, search, service, transcribing
+from answers import export, folders, recording, search, service, transcribing, voice
 
 ROUTES = {
     ("GET", "/api/health"): service.get_health,
@@ -24,6 +24,7 @@ ROUTES = {
     ("POST", "/api/import"): folders.post_import,
     ("POST", "/api/speakers"): recording.post_speakers,
     ("PUT", "/api/speakers"): recording.put_speakers,
+    ("POST", "/api/voice"): voice.post_voice,
     ("POST", "/api/export"): export.post_export,
     ("POST", "/api/pick-recordings"): folders.post_pick_recordings,
     ("POST", "/api/unlist"): folders.post_unlist,

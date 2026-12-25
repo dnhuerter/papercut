@@ -15,6 +15,7 @@ const TESTS = [
   "meaning.cjs",
   "pages.cjs",
   "pills.cjs",
+  "read.cjs",
   "roles.cjs",
   "roughcut.cjs",
   "speakers.cjs",
@@ -93,6 +94,7 @@ async function runTest(file, port) {
     SCRIPTTOPOD_DATA: dirs.data,
     SCRIPTTOPOD_EXPORTS: dirs.exports,
     SCRIPTTOPOD_MEANING_WORKER: path.join(__dirname, "meaning_stand_in.py"), // no language model needed
+    SCRIPTTOPOD_VOICE_WORKER: path.join(__dirname, "voice_stand_in.py"), // and no AI voice
   });
   let passed = false,
     report;

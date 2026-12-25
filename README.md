@@ -36,6 +36,9 @@ long before the real mix.
 - Outline, comments, folders, word count and an estimated running time (150 words per minute).
 - A collapsible formatting bar (⌥⌘F) and export as `.html` (opens in Word) or `.txt`.
 
+- **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
+  play in between, always marked as "AI voice". Guesses are never read, the bar counts what is left out.
+
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).
 - Browse any folder of audio. Pin folders as projects, or open single audio files.
@@ -108,8 +111,8 @@ Be aware of these gaps before you rely on it:
 - **The AAF has only been checked by reading it back,** not yet by opening it in every DAW. Try
   it in yours with a short script first. Recordings recorded on separate devices are not
   aligned against each other.
-- **No AI voice yet.** Missing host lines are not spoken yet (planned: local Kartoffel-TinyVoca, clearly
-  labelled as an AI voice).
+- **The AI voice only speaks German,** and reads foreign names as if they were German unless you write down how
+  to say them. It is a placeholder for the table read; the rough cut still leaves silence for the host.
 - **Who speaks can be wrong,** above all in scripts without any label. Guesses are marked, but look through
   the margin before you rely on it. The style of the words is judged by simple rules for German and English.
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
@@ -125,7 +128,7 @@ Be aware of these gaps before you rely on it:
 You need macOS, Python 3.10+ and Node.js (only to build the app once).
 
 1. Double-click **`Setup ScriptToPod.command`**. It builds the app, creates `.venv` with
-   Whisper, speaker recognition and the search by meaning, and downloads their models into `models/`.
+   Whisper, speaker recognition, the search by meaning and the AI voice, and downloads their models into `models/`.
 2. Double-click **`Start ScriptToPod.command`** and keep the window open.
    The app opens at <http://127.0.0.1:8790>.
 
@@ -147,6 +150,13 @@ its language model:
 ~/path/to/venv/bin/python -m pip install --no-deps resemblyzer
 ~/path/to/venv/bin/python -m pip install onnxruntime "tokenizers<1"
 ./server/get_meaning_model.sh
+```
+
+The AI voice for the table read needs one package there and its model:
+
+```sh
+~/path/to/venv/bin/python -m pip install safetensors
+./server/get_voice.sh
 ```
 
 Whisper on the graphics chip of Macs with Apple silicon gets its own environment `.venv-gpu`, so yours stays
@@ -171,6 +181,7 @@ PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. `whisper_speed.py` picks the model and the chip, `speech.py` leaves out long pauses. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/meaning.py` | Search by meaning: cuts transcripts into passages and keeps their index. `meaning_model.py` runs `meaning_worker.py`, the process with the language model. |
+| `server/voice.py` | The AI voice: runs `voice_worker.py` and keeps every spoken line. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. The steps are in `server/export/`. |
 | `tests/` | Unit tests for the server and the export timeline, and browser tests with the demo episode. |
 
