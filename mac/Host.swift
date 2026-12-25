@@ -45,9 +45,10 @@ final class Host: NSObject, NSApplicationDelegate {
         window.title = "ScriptToPod"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
-        // the title bar has the colour of the page, also after a change between light and dark
-        pageColour = view.observe(\.underPageBackgroundColor, options: [.initial, .new]) { [weak self] view, _ in
-            MainActor.assumeIsolated { self?.window.backgroundColor = view.underPageBackgroundColor }
+        window.backgroundColor = lastPageColour()
+        view.isHidden = true  // until the page is there, so that nothing flashes
+        pageColour = view.observe(\.underPageBackgroundColor) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.followPageColour() }
         }
         window.minSize = NSSize(width: 720, height: 560)
         window.contentView = view
@@ -56,6 +57,18 @@ final class Host: NSObject, NSApplicationDelegate {
         window.setFrameAutosaveName("main")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// The title bar has the colour of the page, also after a change between light and dark.
+    private func followPageColour() {
+        guard !view.isHidden, let colour = view.underPageBackgroundColor.usingColorSpace(.sRGB) else { return }
+        window.backgroundColor = colour
+        UserDefaults.standard.set([colour.redComponent, colour.greenComponent, colour.blueComponent].map(Double.init), forKey: "pageColour")
+    }
+
+    private func lastPageColour() -> NSColor {
+        guard let c = UserDefaults.standard.array(forKey: "pageColour") as? [Double], c.count == 3 else { return .white }
+        return NSColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: 1)
     }
 
     @discardableResult
@@ -118,6 +131,12 @@ extension Host: WKNavigationDelegate {
         if url.host == Service.address.host, url.port == Service.address.port { return .allow }
         if ["http", "https", "mailto"].contains(url.scheme) { NSWorkspace.shared.open(url) }
         return .cancel
+    }
+
+    func webView(_: WKWebView, didFinish _: WKNavigation!) {
+        view.isHidden = false
+        window.makeFirstResponder(view)
+        followPageColour()
     }
 
     func webView(_: WKWebView, navigationAction _: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
