@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+**ScriptToPod is now Papercut**
+- New name in the app, the setup and start scripts and the README, and "pc" as the logo.
+- Scripts, settings, transcripts and recordings stay where they are. Nothing has to be moved or set up again.
+- The scripts to double-click are now `Setup Papercut.command` and `Start Papercut.command`.
+
 **A dark and a light look**
 - Copper on dark is the new default. The half-filled circle at the bottom left switches to graphite on light
   grey and back.
 - The dark look lightens dark text colours so they stay readable. The script keeps its colours, and prints
   and PDFs are always on white.
-- The logo is "sp" in copper on black.
 
 **Table read**
 - Hear the whole script before anything is recorded: an AI voice reads the host lines, the clips play in

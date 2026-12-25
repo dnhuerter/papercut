@@ -1,8 +1,8 @@
-# ScriptToPod
+# Papercut
 
 **Turn a script into a podcast you can listen to, before you ever go into the studio.**
 
-ScriptToPod is a small, local, text-first audio editor. Write or import your script, pull
+Papercut is a small, local, text-first audio editor. Write or import your script, pull
 passages from your raw recordings into it as playable clips, and listen to the episode as a
 rough cut. It edits audio by editing text, in the spirit of tools like Descript, but it is
 deliberately light: one window, your files stay on your disk, and transcription runs on your
@@ -15,7 +15,7 @@ Try it with the fictional example episode in [`examples/demo`](examples/demo/REA
 ## Who it is for
 
 Podcast and radio makers who start from a script. A typical episode has a host's lines and
-original sound (interviews, field recordings, sound effects). ScriptToPod lets you place that
+original sound (interviews, field recordings, sound effects). Papercut lets you place that
 sound right inside the script, hear how it flows, and fix the order and the cuts in text,
 long before the real mix.
 
@@ -88,7 +88,7 @@ Most of the time you work with both side panels closed: just the page.
 ## A rough cut for the audio editor
 
 The editorial team does the first cut in text. Once the script and its clips are in place,
-choose **Export → Rough cut for the audio editor**. ScriptToPod writes a folder with:
+choose **Export → Rough cut for the audio editor**. Papercut writes a folder with:
 
 - **an AAF** for Pro Tools, Logic, Nuendo, Resolve and others. Every clip is placed and trimmed,
   each recording (and each speaker in it) has its own track, and the recordings are embedded in
@@ -129,9 +129,9 @@ Be aware of these gaps before you rely on it:
 
 You need macOS, Python 3.10+ and Node.js (only to build the app once).
 
-1. Double-click **`Setup ScriptToPod.command`**. It builds the app, creates `.venv` with
+1. Double-click **`Setup Papercut.command`**. It builds the app, creates `.venv` with
    Whisper, speaker recognition, the search by meaning and the AI voice, and downloads their models into `models/`.
-2. Double-click **`Start ScriptToPod.command`** and keep the window open.
+2. Double-click **`Start Papercut.command`** and keep the window open.
    The app opens at <http://127.0.0.1:8790>.
 
 Already have Whisper installed somewhere else? Create `data/config.json`:

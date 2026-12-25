@@ -18,7 +18,7 @@ def post_export(q: dict) -> dict:
             item["source"] = str(recording_param({"path": item.get("source"), "name": item.get("name")}))
     ffmpeg = audio.ffmpeg()
     if not ffmpeg:
-        raise Refused("The export needs ffmpeg. Run 'Setup ScriptToPod.command' once.", 409)
+        raise Refused("The export needs ffmpeg. Run 'Setup Papercut.command' once.", 409)
     return {"job": rough_cut.start(str(q.get("title") or "Rough cut"), items, ffmpeg)}
 
 

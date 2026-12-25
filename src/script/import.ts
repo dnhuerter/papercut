@@ -66,7 +66,7 @@ function normalize(html: string, fallback: string): Imported {
 
 /**
  * Audio marks in an imported script become pills:  [[audio: path/to/file.wav @ 12.5-19.8]]
- * A relative path is taken from the ScriptToPod folder (e.g. the example episode).
+ * A relative path is taken from the app's folder (e.g. the example episode).
  * Without the local service, or if the recording is missing, the mark stays as text.
  */
 const AUDIO_MARK = /\[\[audio:\s*([^@\]]+?)\s*@\s*([\d.:]+)\s*[-–]\s*([\d.:]+)\s*\]\]/g;

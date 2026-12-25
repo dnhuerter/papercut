@@ -82,7 +82,7 @@ def build(plan: dict) -> dict:
     else:
         checks["aaf"] = "skipped: pyaaf2 is not installed (run the setup again)"
         warnings.append(
-            "No AAF written: pyaaf2 is missing. Run 'Setup ScriptToPod.command' once, then export again. "
+            "No AAF written: pyaaf2 is missing. Run 'Setup Papercut.command' once, then export again. "
             "The track WAVs are there and line up from 00:00:00."
         )
 

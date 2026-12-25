@@ -1,4 +1,4 @@
-// App state. With the local service running, scripts are saved to ScriptToPod/data/state.json
+// App state. With the local service running, scripts are saved to data/state.json
 // (hourly backups in data/backups). Without it, the browser keeps them.
 
 import type { JSONContent } from "@tiptap/core";
@@ -47,6 +47,7 @@ export interface State {
   sources?: SourcesView;
 }
 
+// Papercut was called ScriptToPod before. The key keeps the old name, so that saved scripts are still found.
 const KEY = "scripttopod.state.v1";
 
 export function normalize(saved: unknown): State | null {

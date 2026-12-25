@@ -1,4 +1,4 @@
-# Working on ScriptToPod
+# Working on Papercut
 
 A local app for scripts and recordings: TypeScript, Vite and Tiptap in `src/`, a server with only
 the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROADMAP.md).
@@ -50,6 +50,8 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 
 ## Rules
 
+- The app is called Papercut, before it was ScriptToPod. The old name stays where nobody sees it and changing it
+  would lose something: the key of the saved scripts in `src/store.ts`, `server/scripttopod.py`, `SCRIPTTOPOD_*`.
 - One function, one job: at most 60 lines in TypeScript and 50 statements in Python. `npm run lint`
   checks this. Don't add exceptions.
 - Modules don't import each other in a circle. Use the hooks in `session.ts` or `go` in `context.ts`.

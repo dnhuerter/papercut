@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ScriptToPod local service. Python 3 standard library only.
+"""Papercut local service. Python 3 standard library only.
 
 Starts the web server. web.py takes the requests, routes.py leads each one to its answer.
 Binds to 127.0.0.1, and only accepts requests from this machine.
@@ -31,10 +31,10 @@ def main() -> None:
     try:
         httpd = ThreadingHTTPServer((HOST, PORT), Handler)
     except OSError:
-        sys.exit(f"ScriptToPod already running? Port {PORT} is busy. Open http://{HOST}:{PORT}/")
+        sys.exit(f"Papercut already running? Port {PORT} is busy. Open http://{HOST}:{PORT}/")
     threading.Thread(target=transcription.work, daemon=True).start()
     url = f"http://{HOST}:{PORT}/"
-    print(f"ScriptToPod running at {url}  (Ctrl+C to stop)", flush=True)
+    print(f"Papercut running at {url}  (Ctrl+C to stop)", flush=True)
     if "--no-browser" not in sys.argv and sys.platform == "darwin":
         subprocess.Popen(["open", url])
     try:

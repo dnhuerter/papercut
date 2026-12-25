@@ -58,7 +58,7 @@ async function loadScripts() {
   } catch {
     // Do not connect saving either: it would replace the scripts on disk with this browser's copy.
     setSaveStatus("Not saved on disk");
-    return toast("Could not load the scripts from the service. Changes stay in this browser; look at the ScriptToPod window for the reason.");
+    return toast("Could not load the scripts from the service. Changes stay in this browser; look at the Papercut window for the reason.");
   }
   setSaveStatus("Saved");
   useRemote(api.saveState, setSaveStatus);

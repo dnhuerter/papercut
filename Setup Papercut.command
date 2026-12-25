@@ -39,4 +39,4 @@ echo "== AI voice for the table read"
 echo "== Whisper without long pauses, and for the graphics chip of Macs with Apple silicon"
 PYTHON="$PY" ./server/get_whisper_extras.sh
 
-echo "Done. Start ScriptToPod with 'Start ScriptToPod.command'."
+echo "Done. Start Papercut with 'Start Papercut.command'."
