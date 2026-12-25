@@ -7,6 +7,7 @@ final class Host: NSObject, NSApplicationDelegate {
     private let service = Service()
     private var window: NSWindow!
     private var view: WKWebView!
+    private var pageColour: NSKeyValueObservation?
 
     func applicationDidFinishLaunching(_: Notification) {
         makeWindow()
@@ -44,8 +45,10 @@ final class Host: NSObject, NSApplicationDelegate {
         window.title = "ScriptToPod"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
-        window.appearance = NSAppearance(named: .aqua)  // the page is always light
-        window.backgroundColor = NSColor(srgbRed: 0xFA / 255, green: 0xF9 / 255, blue: 0xF6 / 255, alpha: 1)  // --surface
+        // the title bar has the colour of the page, also after a change between light and dark
+        pageColour = view.observe(\.underPageBackgroundColor, options: [.initial, .new]) { [weak self] view, _ in
+            MainActor.assumeIsolated { self?.window.backgroundColor = view.underPageBackgroundColor }
+        }
         window.minSize = NSSize(width: 720, height: 560)
         window.contentView = view
         window.delegate = self
