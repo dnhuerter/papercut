@@ -3,13 +3,16 @@ import { Editor, Mark, mergeAttributes } from "@tiptap/core";
 import CharacterCount from "@tiptap/extension-character-count";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
-import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { BackgroundColor, Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import { WritingAroundClips } from "./clip/around";
 import { Clip } from "./clip/node";
+import { Indent } from "./indent";
 import { WordKeys } from "./keys";
 import { PageBreak } from "./pages/break";
 import { Pages } from "./pages/view";
+import { SpeakerRole } from "./roles/correct";
+import { RoleMargin } from "./roles/margin";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -75,15 +78,19 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TextStyle,
       Color,
+      BackgroundColor,
       FontSize,
       Placeholder.configure({ placeholder: "Start writing, or drop a script file here…" }),
       CharacterCount,
       CommentMark,
       Clip,
       WritingAroundClips,
+      Indent,
       WordKeys,
       PageBreak,
       Pages,
+      SpeakerRole,
+      RoleMargin,
     ],
     editorProps: {
       attributes: { class: "prose", spellcheck: "true" },

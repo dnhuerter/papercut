@@ -22,7 +22,12 @@ long before the real mix.
 ## What it can do today
 
 **Script editor**
-- Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold and lists are kept.
+- Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold and lists are kept, from Word
+  also colours, highlighting, alignment and indents.
+- **Who speaks**: the margin shows for every line whether the host says it or someone in a recording. It
+  goes by labels ("MOD:", "O-Ton Jonas:", "Maya Off:"), names, colour, bold and side, by the transcripts of
+  the open folder, and last by the style of the words. Guesses have a question mark, one click corrects them,
+  the reason is in the tooltip.
 - A4 pages like in a word processor: no line is cut, headings stay with their text, and no single
   line stands alone. ⌘Enter starts a new page. In a narrow window
   the pages get smaller, with the same breaks.
@@ -105,6 +110,8 @@ Be aware of these gaps before you rely on it:
   aligned against each other.
 - **No AI voice yet.** Missing host lines are not spoken yet (planned: local Kartoffel-TinyVoca, clearly
   labelled as an AI voice).
+- **Who speaks can be wrong,** above all in scripts without any label. Guesses are marked, but look through
+  the margin before you rely on it. The style of the words is judged by simple rules for German and English.
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
   first for 8 out of 10. It has not been tried with hours of real interviews yet.
 - **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example

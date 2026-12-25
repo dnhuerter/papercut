@@ -3,6 +3,7 @@ import { api, detect, type Listing } from "../api";
 import { icon } from "../icons";
 import { dragIntoScript } from "../script/clip/drag";
 import type { ClipAttrs } from "../script/clip/model";
+import { lookInRecordings } from "../script/roles/look";
 import { active, editor } from "../script/session";
 import { toast } from "../ui";
 import { $, baseName, esc, hms, message, pad, uid, withoutExtension } from "../util";
@@ -28,6 +29,7 @@ export async function openFolder(path: string | null) {
     showCrumbs(listing.path);
     body.innerHTML = `${head(listing)}${projects(listing)}${table(listing)}`;
     wire(body, listing);
+    lookInRecordings(true); // other recordings, or a new transcript
   } catch (e) {
     body.innerHTML = `<div class="srcEmpty"><p>${esc(message(e))}</p><button class="pill small" id="backBtn">Back to start</button></div>`;
     $("#backBtn").onclick = () => openFolder(null);

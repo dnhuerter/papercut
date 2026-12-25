@@ -41,6 +41,7 @@ export interface State {
   activeId: string | null;
   sidebar: boolean;
   formatbar?: boolean;
+  roles?: boolean; // who speaks, in the margin; shown unless false
   sources?: SourcesView;
 }
 

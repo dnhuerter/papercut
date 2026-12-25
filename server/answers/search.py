@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import meaning
 import meaning_model
+import quotes
 import transcripts
 from params import Refused, folder_param
 
@@ -26,3 +27,8 @@ def post_meaning(q: dict) -> dict:
 
 def get_meaning(q: dict) -> dict:
     return meaning.search(folder_param(q), q.get("q", ""))
+
+
+def post_quotes(q: dict) -> dict:
+    """Which lines of a script were said in the recordings of a folder."""
+    return {"found": quotes.find_quotes(folder_param(q), [str(line) for line in q.get("lines", [])])}

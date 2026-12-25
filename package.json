@@ -6,7 +6,7 @@
     "build": "tsc && vite build",
     "typecheck": "tsc",
     "test": "npm run typecheck && npm run build && npm run test:unit && npm run test:e2e",
-    "test:unit": "python3 -m unittest discover -s tests -p \"test_*.py\" && node --test \"tests/unit/*.cjs\"",
+    "test:unit": "python3 -m unittest discover -s tests -p \"test_*.py\" && node --require ./tests/unit/resolve.cjs --test \"tests/unit/*.cjs\"",
     "test:e2e": "node tests/run.cjs",
     "lint": "biome check && ruff check && ruff format --check",
     "format": "biome check --write && ruff check --fix && ruff format"
@@ -29,6 +29,7 @@
     "@tiptap/extension-text-style": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "jszip": "^3.10.2",
     "mammoth": "^1.13.1",
     "marked": "^18.4.1"
   },
