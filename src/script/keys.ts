@@ -13,9 +13,10 @@ export const WordKeys = Extension.create({
   },
 });
 
-/** In a list one level deeper, in text a tab. With text selected, a tab in front of every paragraph in it. */
+/** In a list one level deeper, in a table to the next cell, in text a tab. With text selected, a tab in front of every paragraph in it. */
 function indent(editor: Editor) {
   if (editor.isActive("listItem")) editor.commands.sinkListItem("listItem");
+  else if (editor.isActive("table")) editor.commands.goToNextCell() || editor.chain().addRowAfter().goToNextCell().run();
   else if (editor.state.selection.empty) editor.commands.insertContent("\t");
   else changeParagraphs(editor, (tr, start) => tr.insertText("\t", start));
   return true; // Tab never leaves the text
@@ -23,6 +24,7 @@ function indent(editor: Editor) {
 
 function outdent(editor: Editor) {
   if (editor.isActive("listItem")) editor.commands.liftListItem("listItem");
+  else if (editor.isActive("table")) editor.commands.goToPreviousCell();
   else
     changeParagraphs(editor, (tr, start) => tr.doc.textBetween(start, tr.doc.resolve(start).end()).startsWith("\t") && tr.delete(start, start + 1));
   return true;
@@ -42,7 +44,8 @@ function changeParagraphs(editor: Editor, change: (tr: Editor["state"]["tr"], st
 
 function upToTitle({ state, view }: Editor) {
   const { empty, $from } = state.selection;
-  if (!empty || $from.index(0) > 0 || !view.endOfTextblock("up")) return false;
+  const isBelow = $from.index(0) > 0 || ($from.depth > 1 && $from.index(1) > 0); // the second entry of a list or row of a table
+  if (!empty || isBelow || !view.endOfTextblock("up")) return false;
   const title = $("#docTitle");
   title.focus();
   window.getSelection()?.selectAllChildren(title);

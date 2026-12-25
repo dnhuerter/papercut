@@ -3,7 +3,7 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
 import { scaleOf } from "../../util";
 import type { Block, Line } from "./model";
-import { SPACE, spaceOf } from "./space";
+import { SPACE, spaceAboveRow, spaceOf } from "./space";
 
 /** A piece of text or a whole line: `y` is its top in the window, the others are heights on the page. */
 interface Box {
@@ -21,7 +21,18 @@ export function measure(view: EditorView, page: HTMLElement): Block[] {
   const onPage: OnPage = (y) => (y - origin) / scale;
   let spaces = 0; // the sum of all so far
   const blocks: Block[] = [];
-  view.state.doc.descendants((node, pos) => {
+  let joined = 0; // up to this row of the table, cells reach down from the rows above
+  view.state.doc.descendants((node, pos, _parent, index) => {
+    if (node.type.name === "tableRow") {
+      const row = view.nodeDOM(pos) as HTMLElement;
+      const top = onPage((spaceAboveRow(row) ?? row).getBoundingClientRect().top) - spaces;
+      spaces += spaceOf(spaceAboveRow(row));
+      const bottom = onPage(row.getBoundingClientRect().bottom) - spaces;
+      if (index > 0 && index < joined) blocks[blocks.length - 1].bottom = bottom;
+      else blocks.push(rowBlock(pos, top, bottom));
+      joined = Math.max(index ? joined : 0, index + Math.max(...node.children.map((cell) => cell.attrs.rowspan)));
+      return false;
+    }
     if (!node.isTextblock) return true;
     const el = view.nodeDOM(pos) as HTMLElement;
     const above = spaces;
@@ -35,6 +46,12 @@ export function measure(view: EditorView, page: HTMLElement): Block[] {
     return false;
   });
   return blocks;
+}
+
+/** Rows of a table are never split: the text of all cells would have to end at the same height. */
+function rowBlock(pos: number, top: number, bottom: number): Block {
+  const block: Block = { pos, top, bottom, heading: false, pageBreak: false, lines: () => [{ pos, top }] };
+  return block;
 }
 
 /** The lines of a paragraph. Each one starts halfway between its text and the line above. */
@@ -67,7 +84,7 @@ function inlineBoxes(el: HTMLElement, onPage: OnPage): Box[] {
       return [...range.getClientRects()].forEach(add);
     }
     spaces += spaceOf(node); // pushes down all that follows
-    if (node.contentEditable === "false" || node.tagName === "BR") add(node.getBoundingClientRect());
+    if (node.contentEditable === "false" || node.tagName === "BR" || node.tagName === "IMG") add(node.getBoundingClientRect());
     else node.childNodes.forEach(walk);
   };
   walk(el);

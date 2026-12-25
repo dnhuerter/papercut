@@ -18,6 +18,7 @@ Status: December 2026. Order reflects priority.
 - Search by meaning: find a moment by what it means, also across languages, locally.
 - Who speaks each line of a script, host or recording: from labels, look, transcripts and style, with one-click correction.
 - Table read: the host lines with a local AI voice (German), in order with the clips.
+- Import from Word with fonts and sizes, tables, pictures, headers and footers.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.
 
 ## Next
@@ -27,7 +28,16 @@ rules in [CLAUDE.md](CLAUDE.md).
 1. **Field test with a real episode.** Script, recordings, local transcription, clips, listening,
    export. Note everything that gets in the way.
 
+2. **Export as a Word document.** A real `.docx` with everything the script holds: text, looks, tables, pictures,
+   headers and footers, and the comments. Checked in Word, Pages and Google Docs.
+3. **The rest of the import from Word.** Comments, suggested changes, hanging indents, line spacing, "page break
+   before", superscript and subscript, small caps, bold and italics that come from a style, letters in numbered
+   lists. Table rows higher than a page.
+
 ## Later
+- **Keep the original Word file.** Export writes only the changed paragraphs back into the file that was
+  imported, so everything the app does not know stays as it was.
+- Edit headers and footers in the app.
 - **Use transcripts that already exist.** Before transcribing, look for finished transcripts in the
   project folders, then for avmapper files, or check whether avmapper is installed and use it.
 - Automatic loudness levelling.

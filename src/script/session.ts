@@ -5,6 +5,7 @@ import { EditorState } from "@tiptap/pm/state";
 import { load, type Script, type State, save } from "../store";
 import { $, uid } from "../util";
 import { createEditor } from "./editor";
+import { type Running, setRunning } from "./pages/running";
 
 export const UNTITLED = "Untitled script";
 export const state: State = load();
@@ -46,14 +47,15 @@ export function openScript(id: string | null) {
     // fresh undo history per script, so ⌘Z never jumps into another script
     const { doc, plugins, schema } = editor.state;
     editor.view.updateState(EditorState.create({ doc, plugins, schema }));
+    setRunning(s.running ?? null);
     $("#scroller").scrollTop = 0;
   }
   save(state);
   hooks.opened();
 }
 
-export function newScript(title = UNTITLED, html = "", folderId: string | null = null) {
-  const s: Script = { id: uid(), title, folderId, doc: null, comments: [], updated: Date.now() };
+export function newScript(title = UNTITLED, html = "", folderId: string | null = null, running: Running | null = null) {
+  const s: Script = { id: uid(), title, folderId, doc: null, comments: [], updated: Date.now(), ...(running && { running }) };
   state.scripts.unshift(s);
   openScript(s.id);
   if (html) {

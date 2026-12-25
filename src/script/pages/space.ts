@@ -11,9 +11,24 @@ const HEIGHT = "--space";
 export function spaceAbove(doc: PMNode, { pos, space }: PageStart) {
   const attrs = { class: SPACE, style: `${HEIGHT}: ${space.toFixed(1)}px` };
   const $pos = doc.resolve(pos);
+  if ($pos.parent.type.name === "table") return Decoration.widget(pos, () => emptyRow(space), { ...attrs, side: -1, ignoreSelection: true });
   if ($pos.parentOffset === 0) return Decoration.node($pos.before(), $pos.after(), attrs, attrs);
   return Decoration.inline(pos, pos + $pos.nodeAfter!.nodeSize, { ...attrs, nodeName: "span" }, attrs);
 }
 
+/** In a table the space is a row without cells: rows have no place for `::before`. */
+function emptyRow(space: number) {
+  const row = document.createElement("tr");
+  row.className = SPACE;
+  row.style.setProperty(HEIGHT, `${space.toFixed(1)}px`);
+  return row;
+}
+
+export function spaceAboveRow(row: Element) {
+  const before = row.previousElementSibling;
+  return before?.classList.contains(SPACE) ? before : null;
+}
+
 /** The space above an element, 0 for all that do not start a page. */
-export const spaceOf = (el: Element) => (el.classList.contains(SPACE) ? Number.parseFloat((el as HTMLElement).style.getPropertyValue(HEIGHT)) : 0);
+export const spaceOf = (el: Element | null) =>
+  el?.classList.contains(SPACE) ? Number.parseFloat((el as HTMLElement).style.getPropertyValue(HEIGHT)) : 0;

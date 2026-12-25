@@ -62,6 +62,16 @@ function initColors() {
   });
 }
 
+/** A size from Word that is not in the list is added to it. */
+function showSize(size: number) {
+  const select = $<HTMLSelectElement>("#sizeSelect");
+  if (![...select.options].some((o) => o.value === String(size))) {
+    const next = [...select.options].find((o) => Number(o.value) > size);
+    select.add(new Option(String(size), String(size)), next ?? null);
+  }
+  select.value = String(size);
+}
+
 /** Shows the formatting of the text under the cursor. */
 export function syncToolbar() {
   document.querySelectorAll<HTMLButtonElement>("#formatbar [data-cmd]").forEach((b) => {
@@ -73,7 +83,7 @@ export function syncToolbar() {
   const level = [1, 2, 3, 4].find((l) => editor.isActive("heading", { level: l }));
   const { fontSize, color } = editor.getAttributes("textStyle") as { fontSize?: string; color?: string };
   $<HTMLSelectElement>("#styleSelect").value = String(level ?? "p");
-  $<HTMLSelectElement>("#sizeSelect").value = String(fontSize ? parseFloat(fontSize) : level ? HEADING_SIZES[level] : BODY_SIZE);
+  showSize(fontSize ? parseFloat(fontSize) : level ? HEADING_SIZES[level] : BODY_SIZE);
   $("#colorBar").style.background = color || "var(--ink)";
   const align = alignment();
   $("#alignBtn").innerHTML = icon(`align${align}`);
