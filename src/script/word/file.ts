@@ -3,6 +3,7 @@ import JSZip from "jszip";
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const RELATIONSHIPS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const STYLES = "word/styles.xml";
 const HEADING = /^(heading|title|subtitle|überschrift|titel|untertitel)/i;
 
 export interface WordFile {
@@ -15,6 +16,8 @@ export interface WordFile {
 
 export async function openWord(file: ArrayBuffer): Promise<WordFile> {
   const zip = await JSZip.loadAsync(file);
+  // other programs may leave it out, but mammoth can't read a table without it
+  if (!zip.file(STYLES)) zip.file(STYLES, `<w:styles xmlns:w="${W}"/>`);
   const [text, styles, theme, fonts] = await Promise.all(
     ["document", "styles", "theme/theme1", "fontTable"].map((name) => readXml(zip, `word/${name}.xml`)),
   );

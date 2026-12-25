@@ -120,6 +120,9 @@ run(async () => {
     await p.evaluate(() => window.__stp.editor.isActive("table") && document.activeElement.id !== "docTitle"),
   );
 
+  await open(table([3000], cell("alone")), "", { "word/styles.xml": null });
+  ok("a table in a file without styles, as other programs write it", (await html()).includes("<p>alone</p></td>"), await html());
+
   // a table over several pages, that starts at different heights
   const row = (i) =>
     cell(`MOD ${i}:`, i % 5 === 1 ? '<w:vMerge w:val="restart"/>' : i % 5 === 2 ? "<w:vMerge/>" : "") +

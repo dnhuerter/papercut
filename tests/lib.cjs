@@ -46,7 +46,10 @@ async function word(paragraphs, styles = "", parts = {}) {
   const zip = new JSZip();
   zip.file("word/document.xml", `<w:document ${NAMESPACES}><w:body>${paragraphs}</w:body></w:document>`);
   zip.file("word/styles.xml", `<w:styles xmlns:w="${main}">${styles}</w:styles>`);
-  for (const [path, content] of Object.entries(parts)) zip.file(path, content);
+  for (const [path, content] of Object.entries(parts)) {
+    if (content === null) zip.remove(path);
+    else zip.file(path, content);
+  }
   return { name: "script.docx", mimeType: "application/octet-stream", buffer: await zip.generateAsync({ type: "nodebuffer" }) };
 }
 
