@@ -10,8 +10,21 @@ run(async () => {
   ok("without scripts the start screen is open", await visible("#empty"));
   ok("without the top bar and the empty list of scripts", !(await visible(".top")) && !(await visible("#sidebar")));
   ok("without the buttons at the edges", !(await p.locator(".corner:visible").count()));
-  ok("without a way back, as there is no script yet", !(await visible("#startBack")) && (await visible("#startNote")));
+  ok('without "Open script", as there is none yet', !(await visible("#startOpen")));
   ok("the picture is loaded", await p.evaluate(() => document.querySelector(".startPicture img").naturalWidth > 1000));
+
+  const pick = async (selector, name) => {
+    const [chooser] = await Promise.all([p.waitForEvent("filechooser"), p.click(selector)]);
+    await chooser.setFiles({ name, mimeType: "text/markdown", buffer: Buffer.from("Good evening.") });
+    await p.waitForSelector("#page:not([hidden])");
+    return p.textContent("#docTitle");
+  };
+  ok("the first question opens a script", (await pick("#startScript", "Night shift.md")) === "Night shift");
+  ok("then the usual window is back", (await visible(".top")) && (await visible("#sidebar")) && (await visible("#exportBtn")));
+
+  await p.click("#toStart");
+  ok("the name of the app leads to the start screen", (await visible("#empty")) && !(await visible("#page")));
+  ok("still without the buttons and the list", !(await visible("#sidebar")) && !(await p.locator(".corner:visible").count()));
 
   for (const [width, height] of [
     [1230, 822],
@@ -29,28 +42,29 @@ run(async () => {
     ok(`${width} × ${height}: "New script" is on the screen`, last.y + last.height <= height);
   }
   await p.setViewportSize({ width: 800, height: 800 });
-  ok("a narrow window has no picture", !(await visible(".startPicture")) && (await visible("#emptyNew")));
+  ok("a narrow window has no picture", !(await visible(".startPicture img")) && (await visible("#emptyNew")));
+  const [fresh, open] = [await box("#emptyNew"), await box("#startOpen")];
+  ok("both buttons are there, side by side", fresh.y + fresh.height <= 800 && open.x > fresh.x + fresh.width && open.y + open.height <= 800);
+  await p.click("#startOpen");
+  const list = await box("#startScripts");
+  ok("its list of scripts is on the screen", list.y >= 0 && list.y + list.height <= 800);
+  await p.keyboard.press("Escape");
   await p.setViewportSize({ width: 1600, height: 1000 });
 
-  const file = { name: "Night shift.md", mimeType: "text/markdown", buffer: Buffer.from("Good evening.") };
-  const pick = async (selector) => {
-    const [chooser] = await Promise.all([p.waitForEvent("filechooser"), p.click(selector)]);
-    await chooser.setFiles(file);
-    await p.waitForSelector("#page:not([hidden])");
-    return p.textContent("#docTitle");
-  };
-  ok("the first question opens a script", (await pick("#startScript")) === "Night shift");
-  ok("then the usual window is back", (await visible(".top")) && (await visible("#sidebar")) && (await visible("#exportBtn")));
+  // "Open script" lists what is already here, a file comes in through the first question only
+  await pick("#startScript", "Morning.md");
+  await p.click("#toStart");
+  await p.click("#startOpen");
+  const listed = await p.locator("#startScripts button").allTextContents();
+  ok("the script that was open before stands first", listed.join() === "Morning,Night shift", listed.join());
+  await p.keyboard.press("Escape");
+  ok("Escape closes the list", !(await visible("#startScripts")));
+  await p.click("#startOpen");
+  await p.click("#startScripts >> text=Night shift");
+  ok("a click opens the script", !(await visible("#empty")) && (await p.textContent("#docTitle")) === "Night shift");
+  await p.click("#toStart");
+  ok("then it stands first", (await p.locator("#startScripts button").first().textContent()) === "Night shift");
 
-  await p.click("#toStart");
-  ok("the name of the app leads to the start screen", (await visible("#empty")) && !(await visible("#page")));
-  ok("still without the buttons and the list", !(await visible("#sidebar")) && !(await p.locator(".corner:visible").count()));
-  ok("a line leads back to the script", /Night shift/.test(await p.textContent("#startBack")));
-  await p.click("#startBack");
-  ok("and opens it", !(await visible("#empty")) && (await visible("#sidebar")) && (await p.textContent("#docTitle")) === "Night shift");
-  await p.click("#toStart");
-  ok('"Open script" in the picture opens one, too', (await pick("#startOpen")) === "Night shift");
-  await p.click("#toStart");
   const asked = p.waitForRequest((r) => r.url().includes("/api/pick-recordings"));
   await p.route("**/api/pick-recordings", (route) => route.fulfill({ json: { folders: [], files: [] } }));
   await p.click("#startRecordings");
