@@ -65,7 +65,7 @@ run(async () => {
   const pillBox = (n = 0) => p.locator(".audioPill").nth(n).boundingBox();
   const inPill = () => p.evaluate(() => document.querySelector(".audioPill")?.dataset.seekStart ?? null);
 
-  await p.click("#newScript");
+  await p.click("#emptyNew");
 
   // 1. beside and between clips
   await write(["A"]);

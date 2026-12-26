@@ -36,7 +36,7 @@ run(async () => {
   };
 
   // 1. looks, lists, tables, pictures
-  await p.click("#newScript");
+  await p.click("#emptyNew");
   await p.fill("#docTitle", "Looks: all & more");
   await write(LOOKS);
   await p.evaluate(() =>

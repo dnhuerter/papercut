@@ -71,7 +71,7 @@ run(async () => {
   const clip = (text) => ({ type: "clip", attrs: { source: SOURCE, name: "x", start: 6.647, end: 8.045, text, meta: { id: text } } });
 
   // 1. a long script with everything in it
-  await p.click("#newScript");
+  await p.click("#emptyNew");
   const long = Array.from({ length: 12 }, (_, i) => [
     { type: "heading", attrs: { level: 2 + (i % 3) }, content: [{ type: "text", text: `Part ${i}` }] },
     paragraph(text(60 + i * 9), text(9, [{ type: "italic" }]), text(40 + i)),

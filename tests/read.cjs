@@ -52,7 +52,7 @@ run(async () => {
     });
 
   // 1. the whole script in order
-  await p.click("#newScript");
+  await p.click("#emptyNew");
   await p.evaluate(
     (html) => window.__stp.editor.commands.setContent(html),
     `<h2>Part 1</h2><p>MOD: Guten Abend.</p><p>O-Ton Jonas: ${jonas}</p><p>[SFX: rain]</p><p>MOD: Signal and Noise.</p><p>${gong}</p>` +

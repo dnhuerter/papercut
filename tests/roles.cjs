@@ -31,7 +31,7 @@ run(async () => {
   };
 
   // 1. the margin
-  await p.click("#newScript");
+  await p.click("#emptyNew");
   await write("<h2>Part 1</h2><p>MOD: Good evening.</p><p>O-Ton Jonas: It was dark.</p><p></p><p>[SFX: rain]</p><p>Good evening again.</p>");
   await expect("every line has its speaker", "Not spoken", "Host", "Quote", "Not spoken", "Quote");
   const beside = await p.evaluate(() => {
