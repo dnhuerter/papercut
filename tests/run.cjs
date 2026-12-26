@@ -27,6 +27,7 @@ const TESTS = [
   "word-export.cjs",
   "word-layout.cjs",
   "writing.cjs",
+  "zoom.cjs",
 ];
 
 /** Data folder and recordings for one service: the demo episode and a short sound without a transcript. */

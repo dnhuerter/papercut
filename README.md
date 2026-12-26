@@ -41,17 +41,20 @@ long before the real mix.
   clip in the middle of a sentence stays in its line.
 
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
-  play in between, always marked as "AI voice". Guesses are never read, the "…" menu counts what is left out.
-- **Space plays the script**: click in the margin beside a line and press Space to hear it from there, and again to
-  stop. In the text Space stays a space, and the button in the middle starts at the line of the cursor.
+  play in between. Guesses are never read, the "…" menu counts what is left out.
+- **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.
+  Space then goes on and stops, too. In the text Space stays a space. The button in the middle starts at the line
+  of the cursor.
 
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).
 - Browse any folder of audio, with the path always in view. Pin folders as projects, or open single audio files.
 - **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
-- Each recording shows an overview waveform, chapters, markers (press M) and the transcript
+- Each recording shows an overview waveform, markers (press M) and the transcript
   with the word that is playing highlighted. Click a word to jump, drag on the waveform to scrub.
+- Pinch on the waveform to zoom in around the playhead, down to two seconds, and swipe left and right to move.
+  While it plays, the waveform runs below the playhead. The keys + and − zoom, 0 shows everything.
 - Passages already used in the script are marked in the transcript and on the waveform.
 
 **Transcription (local)**
@@ -64,8 +67,8 @@ long before the real mix.
 - **Speakers are told apart and named** after the transcription, also locally. Names come from the
   conversation ("I'm …", "Thanks, …"), the file's name and tags, and the script's roles (`HOST (MAYA):`,
   `MOD:`). Click a name in the transcript to correct it; clips in your scripts follow.
-- **Search what was said** across every transcript in a folder. Click a hit to jump there.
-- **Search by meaning**: ask for "the moment he talks about being afraid" and find it, even if those words were
+- **Search what was said** across every transcript in a folder, while you type. Click a hit to jump there.
+- **Search by meaning** in the same field, below the exact hits: ask for "the moment he talks about being afraid" and find it, even if those words were
   never said, across languages too. Also local. The closest passages come first; the last
   ones can be far off.
 

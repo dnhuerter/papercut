@@ -6,15 +6,34 @@
 - Moving or renaming the folder of a recording no longer loses its transcript, recognised speakers and search index.
   Transcripts from before a move are found again if the app still remembers the old folder.
 
-**Play the script with Space**
-- A click in the margin beside a line marks it, Space plays the script from there and stops it. A click beside another
-  line jumps there. In the text Space stays a space; close to the text a click still puts the cursor into the line.
+**Zoom into the waveform**
+- Pinch zooms in around the playhead, down to single words. A swipe left or right moves the waveform and the transcript
+  with it, a click jumps to that time. While it plays, the waveform runs below the playhead until you swipe away.
+- "Show all" or the key 0 ends the zoom, + and − work, too.
+- The waveform uses its full height, so quiet recordings are easier to read.
+
+**A calmer transcript**
+- Nothing turns red while it plays: the word, the clip in the script and the line of the table read are marked in
+  greys, and so is selected text. Only the playhead on the waveform stays red.
+- Length, speakers and search share one row, and everything starts at the same left edge.
+- The list of chapters is gone, so the transcript has the whole width. Your markers are in small rows above the text,
+  and only when there are any.
+- Speakers and their names are recognised as soon as a recording is opened. There is no button for it any more.
+
+**One search for words and meaning**
+- The buttons "Exact words" and "Meaning" are gone. Type a word, a sentence or a thought: the hits come while you
+  type, first where it was said word for word, below that the passages that are similar in meaning.
+- If nobody said it, only the similar passages show. Of many exact hits the first four show, the rest is one click away.
+
+**Play the script with one click or Space**
+- A click in the margin beside a line plays the script from there, the next one stops it. Space then goes on and stops,
+  too. In the text Space stays a space; close to the text a click still puts the cursor into the line.
 - One round button for play and stop sits in the middle below the page, also for a single clip. It replaces the
   button at the right edge. The voice, the pronunciation and what is left out are in the "…" menu beside it.
 
 **Used passages are grey**
 - What is already in a script is marked in a calm grey in the transcript and the waveform, in both looks. Red stays
-  for what is active, such as the selection and the playhead.
+  for the playhead, markers and open questions.
 
 **Export as a Word document**
 - A real `.docx` with headings, fonts, sizes, colours, lists, tables, pictures, headers and footers, page breaks

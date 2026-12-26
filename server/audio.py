@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import array
+import base64
 import os
 import re
 import shutil
@@ -15,6 +16,8 @@ from files import CACHE, key_for, read_cache, write_json
 from whisper_setup import whisper_setup
 
 PEAKS = 4000  # overview resolution: points across the whole recording
+FINE = 0.01  # seconds per point to zoom into, enough to see single words
+FINE_RATE = 8000  # samples a second to find them in
 
 
 def ffmpeg() -> str | None:
@@ -142,3 +145,49 @@ def ffmpeg_peaks(p: Path) -> dict:
     per = max(1, n // PEAKS)
     out = [round(max(abs(v) for v in a[i : i + per]) / 32768, 3) for i in range(0, n, per)]
     return {"peaks": out[:PEAKS], "duration": dur or n / rate}
+
+
+def fine_peaks(p: Path) -> dict:
+    """Peaks to zoom into, as base64 bytes where 255 stands for `top`. Reads the whole file, so only once per version."""
+    cache = CACHE / f"fine-{key_for(p)}.json"
+    hit = read_cache(cache, None)
+    if hit:
+        return hit
+    result = packed(every_peak(p))
+    if result["levels"]:  # never cache an empty result, ffmpeg may show up later
+        write_json(cache, result)
+    return result
+
+
+def fine_part(p: Path, start: float, length: float) -> dict:
+    """The same for a part. It is there at once, while all of a long recording takes a while."""
+    return packed(every_peak(p, "-ss", str(start), "-t", str(length)))
+
+
+def packed(found: list[int]) -> dict:
+    if not found:
+        return {"levels": "", "top": 0, "seconds": FINE}
+    top = max(sorted(found)[int(len(found) * 0.999)], 1)  # a single knock must not cost the speech its detail
+    levels = bytes(min(255, round(v * 255 / top)) for v in found)
+    return {"levels": base64.b64encode(levels).decode(), "top": round(top / 32768, 5), "seconds": FINE}
+
+
+def every_peak(p: Path, *part: str) -> list[int]:
+    """The loudest sample of every step of FINE seconds; empty without ffmpeg or if it cannot read the file."""
+    ff = ffmpeg()
+    if not ff:
+        return []
+    step = int(FINE_RATE * FINE)
+    out = []
+    command = [ff, "-v", "quiet", *part, "-i", str(p), "-vn", "-ac", "1", "-ar", str(FINE_RATE), "-f", "s16le", "-"]
+    try:
+        with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as run:
+            while raw := run.stdout.read(FINE_RATE * 2 * 60):  # a minute at a time, recordings can be hours long
+                a = array.array("h", raw)
+                if sys.byteorder == "big":
+                    a.byteswap()
+                out += [max(max(a[i : i + step]), -min(a[i : i + step])) for i in range(0, len(a), step)]
+    except OSError as e:
+        print(f"No fine waveform for {p.name}: {e}", flush=True)
+        return []
+    return out if run.returncode == 0 else []

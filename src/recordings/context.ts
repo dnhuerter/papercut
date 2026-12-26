@@ -2,7 +2,9 @@
 import type { Marker, Recording, Word } from "../api";
 import { state } from "../script/session";
 import { type SourcesView, save } from "../store";
-import type { Chapter, Paragraph } from "./paragraphs";
+import type { Detail } from "./detail";
+import type { Paragraph } from "./paragraphs";
+import type { Range } from "./zoom";
 
 const DEFAULT_VIEW: SourcesView = { open: false, full: false, width: 50, folder: null, recording: null };
 
@@ -18,10 +20,11 @@ export interface OpenRecording {
   file: Recording;
   words: Word[];
   paragraphs: Paragraph[];
-  chapters: Chapter[];
   speakers: string[];
   duration: number;
   peaks: number[];
+  zoom: Range | null; // the part the waveform shows, null for all of it
+  detail: Detail; // the waveform to zoom into
   markers: Marker[];
   used: [number, number][]; // time ranges that are already in a script
   now: number; // index of the word at the playhead, -1 before the first

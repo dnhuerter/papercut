@@ -174,13 +174,21 @@ run(async () => {
   await until("search starts with every transcript", () => document.querySelectorAll(".tFile").length === 2);
   await p.fill("#tSearch", "every hum");
   await p.waitForSelector(".tHit .tTime");
-  ok("search finds what was said", /1 hits in 1 of 2/.test(await text(".tCount")), await text(".tCount"));
+  ok("search finds what was said", /1 exact hit in 1 of 2/.test(await text(".tCount")), await text(".tCount"));
   await p.click(".tHit");
   await until("a hit opens the recording at that word", () => document.querySelector("#transcript .now")?.textContent === "every");
 
   // one recording: search, markers, playback, full view
   await p.fill("#recSearch", "the night");
   ok("search inside the transcript", /^\d\/\d$/.test(await text("#hitCount")) && (await count("#transcript .hit")) >= 2, await text("#hitCount"));
+  ok(
+    "the word at the playhead is grey, not red",
+    await p.evaluate(() => {
+      const [r, g, b] = getComputedStyle(document.querySelector("#transcript .now")).backgroundColor.match(/\d+/g).map(Number);
+      return Math.max(r, g, b) - Math.min(r, g, b) < 20;
+    }),
+  );
+  ok("no chapters, and no room taken without markers", !(await count(".chapters")) && !(await p.isVisible("#markers")));
   await p.click("#markBtn");
   await p.keyboard.type("Good line");
   ok("marker with a note", (await p.inputValue(".mNote")) === "Good line");

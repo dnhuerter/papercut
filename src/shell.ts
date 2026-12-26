@@ -10,8 +10,8 @@ const options = (list: [string, string][]) => list.map(([value, label]) => `<opt
 
 const readBar = () => `
     <div class="readBar" id="readBar" role="group" aria-label="Table read" hidden>
-      <span class="label" id="readNow" role="status"></span>
-      <button id="readPlay" title="Play or stop. Click in the margin beside a line, and Space plays from there">${icon("play", 20)}</button>
+      <span class="srOnly" id="readNow" role="status"></span>
+      <button id="readPlay" title="Play or stop. A click in the margin beside a line plays from there">${icon("play", 20)}</button>
       <div class="menuWrap">
         <button class="iconBtn" id="readMore" title="AI voice and pronunciation" aria-label="AI voice and pronunciation" aria-expanded="false">${icon("more")}</button>
         <div class="menu" id="readMenu" hidden>
