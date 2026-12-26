@@ -16,8 +16,8 @@
   --hover: #1616141a;
   --accent: #be2616;
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
-  --accent-mid: color-mix(in srgb, var(--accent) 26%, transparent);
-  --used: color-mix(in srgb, var(--ink) 10%, transparent); /* passages already in a script: grey, red stays for what is active */
+  --selected: color-mix(in srgb, var(--ink) 24%, transparent); /* selected text, in the script and in transcripts */
+  --used: color-mix(in srgb, var(--ink) 10%, transparent); /* passages already in a script: grey, red stays for playheads, markers and open questions */
   --used-line: color-mix(in srgb, var(--ink) 28%, transparent);
   --now: #c3bfb5; /* the word at the playhead: a solid light grey in both looks, stronger than --used */
   --on-now: #161614;

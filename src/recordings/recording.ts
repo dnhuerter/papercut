@@ -73,10 +73,8 @@ function html({ file, words, duration }: OpenRecording) {
   const facts = [hms(duration), `${words.length.toLocaleString()} words`, esc(file.transcript?.language || "")];
   return `
     <div class="recHead">
-      <div>
-        <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
-        <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
-      </div>
+      <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
+      <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
       <label class="search recSearch">${icon("search", 16)}<input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
     </div>
     <div class="overview" id="overview" title="Click to jump">

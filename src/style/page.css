@@ -38,7 +38,7 @@
 .prose blockquote { margin: 0.8em 0; padding-left: 18px; border-left: 2px solid var(--line); color: var(--ink-2); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0; }
 .prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--ink-3); float: left; height: 0; pointer-events: none; }
-.prose ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.prose ::selection { background: var(--selected); }
 /* fonts from Word also hold for italics, which are in another font otherwise */
 .prose [style*="font-family"] em, .running [style*="font-family"] em { font-family: inherit; font-size: inherit; line-height: inherit; }
 .prose img { max-width: 100%; height: auto; vertical-align: bottom; }
@@ -47,7 +47,7 @@
 .prose table + p { margin-top: 0.75em; }
 .prose table[style^="width"] { table-layout: fixed; }
 .prose td, .prose th { position: relative; padding: 5px 8px; border: 1px solid var(--line); vertical-align: top; text-align: left; font-weight: inherit; }
-.prose .selectedCell::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.prose .selectedCell::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--selected); }
 .prose tr.pageSpace { height: var(--space); }
 .prose tr.pageSpace::before { display: none; }
 /* header and footer, in the margins of a sheet */

@@ -12,6 +12,6 @@
 .readSay { top: auto; bottom: calc(100% + 8px); width: 300px; max-width: 100%; padding: 14px; }
 .readSay p { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
 .readSay textarea { width: 100%; height: 96px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; font: 13px/1.5 var(--mono); resize: vertical; }
-.reading { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); border-radius: 2px; }
+.reading { background: var(--used); box-shadow: 0 0 0 4px var(--used); border-radius: 2px; }
 .reading, .audioPill { scroll-margin: 120px; } /* not behind the bar */
 body:has(.readBar:not([hidden])) .toast { bottom: 84px; }
