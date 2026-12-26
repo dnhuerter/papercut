@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-**An icon in italics**
-- The icon that opens the Mac app shows "pc" in the italics of the wordmark. The logo inside the app stays as it is.
+**A red app icon**
+- The icon that opens the Mac app shows "pc" in white on red, to match the sister app. The logo inside the app stays as it is.
 
 **A new start screen**
 - One question for the script, one for the recordings, and a large pair of scissors on red. It is laid out like the start screen
