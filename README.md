@@ -196,7 +196,7 @@ PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
 | `src/` | The app: TypeScript, Vite and Tiptap (ProseMirror). Builds to a single file `app/index.html`. |
 | `src/script/`, `src/recordings/` | The two halves of the app: the script on the left, the recordings panel on the right. |
 | `server/scripttopod.py` | A small local server (Python standard library only) on `127.0.0.1:8790`. `web.py` takes the requests, `routes.py` lists which function in `answers/` handles each, and the work is in one module per job: files, waveforms, transcripts, the transcription queue, the import from links, the rough cut. It only accepts requests from this machine. |
-| `mac/` | The Mac app: a window for the page, which starts and ends the server. `build.sh` builds it, the icon comes from `assets/logo.svg`. |
+| `mac/` | The Mac app: a window for the page, which starts and ends the server. `build.sh` builds it, the icon comes from `assets/app-icon.svg`. |
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. `whisper_speed.py` picks the model and the chip, `speech.py` leaves out long pauses. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/meaning.py` | Search by meaning: cuts transcripts into passages and keeps their index. `meaning_model.py` runs `meaning_worker.py`, the process with the language model. |
