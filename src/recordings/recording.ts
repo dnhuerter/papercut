@@ -4,6 +4,7 @@ import { icon } from "../icons";
 import { $, esc, hms, message, withoutExtension } from "../util";
 import { audio, type OpenRecording, open, saveView, setOpen, view } from "./context";
 import { rootOf, showCrumbs } from "./crumbs";
+import { Detail } from "./detail";
 import { initFind } from "./find";
 import { initMarkers } from "./markers";
 import { drawOverview } from "./overview";
@@ -60,6 +61,8 @@ function prepare(file: Recording): OpenRecording {
     ...readTranscript(words),
     duration: file.duration || words.at(-1)?.[2] || 0,
     peaks: [],
+    zoom: null,
+    detail: new Detail(file.path, drawOverview),
     markers: file.markers || [],
     used: usedRanges(file.path),
     now: -1,
@@ -79,6 +82,7 @@ function html({ file, words, duration }: OpenRecording) {
     </div>
     <div class="overview" id="overview" title="Click to jump">
       <canvas id="ovCanvas"></canvas>
+      <button class="ovAll" id="ovAll" title="Show the whole recording (0)" hidden>Show all</button>
       <div class="ovLegend" id="ovLegend"></div>
     </div>
     <div class="recMain">

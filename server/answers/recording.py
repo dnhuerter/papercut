@@ -9,6 +9,8 @@ import transcripts
 from files import markers_file, read_json, write_json
 from params import Refused, recording_param
 
+LONGEST_PART = 600  # seconds
+
 
 def get_recording(q: dict) -> dict:
     p = recording_param(q)
@@ -24,6 +26,20 @@ def get_recording(q: dict) -> dict:
 
 def get_peaks(q: dict) -> dict:
     return audio.peaks(recording_param(q))
+
+
+def get_fine_peaks(q: dict) -> dict:
+    """All of it, or `length` seconds from `from` on."""
+    p = recording_param(q)
+    if "from" not in q:
+        return audio.fine_peaks(p)
+    try:
+        start, length = float(q["from"]), float(q["length"])
+    except (KeyError, ValueError) as e:
+        raise Refused("Not a part of a recording") from e
+    if not (start >= 0 and 0 < length <= LONGEST_PART):
+        raise Refused("Not a part of a recording")
+    return audio.fine_part(p, start, length)
 
 
 def put_markers(q: dict) -> dict:

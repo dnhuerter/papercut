@@ -7,6 +7,8 @@
 .overview { position: relative; margin: 0 24px; height: 84px; border-radius: 8px; background: var(--fill); cursor: pointer; flex: none; overflow: hidden; }
 .overview canvas { width: 100%; height: 100%; display: block; }
 .ovLegend { position: absolute; right: 10px; top: 6px; display: flex; gap: 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.015em; text-transform: uppercase; color: var(--ink-2); pointer-events: none; }
+.ovAll { position: absolute; left: 8px; top: 6px; border: 0; border-radius: 4px; padding: 4px 6px; background: var(--surface); color: var(--ink); font: 400 11px/1 var(--mono); cursor: pointer; }
+.ovAll:hover { background: var(--hover); }
 .recMain { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 14px; border-top: 1px solid var(--line); }
 /* your markers: small rows above the text, so the transcript keeps the whole width */
 .markers { list-style: none; margin: 0; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 2px 18px; max-height: 92px; overflow-y: auto; flex: none; border-bottom: 1px solid var(--line); }

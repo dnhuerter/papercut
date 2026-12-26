@@ -4,9 +4,12 @@ import { $, hms } from "../util";
 import { audio, open, wordAt } from "./context";
 import { drawOverview } from "./overview";
 import { followNow, scrollToWord, setFollow, setNow } from "./transcript";
+import { glide, initWave, showPlayhead } from "./wave";
+import { shown } from "./zoom";
 
 /** Once, when the panel is created. */
 export function initAudio() {
+  audio.addEventListener("play", showPlayhead);
   audio.addEventListener("play", onFrame);
   for (const event of ["pause", "ended"]) audio.addEventListener(event, updatePlayer);
   audio.addEventListener("loadedmetadata", () => {
@@ -23,8 +26,11 @@ export function initPlayer() {
   $("#followBtn").onclick = () => {
     setFollow(true);
     if (open!.now >= 0) scrollToWord(open!.now);
+    showPlayhead();
+    drawOverview();
   };
   initScrubbing($("#overview"));
+  initWave($("#overview"), seek);
   loadPeaks();
   updatePlayer();
 }
@@ -42,6 +48,7 @@ export function seek(time: number, scroll: boolean) {
     setFollow(true);
     scrollToWord(open.now);
   }
+  showPlayhead();
   updatePlayer();
   drawOverview();
 }
@@ -53,6 +60,7 @@ function onFrame() {
   setNow(wordAt(open.words, audio.currentTime + 0.001));
   if (open.now !== before) followNow();
   updatePlayer();
+  if (!scrubbing) glide(); // the waveform stays still below the pointer
   drawOverview();
   if (!audio.paused) requestAnimationFrame(onFrame);
 }
@@ -64,19 +72,24 @@ function updatePlayer() {
   $("#tNow").textContent = hms(audio.currentTime);
 }
 
+let scrubbing = false;
+
 function initScrubbing(overview: HTMLElement) {
   const timeAt = (e: MouseEvent) => {
     const r = overview.getBoundingClientRect();
-    return ((e.clientX - r.left) / r.width) * open!.duration;
+    const [from, to] = shown(open!.zoom, open!.duration);
+    return from + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (to - from);
   };
   overview.onpointerdown = (e) => {
     overview.setPointerCapture(e.pointerId);
+    scrubbing = true;
     seek(timeAt(e), true);
   };
   overview.onpointermove = (e) => {
     overview.title = hms(timeAt(e));
     if (overview.hasPointerCapture(e.pointerId)) seek(timeAt(e), true);
   };
+  overview.onlostpointercapture = () => (scrubbing = false);
   new ResizeObserver(drawOverview).observe(overview);
 }
 
