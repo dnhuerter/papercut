@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Zoom into the waveform**
+- Pinch zooms in around the playhead, down to single words. A swipe left or right moves the waveform and the transcript
+  with it, a click jumps to that time. While it plays, the waveform runs below the playhead until you swipe away.
+- "Show all" or the key 0 ends the zoom, + and − work, too.
+- The waveform uses its full height, so quiet recordings are easier to read.
+
 **Used passages are grey**
 - What is already in a script is marked in a calm grey in the transcript and the waveform, in both looks. Red stays
   for what is active, such as the selection and the playhead.

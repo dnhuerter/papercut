@@ -50,6 +50,8 @@ long before the real mix.
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
 - Each recording shows an overview waveform, chapters, markers (press M) and the transcript
   with the word that is playing highlighted. Click a word to jump, drag on the waveform to scrub.
+- Pinch on the waveform to zoom in around the playhead, down to two seconds, and swipe left and right to move.
+  While it plays, the waveform runs below the playhead. The keys + and − zoom, 0 shows everything.
 - Passages already used in the script are marked in the transcript and on the waveform.
 
 **Transcription (local)**

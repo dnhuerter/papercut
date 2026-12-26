@@ -102,6 +102,12 @@ export const api = {
   list: (path = "") => get<Listing>("/api/list", { path }),
   recording: (path: string) => get<Recording>("/api/recording", { path }),
   peaks: (path: string) => get<{ peaks: number[]; duration: number }>("/api/peaks", { path }),
+  /** Every hundredth of a second as a byte, in base64; 255 stands for `top`. */
+  finePeaks: (path: string, part?: { from: number; length: number }) =>
+    get<{ levels: string; top: number; seconds: number }>("/api/peaks/fine", {
+      path,
+      ...(part && { from: String(part.from), length: String(part.length) }),
+    }),
   audioUrl: (path: string) => `/api/audio?${new URLSearchParams({ path })}`,
   saveMarkers: (path: string, markers: Marker[]) => send("PUT", "/api/markers", { path, markers }),
   transcribe: (path: string) => send<{ job: string }>("POST", "/api/transcribe", { path }),
