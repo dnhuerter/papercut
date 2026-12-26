@@ -5,7 +5,7 @@
   html, body, .body, .scroller { height: auto; overflow: visible; }
   body { background: none; }
   .body, .pageRow { display: block; padding: 0; }
-  .workspace > :not(.scroller), .body > :not(.workspace), body > :not(#app), #app > :not(.body), .comments, #roles, .pageMeta { display: none !important; }
+  .workspace > :not(.scroller), .body > :not(.workspace), body > :not(#app), #app > :not(.body), .comments, #roles, .readStart, .pageMeta { display: none !important; }
   .page { width: auto; min-height: 0 !important; margin: 0 !important; padding: 88px 96px 0; transform: none !important; }
   .prose { min-height: 0; }
   /* a page starts with a whole paragraph, or in the middle of one */

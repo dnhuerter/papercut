@@ -16,7 +16,7 @@ export function initPlayback() {
   document.addEventListener("keydown", onSpace, true);
 }
 
-function take(e: KeyboardEvent) {
+export function take(e: KeyboardEvent) {
   e.preventDefault();
   e.stopImmediatePropagation();
 }
@@ -30,8 +30,10 @@ function onUndo(e: KeyboardEvent) {
   else editor.commands.undo();
 }
 
+export const isSpace = (e: KeyboardEvent) => e.code === "Space" && !(e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing);
+
 function onSpace(e: KeyboardEvent) {
-  if (e.code !== "Space" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  if (!isSpace(e)) return;
   if (isPlaying()) {
     take(e);
     return stopSound();

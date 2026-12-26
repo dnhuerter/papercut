@@ -1,6 +1,7 @@
 // Around the text: the title, the outline in the sidebar, word count and save status.
 import { save } from "../store";
 import { $, esc, pad } from "../util";
+import { isInMargin } from "./read/place";
 import { active, editor, state, UNTITLED } from "./session";
 import { renderTree } from "./tree";
 
@@ -34,10 +35,10 @@ function initTitle() {
   });
 }
 
-/** A click on the paper beside the text puts the cursor into that line, for example before a clip. */
+/** A click on the paper close to the text puts the cursor into that line, for example before a clip. */
 function onMarginClick(e: MouseEvent) {
   const { left, right, top } = editor.view.dom.getBoundingClientRect();
-  if (e.target !== $("#page") || e.clientY < top || !window.getSelection()?.isCollapsed) return;
+  if (e.target !== $("#page") || isInMargin(editor.view, e.clientX) || e.clientY < top || !window.getSelection()?.isCollapsed) return;
   const line = editor.view.posAtCoords({ left: Math.max(left + 1, Math.min(right - 1, e.clientX)), top: e.clientY });
   if (line) editor.chain().focus().setTextSelection(line.pos).run();
 }
