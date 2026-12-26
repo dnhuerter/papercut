@@ -44,6 +44,7 @@ run(async () => {
   };
   const show = JSON.stringify;
 
+  await p.click("#emptyNew");
   await p.click("#recordingsBtn");
   await p.click(`tr[data-dir="${process.env.REC}"]`);
   await p.click(`tr[data-dir="${FOLDER}"]`);

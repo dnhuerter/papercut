@@ -1,11 +1,7 @@
 /* ---------- start screen, and the overlay while a file is dragged in ---------- */
-/* It has the window to itself: no top bar and no buttons that need an open script. The red reaches below the buttons at the right edge. */
+/* It has the window to itself: only words and the picture. The buttons at the right edge come back with the recordings beside it. */
 .atStart { --top: 0px; }
-.atStart :is(.top, .formatbar, .pageRow) { display: none; }
-.atStart :is(#formatToggle, #rolesBtn, #exportBtn), .atStart.fresh .cornerCol.left .corner:not(#themeBtn) { visibility: hidden; }
-.atStart.fresh .sidebar { display: none; }
-.atStart .cornerCol.right { background: none; }
-.atStart:not(.srcOpen) .workspace { margin-right: calc(-1 * var(--rail)); }
+.atStart :is(.top, .formatbar, .pageRow, .sidebar, .cornerCol.left, .edgeZone), .atStart:not(.srcOpen) .cornerCol.right { display: none; }
 
 .empty { container-type: size; height: 100%; display: grid; grid-template-columns: 1fr 1fr; }
 .startText { display: flex; flex-direction: column; min-width: 0; padding: 62px 46px 40px; overflow-y: auto; }
@@ -20,6 +16,8 @@
 .choose .mono { color: var(--accent); font: 12.5px var(--mono); letter-spacing: 0; }
 .choose:hover { color: var(--accent); }
 .empty .startNote { margin: 0 0 24px; padding-top: 15px; border-top: 1px solid var(--line); font-size: 14px; letter-spacing: -0.012em; color: var(--ink-2); }
+#startBack { flex: none; margin-bottom: 24px; padding-top: 15px; border-top: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 14px; }
+#startBack:hover { color: var(--accent); }
 .startNew {
   display: flex; align-items: center; justify-content: space-between; flex: none; width: 199px; height: 54px; margin-top: auto; padding: 0 20px;
   border-radius: 8px; background: var(--ink); color: var(--surface); font-size: 19px; letter-spacing: -0.03em;
@@ -41,7 +39,7 @@
 #startOpen:hover svg { transform: translate(2px, -2px); }
 #startOpen:focus-visible { outline-color: currentColor; }
 @container (width < 820px) {
-  .startText { grid-column: 1 / -1; padding: 46px 72px 32px 32px; }
+  .startText { grid-column: 1 / -1; padding: 46px 32px 32px; }
   .startPicture { display: none; }
 }
 .dropOverlay {

@@ -28,6 +28,7 @@ run(async () => {
   ok("starts dark, also on a light Mac", (await look()) === "dark");
   const darkPage = await background("body");
   ok("the button says where it leads", /light/.test(await p.getAttribute("#themeBtn", "aria-label")));
+  await p.click("#emptyNew"); // the start screen has no buttons at the edges
   await p.click("#themeBtn");
   ok("the button switches to light", (await look()) === "light" && (await background("body")) !== darkPage);
   await p.waitForTimeout(1000); // saving waits for a pause
@@ -46,7 +47,7 @@ run(async () => {
   });
   ok("an error has a mark besides its colour", errorMark === '"!"', errorMark);
 
-  await p.click("#emptyNew");
+  await p.click("#newScript");
   const html =
     '<p><span class="a" style="color: #2f4f7f">Ink blue</span></p><p><span style="color: #000080">Navy</span></p>' +
     '<p><span style="background-color: yellow">Marked</span></p>';

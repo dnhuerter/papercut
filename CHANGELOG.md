@@ -5,7 +5,7 @@
 **A new start screen**
 - One question for the script, one for the recordings, and a large pair of scissors on red. It is laid out like the start screen
   of the sister app, so whoever knows one knows the other.
-- A click on "papercut" at the top leads back to it. Your scripts stay in the list on the left.
+- A click on "papercut" at the top leads back to it, and a line on it goes on with your last script. The buttons of the app are away there.
 - The README opens with it, and all its pictures show the app as it is now.
 
 **Transcripts survive a move**

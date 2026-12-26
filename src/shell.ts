@@ -32,7 +32,8 @@ const start = () => `<section class="empty" id="empty" aria-label="Start" hidden
           <p>Show me your script. I’ll find the voices.</p>
           <button class="choose" id="startScript" title="Word, Markdown or text. You can also drop the file anywhere"><span class="mono">01</span><span>Where is your script?</span></button>
           <button class="choose" id="startRecordings" title="Open a folder or files"><span class="mono">02</span><span>Where are your recordings?</span></button>
-          <p class="startNote">No script yet? Start with a blank page.</p>
+          <p class="startNote" id="startNote">No script yet? Start with a blank page.</p>
+          <button id="startBack" hidden></button>
           <button class="startNew" id="emptyNew"><span>New script</span>${icon("right", 22)}</button>
         </div>
         <div class="startPicture"><div>
