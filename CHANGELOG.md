@@ -8,6 +8,11 @@
 - "Show all" or the key 0 ends the zoom, + and − work, too.
 - The waveform uses its full height, so quiet recordings are easier to read.
 
+**One search for words and meaning**
+- The buttons "Exact words" and "Meaning" are gone. Type a word, a sentence or a thought: the hits come while you
+  type, first where it was said word for word, below that the passages that are similar in meaning.
+- If nobody said it, only the similar passages show. Of many exact hits the first four show, the rest is one click away.
+
 **Play the script with Space**
 - A click in the margin beside a line marks it, Space plays the script from there and stops it. A click beside another
   line jumps there. In the text Space stays a space; close to the text a click still puts the cursor into the line.

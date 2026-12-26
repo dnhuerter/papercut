@@ -174,7 +174,7 @@ run(async () => {
   await until("search starts with every transcript", () => document.querySelectorAll(".tFile").length === 2);
   await p.fill("#tSearch", "every hum");
   await p.waitForSelector(".tHit .tTime");
-  ok("search finds what was said", /1 hits in 1 of 2/.test(await text(".tCount")), await text(".tCount"));
+  ok("search finds what was said", /1 exact hit in 1 of 2/.test(await text(".tCount")), await text(".tCount"));
   await p.click(".tHit");
   await until("a hit opens the recording at that word", () => document.querySelector("#transcript .now")?.textContent === "every");
 
