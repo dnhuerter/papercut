@@ -37,7 +37,7 @@
 .playBtn { width: 40px; height: 40px; border-radius: 8px; transition: background 0.13s; background: var(--ink); position: relative; flex: none; }
 .playBtn::after { content: ""; position: absolute; left: 16px; top: 13px; border-left: 11px solid var(--paper); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
 .playBtn.playing::after { left: 14px; top: 13px; width: 4px; height: 14px; border: 0; background: var(--paper); box-shadow: 8px 0 0 var(--paper); }
-.playBtn:hover { background: var(--accent); }
+.playBtn:hover { background: var(--ink-2); }
 .player .time { white-space: nowrap; }
 .selInfo { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; text-align: right; }
 .player .pill.dark:disabled { opacity: 0.3; }
