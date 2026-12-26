@@ -128,8 +128,8 @@ export const playParts = (item: PlayItem, callbacks: Callbacks) => playAll([item
 /** One after another, with a breath between them. */
 export function playAll(items: (PlayItem | SpokenItem)[], callbacks: Callbacks) {
   const playback = new Playback(items, callbacks);
+  current = playback; // first, because claiming the output asks what plays
   claimOutput(playback);
-  current = playback;
   void playback.run();
 }
 

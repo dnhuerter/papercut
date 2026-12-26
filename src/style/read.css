@@ -1,17 +1,28 @@
-/* ---------- table read: the bar below the page, and the line that is spoken ---------- */
+/* ---------- table read: play and stop in the middle below the page, and the line that is spoken ---------- */
 .workspace { position: relative; }
+/* equal columns at both sides keep the button in the middle, whatever stands beside it */
 .readBar {
-  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 7;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 24px);
-  padding: 6px 8px; border: 1px solid var(--ink); border-radius: 8px; background: var(--paper);
+  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 7; pointer-events: none;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: min(460px, 100% - 24px);
 }
-#readNow { min-width: 118px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 16px; }
-#readVoice { width: 124px; }
-#readLeft { font-size: 13px; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; white-space: nowrap; }
-.readBar .menuWrap { position: static; } /* its menu opens above the bar, as wide as fits */
-.readSay { top: auto; bottom: calc(100% + 8px); width: 300px; max-width: 100%; padding: 14px; }
-.readSay p { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
-.readSay textarea { width: 100%; height: 96px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; font: 13px/1.5 var(--mono); resize: vertical; }
+.readBar > * { pointer-events: auto; }
+#readPlay { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--surface); }
+#readPlay:hover { background: var(--accent); }
+#readPlay svg { fill: currentColor; }
+#readNow { justify-self: end; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#readNow:empty { visibility: hidden; }
+.readBar .menuWrap { position: static; justify-self: start; } /* its menu opens above the button, as wide as fits */
+#readMore { border: 1px solid var(--line); background: var(--paper); }
+#readMenu { top: auto; bottom: calc(100% + 10px); left: 50%; right: auto; transform: translateX(-50%); width: 320px; max-width: 100%; padding: 14px; }
+#readMenu .selectPill, #readMenu select { width: 100%; }
+#readMenu p { margin: 12px 0 8px; font-size: 13px; color: var(--ink-2); }
+#readMenu textarea { display: block; width: 100%; height: 96px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; font: 13px/1.5 var(--mono); resize: vertical; }
+#readLeft { margin-top: 8px; padding: 6px 0; font-size: 13px; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
+/* where it starts: a mark in the margin, and a pale one below the pointer */
+.readStart { position: absolute; left: 0; display: grid; place-items: center; width: 18px; height: 20px; color: var(--accent); }
+.readStart svg { fill: currentColor; }
+#readHint { color: var(--ink-3); pointer-events: none; }
+.page:has(#readHint:not([hidden])) { cursor: pointer; }
 .reading { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); border-radius: 2px; }
 .reading, .audioPill { scroll-margin: 120px; } /* not behind the bar */
-body:has(.readBar:not([hidden])) .toast { bottom: 84px; }
+body:has(.readBar:not([hidden])) .toast { bottom: 80px; }
