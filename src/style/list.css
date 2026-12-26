@@ -4,7 +4,7 @@
 .listHead h2 + .label { margin-top: 10px; }
 .titleRow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 16px; }
 .titleRow .pill { margin-top: 4px; flex: none; }
-.titleRow .pill.on, .listTools .pill.on, .searchModes .pill.on { border-color: var(--accent); color: var(--accent); }
+.titleRow .pill.on, .listTools .pill.on { border-color: var(--accent); color: var(--accent); }
 .folderFacts { display: flex; flex-wrap: wrap; gap: 6px 20px; min-height: 12px; margin-top: 10px; line-height: 1.4; }
 .startHint { margin: 8px 0 0; max-width: 46ch; font-size: 14px; color: var(--ink-2); }
 .listTools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -40,9 +40,12 @@
 /* transcript search across a folder */
 .searchRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 6px 28px; }
 .searchRow .listSearch { flex: 1; min-width: 200px; margin: 0; }
-.searchModes, .speed { display: flex; gap: 6px; }
+.speed { display: flex; gap: 6px; }
 .tHits { padding: 4px 28px 40px; }
 .tCount { margin: 6px 0 10px; }
+#exactHits:not(:empty) + #similarHits:not(:empty) { margin-top: 28px; }
+#similarHits[aria-busy] .tHit { opacity: .45; }
+#allExact { margin-top: 12px; }
 .tHit { display: grid; grid-template-columns: 74px 1fr; gap: 2px 12px; width: 100%; text-align: left; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--line-2); background: none; cursor: pointer; color: var(--ink); }
 .tHit:hover { background: var(--fill); }
 .tTime { grid-row: span 2; font-size: 12px; color: var(--accent); padding-top: 3px; }
