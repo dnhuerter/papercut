@@ -48,7 +48,7 @@ long before the real mix.
 - Browse any folder of audio, with the path always in view. Pin folders as projects, or open single audio files.
 - **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
-- Each recording shows an overview waveform, chapters, markers (press M) and the transcript
+- Each recording shows an overview waveform, markers (press M) and the transcript
   with the word that is playing highlighted. Click a word to jump, drag on the waveform to scrub.
 - Passages already used in the script are marked in the transcript and on the waveform.
 

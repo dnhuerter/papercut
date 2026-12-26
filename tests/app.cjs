@@ -181,6 +181,14 @@ run(async () => {
   // one recording: search, markers, playback, full view
   await p.fill("#recSearch", "the night");
   ok("search inside the transcript", /^\d\/\d$/.test(await text("#hitCount")) && (await count("#transcript .hit")) >= 2, await text("#hitCount"));
+  ok(
+    "the word at the playhead is grey, not red",
+    await p.evaluate(() => {
+      const [r, g, b] = getComputedStyle(document.querySelector("#transcript .now")).backgroundColor.match(/\d+/g).map(Number);
+      return Math.max(r, g, b) - Math.min(r, g, b) < 20;
+    }),
+  );
+  ok("no chapters, and no room taken without markers", !(await count(".chapters")) && !(await p.isVisible("#markers")));
   await p.click("#markBtn");
   await p.keyboard.type("Good line");
   ok("marker with a note", (await p.inputValue(".mNote")) === "Good line");

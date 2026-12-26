@@ -23,7 +23,7 @@
 .audioParagraphLabel::before { content: attr(data-label); }
 .pillLabel { user-select: text !important; cursor: text; outline: none !important; box-shadow: none !important; }
 .pillLabel .inlineWord { user-select: text !important; padding: 0; border-radius: 4px; }
-.pillLabel .inlineWord.wordPlaying { background: var(--accent); color: var(--surface); box-shadow: 0 0 0 1.5px var(--accent); }
+.pillLabel .inlineWord.wordPlaying { background: var(--now); color: var(--on-now); box-shadow: 0 0 0 1.5px var(--now); }
 .inlineWord[data-speaker] { color: color-mix(in srgb, var(--spk) 45%, var(--ink)); }
 .cutGap { opacity: 0.55; padding: 0 3px; cursor: ew-resize !important; user-select: none; }
 .audioPill .cutPanel { contain: inline-size; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s, opacity 0.3s; white-space: normal; }

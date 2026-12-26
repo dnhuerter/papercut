@@ -19,6 +19,8 @@
   --accent-mid: color-mix(in srgb, var(--accent) 26%, transparent);
   --used: color-mix(in srgb, var(--ink) 10%, transparent); /* passages already in a script: grey, red stays for what is active */
   --used-line: color-mix(in srgb, var(--ink) 28%, transparent);
+  --now: #c3bfb5; /* the word at the playhead: a solid light grey in both looks, stronger than --used */
+  --on-now: #161614;
   --alert: var(--accent); /* errors are red like the accent, so they also carry a mark: see messages.css */
   --hit: #c99118;
   --wave: #57544c;
@@ -49,6 +51,7 @@
     --fill: #f3f0e712;
     --hover: #f3f0e720;
     --accent: #ff563b;
+    --now: #d0cdc3;
     --hit: #e3cf57; /* yellower than in the light look, to stay apart from red */
     --wave: #99978e;
     --speaker-tone: saturate(1.2) brightness(1.3);
