@@ -13,6 +13,7 @@ import { initAudio, seek, togglePlay } from "./player";
 import { openRecording } from "./recording";
 import { openSearch } from "./search";
 import { initSelection, insertSelection } from "./selection";
+import { showAll, zoomBy } from "./wave";
 
 const SPLIT = 50; // percent of the window: half
 const NARROWEST = 30;
@@ -136,6 +137,8 @@ function initResizer(handle: HTMLElement) {
 }
 
 // ---------- shortcuts ----------
+const ZOOM_STEP = 1.5;
+
 /** Keys for the open recording, while no text field has the focus. */
 const KEYS: Record<string, () => void> = {
   " ": togglePlay,
@@ -143,6 +146,10 @@ const KEYS: Record<string, () => void> = {
   l: () => (audio.paused ? audio.play() : seek(audio.currentTime + 5, false)),
   j: () => seek(audio.currentTime - 5, false),
   m: addMarker,
+  "+": () => zoomBy(ZOOM_STEP),
+  "=": () => zoomBy(ZOOM_STEP),
+  "-": () => zoomBy(1 / ZOOM_STEP),
+  0: showAll,
   "alt+arrowright": () => seek(audio.currentTime + 30, true),
   "alt+arrowleft": () => seek(audio.currentTime - 30, true),
 };

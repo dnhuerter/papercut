@@ -115,11 +115,11 @@ function onScroll() {
   drawOverview();
 }
 
-export function scrollToWord(i: number) {
+export function scrollToWord(i: number, smooth = true) {
   const box = $("#transcript");
   autoScrolling = true;
   const distance = distanceTo(box, i);
-  if (Math.abs(distance) < box.clientHeight * 1.5) box.scrollBy({ top: distance, behavior: "smooth" });
+  if (smooth && Math.abs(distance) < box.clientHeight * 1.5) box.scrollBy({ top: distance, behavior: "smooth" });
   else jump(box, i);
   clearTimeout(scrollTimer);
   scrollTimer = window.setTimeout(() => (autoScrolling = false), 700);

@@ -3,6 +3,7 @@ import { $ } from "../util";
 import { audio, open } from "./context";
 import { drawOverview } from "./overview";
 import { refreshHighlights, scrollToWord, setNow } from "./transcript";
+import { showPlayhead } from "./wave";
 
 const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
@@ -52,6 +53,7 @@ function showHit(n: number) {
   hits.current = n;
   $("#hitCount").textContent = `${n + 1}/${hits.at.length}`;
   audio.currentTime = words[word][1];
+  showPlayhead();
   setNow(word);
   scrollToWord(word);
   refreshHighlights();
