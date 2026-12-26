@@ -1,43 +1,34 @@
-// The bar of the table read: play and stop, what is heard, the voice, how it says names, and what is left out.
+// The controls of the table read, in the middle below the page: play and stop, what is heard, and a menu with
+// the voice, how it says names, and what is left out.
 import { health } from "../../api";
+import { onOutput, stopSound } from "../../audio/output";
+import { isPlaying } from "../../audio/playback";
 import { icon } from "../../icons";
 import { save } from "../../store";
-import { toast, toggleMenu } from "../../ui";
+import { closeMenus, toast, toggleMenu } from "../../ui";
 import { $, message } from "../../util";
-import { editor, state } from "../session";
+import { active, editor, state } from "../session";
 import type { Step } from "./plan";
 import { currentPlan, forgetReading, isReading, startReading, stopReading, voice } from "./read";
+import { initStart } from "./start";
 
 export function initReading() {
-  $("#readBtn").addEventListener("click", () => ($("#readBar").hidden ? open() : close()));
-  $("#readClose").addEventListener("click", close);
-  $("#readPlay").addEventListener("click", () => (isReading() ? stopReading() : play()));
+  $("#readPlay").addEventListener("click", () => (isPlaying() ? stopSound() : play()));
+  $("#readMark").addEventListener("click", play);
+  $("#readMore").addEventListener("click", openMenu);
   $("#readLeft").addEventListener("click", showNextLeftOut);
-  $("#readSayBtn").addEventListener("click", () => toggleMenu($("#readSay"), $("#readSayBtn")));
   $("#readVoice").addEventListener("change", (e) => remember({ name: (e.target as HTMLSelectElement).value }));
   $("#readWords").addEventListener("input", (e) => remember({ say: (e.target as HTMLTextAreaElement).value }));
-}
-
-function open() {
-  if (!health) return toast("Start the Papercut service to hear the script");
-  $("#readBar").hidden = false;
-  $("#readBtn").classList.add("on");
-  $<HTMLSelectElement>("#readVoice").value = voice().name;
-  $<HTMLTextAreaElement>("#readWords").value = voice().say;
-  refreshReading();
-  play();
-}
-
-function close() {
-  stopReading();
-  $("#readBar").hidden = true;
-  $("#readBtn").classList.remove("on");
+  onOutput(showButton);
+  showButton();
+  initStart(play, () => (isReading() ? play() : showState("Space plays")));
 }
 
 function play() {
+  if (!health) return toast("Start the Papercut service to hear the script");
   const callbacks = { onStep: showStep, onStop: () => showState("Stopped"), onError: (e: unknown) => toast(message(e)) };
   if (startReading(callbacks)) return showState("Getting ready …");
-  showState("Nothing to play yet");
+  showState("");
   toast("No line is marked as host yet. Put “MOD:” in front of the host lines, or confirm the guesses in the margin.");
 }
 
@@ -47,8 +38,19 @@ function showStep(step: Step) {
 
 function showState(text: string) {
   $("#readNow").textContent = text;
-  $("#readPlay").innerHTML = icon(isReading() ? "stop" : "play");
-  $("#readPlay").setAttribute("aria-label", isReading() ? "Stop" : "Play");
+}
+
+/** Stop for whatever sounds in the script, also a single clip. */
+function showButton() {
+  $("#readPlay").innerHTML = icon(isPlaying() ? "stop" : "play", 20);
+  $("#readPlay").setAttribute("aria-label", isPlaying() ? "Stop" : "Play");
+}
+
+function openMenu() {
+  $<HTMLSelectElement>("#readVoice").value = voice().name;
+  $<HTMLTextAreaElement>("#readWords").value = voice().say;
+  toggleMenu($("#readMenu"), $("#readMore"));
+  refreshReading();
 }
 
 function remember(change: { name?: string; say?: string }) {
@@ -59,7 +61,7 @@ function remember(change: { name?: string; say?: string }) {
 
 /** After an edit: what the table read leaves out. */
 export function refreshReading() {
-  if ($("#readBar").hidden) return;
+  if ($("#readMenu").hidden) return;
   const { guesses, quotes } = currentPlan();
   const left = [count(guesses.length, "guess", "guesses"), count(quotes.length, "quote without a clip", "quotes without a clip")];
   $("#readLeft").textContent = left.filter(Boolean).join(", ");
@@ -74,6 +76,7 @@ function showNextLeftOut() {
   const places = guesses.length ? guesses : quotes;
   const next = places.find((pos) => pos >= editor.state.selection.from) ?? places[0];
   if (next === undefined) return;
+  closeMenus();
   editor
     .chain()
     .focus()
@@ -85,5 +88,7 @@ function showNextLeftOut() {
 /** Another script is open. */
 export function resetReading() {
   forgetReading();
+  showState("");
+  $("#readBar").hidden = !active();
   refreshReading();
 }

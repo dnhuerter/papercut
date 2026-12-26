@@ -55,10 +55,8 @@ class Margin {
 
   private draw() {
     const lines = this.lines();
-    const page = $("#page");
-    const [top, scale] = [page.getBoundingClientRect().top, scaleOf(page)];
     const place = placer();
-    const html = lines.map((line, i) => label(line, lines[i - 1], place((topOf(this.view, line.pos) - top) / scale))).join("");
+    const html = lines.map((line, i) => label(line, lines[i - 1], place(topInPage(this.view, line.pos)))).join("");
     if (this.layer.innerHTML !== html) this.layer.innerHTML = html;
     $("#rolesOpen").textContent = String(lines.filter((l) => !l.guess.sure).length || "");
   }
@@ -84,7 +82,11 @@ function placer() {
   };
 }
 
-const topOf = (view: EditorView, pos: number) => view.coordsAtPos(pos + 1).top;
+/** How far down on the page a line starts, in the page's own pixels. */
+export function topInPage(view: EditorView, line: number) {
+  const page = $("#page");
+  return (view.coordsAtPos(line + 1).top - page.getBoundingClientRect().top) / scaleOf(page);
+}
 
 /** Sure: one name, a click takes the next role. A guess: a click on it confirms it, one on the other role corrects it. */
 function label({ pos, guess }: Shown, before: Shown | undefined, top: number) {

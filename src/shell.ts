@@ -10,18 +10,17 @@ const options = (list: [string, string][]) => list.map(([value, label]) => `<opt
 
 const readBar = () => `
     <div class="readBar" id="readBar" role="group" aria-label="Table read" hidden>
-      <button class="iconBtn" id="readPlay" title="Play from the cursor, or stop (Space)" aria-label="Play">${icon("play")}</button>
       <span class="label" id="readNow" role="status"></span>
-      <label class="selectPill"><select id="readVoice" aria-label="AI voice">${options(Object.entries(VOICES))}</select>${icon("chevron", 12)}</label>
+      <button id="readPlay" title="Play or stop. Click in the margin beside a line, and Space plays from there">${icon("play", 20)}</button>
       <div class="menuWrap">
-        <button class="pill small ghost" id="readSayBtn" title="How the AI voice says names and foreign words" aria-expanded="false">Pronunciation</button>
-        <div class="menu readSay" id="readSay" hidden>
+        <button class="iconBtn" id="readMore" title="AI voice and pronunciation" aria-label="AI voice and pronunciation" aria-expanded="false">${icon("more")}</button>
+        <div class="menu" id="readMenu" hidden>
+          <label class="selectPill"><select id="readVoice" aria-label="AI voice">${options(Object.entries(VOICES))}</select>${icon("chevron", 12)}</label>
           <p>The voice speaks German. Write down how it should say other words, one per line.</p>
           <textarea id="readWords" aria-label="Pronunciation" placeholder="Signal and Noise = Signal änd Neus" spellcheck="false"></textarea>
+          <button id="readLeft" title="Left out of the table read. Click to go there"></button>
         </div>
       </div>
-      <button id="readLeft" title="Left out of the table read. Click to go there"></button>
-      <button class="iconBtn" id="readClose" title="Close" aria-label="Close table read">${icon("close", 16)}</button>
     </div>`;
 
 export const shell = () => `
@@ -103,6 +102,8 @@ export const shell = () => `
           <div class="pageMeta label" id="pageMeta"></div>
           <h1 class="docTitle" id="docTitle" contenteditable="true" spellcheck="true" data-placeholder="Untitled script" aria-label="Script title"></h1>
           <div id="roles" role="group" aria-label="Who speaks"></div>
+          <div class="readStart" id="readHint" aria-hidden="true" hidden>${icon("play", 14)}</div>
+          <button class="readStart" id="readMark" title="Play from here (Space)" aria-label="Play from here" hidden>${icon("play", 14)}</button>
           <div id="editor"></div>
         </article>
         <aside class="comments" id="comments" aria-label="Comments"></aside>
@@ -117,7 +118,6 @@ export const shell = () => `
   </main>
   <aside class="sources" id="sources" aria-label="Recordings"></aside>
   <div class="cornerCol right" role="group" aria-label="Audio actions">
-    <button class="corner" id="readBtn" data-label="Table read: hear the script with an AI voice" aria-label="Table read">${icon("tableRead", 18)}</button>
     <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon("wave", 18)}</button>
     <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon("search", 18)}</button>
     <button class="corner" id="addRecBtn" data-label="Open folder or files…" aria-label="Open folder or files">${icon("folderPlus", 18)}</button>
