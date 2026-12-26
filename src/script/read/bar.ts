@@ -1,5 +1,5 @@
-// The controls of the table read, in the middle below the page: play and stop, what is heard, and a menu with
-// the voice, how it says names, and what is left out.
+// The controls of the table read, in the middle below the page: one button for play and stop, and a menu with
+// the voice, how it says names, and what is left out. What is heard is only told to screen readers.
 import { health } from "../../api";
 import { onOutput, stopSound } from "../../audio/output";
 import { isPlaying } from "../../audio/playback";
@@ -9,11 +9,11 @@ import { closeMenus, toast, toggleMenu } from "../../ui";
 import { $, message } from "../../util";
 import { active, editor, state } from "../session";
 import type { Step } from "./plan";
-import { currentPlan, forgetReading, isReading, startReading, stopReading, voice } from "./read";
+import { currentPlan, forgetReading, startReading, stopReading, voice } from "./read";
 import { initStart } from "./start";
 
 export function initReading() {
-  $("#readPlay").addEventListener("click", () => (isPlaying() ? stopSound() : play()));
+  $("#readPlay").addEventListener("click", toggle);
   $("#readMark").addEventListener("click", play);
   $("#readMore").addEventListener("click", openMenu);
   $("#readLeft").addEventListener("click", showNextLeftOut);
@@ -21,8 +21,10 @@ export function initReading() {
   $("#readWords").addEventListener("input", (e) => remember({ say: (e.target as HTMLTextAreaElement).value }));
   onOutput(showButton);
   showButton();
-  initStart(play, () => (isReading() ? play() : showState("Space plays")));
+  initStart(toggle);
 }
+
+const toggle = () => (isPlaying() ? stopSound() : play());
 
 function play() {
   if (!health) return toast("Start the Papercut service to hear the script");
@@ -44,6 +46,7 @@ function showState(text: string) {
 function showButton() {
   $("#readPlay").innerHTML = icon(isPlaying() ? "stop" : "play", 20);
   $("#readPlay").setAttribute("aria-label", isPlaying() ? "Stop" : "Play");
+  $("#readHint").innerHTML = icon(isPlaying() ? "stop" : "play", 14);
 }
 
 function openMenu() {

@@ -1,16 +1,14 @@
 /* ---------- table read: play and stop in the middle below the page, and the line that is spoken ---------- */
 .workspace { position: relative; }
-/* equal columns at both sides keep the button in the middle, whatever stands beside it */
+/* equal columns at both sides keep the button in the middle */
 .readBar {
   position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 7; pointer-events: none;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: min(460px, 100% - 24px);
 }
 .readBar > * { pointer-events: auto; }
-#readPlay { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--surface); }
+#readPlay { grid-column: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--surface); }
 #readPlay:hover { background: var(--accent); }
 #readPlay svg { fill: currentColor; }
-#readNow { justify-self: end; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#readNow:empty { visibility: hidden; }
 .readBar .menuWrap { position: static; justify-self: start; } /* its menu opens above the button, as wide as fits */
 #readMore { border: 1px solid var(--line); background: var(--paper); }
 #readMenu { top: auto; bottom: calc(100% + 10px); left: 50%; right: auto; transform: translateX(-50%); width: 320px; max-width: 100%; padding: 14px; }

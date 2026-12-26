@@ -21,7 +21,6 @@ interface Callbacks {
 
 let playing = false;
 
-export const isReading = () => playing;
 export const currentPlan = () => planRead(plannedLines(editor.state.doc), voice().say);
 
 /** Starts at the marked line, where it also stopped, or else at the line of the cursor. False when there is nothing to play. */

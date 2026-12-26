@@ -41,9 +41,10 @@ long before the real mix.
   clip in the middle of a sentence stays in its line.
 
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
-  play in between, always marked as "AI voice". Guesses are never read, the "…" menu counts what is left out.
-- **Space plays the script**: click in the margin beside a line and press Space to hear it from there, and again to
-  stop. In the text Space stays a space, and the button in the middle starts at the line of the cursor.
+  play in between. Guesses are never read, the "…" menu counts what is left out.
+- **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.
+  Space then goes on and stops, too. In the text Space stays a space. The button in the middle starts at the line
+  of the cursor.
 
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).

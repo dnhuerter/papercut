@@ -1,5 +1,6 @@
-// Where the table read starts: a click beside a line marks it, and Space plays from there. A click into the text
-// is for writing, and Space is a space again. A click in the recordings gives Space to them.
+// Where the table read starts: a click beside a line plays from there, the next one stops, and so does Space.
+// A click into the text is for writing, and Space is a space again. A click in the recordings gives Space to them.
+import { isPlaying } from "../../audio/playback";
 import { $ } from "../../util";
 import { isSpace, take } from "../clip/playback";
 import { active, editor } from "../session";
@@ -7,8 +8,8 @@ import { isInMargin, lineAt, putBeside, setStart, startOf } from "./place";
 
 const DRAG = 4; // pixels: further than this is not a click but a selection
 
-/** `play` starts at the mark; `marked` is told about a new one. */
-export function initStart(play: () => void, marked: () => void) {
+/** `toggle` starts at the mark, or stops. */
+export function initStart(toggle: () => void) {
   const page = $("#page");
   const hint = $("#readHint");
   let down = { x: 0, y: 0 };
@@ -23,7 +24,7 @@ export function initStart(play: () => void, marked: () => void) {
   );
   page.addEventListener("pointermove", (e) => {
     const line = e.buttons ? null : lineBeside(e);
-    putBeside(hint, editor.view, line === startOf(editor.view) ? null : line);
+    putBeside(hint, editor.view, !isPlaying() && line === startOf(editor.view) ? null : line);
   });
   page.addEventListener("pointerleave", () => (hint.hidden = true));
   page.addEventListener("click", (e) => {
@@ -31,13 +32,13 @@ export function initStart(play: () => void, marked: () => void) {
     if (line === null) return;
     hint.hidden = true;
     (document.activeElement as HTMLElement | null)?.blur(); // from now on Space is not for writing
-    setStart(editor.view, line);
-    marked();
+    if (!isPlaying()) setStart(editor.view, line);
+    toggle();
   });
   document.addEventListener("keydown", (e) => {
     if (!isSpace(e) || e.target !== document.body || inRecordings || !active()) return;
     take(e); // the recordings listen, too
-    play();
+    toggle();
   });
 }
 
