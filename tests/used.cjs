@@ -1,4 +1,4 @@
-// Passages that are already in a script: grey in the transcript and the waveform, in both looks. Red stays for the selection.
+// Passages that are already in a script: grey in the transcript and the waveform, in both looks. So is a selection, only stronger.
 const fs = require("node:fs");
 const path = require("node:path");
 const { ok, openApp, run } = require("./lib.cjs");
@@ -54,6 +54,13 @@ run(async () => {
   }
 
   const words = p.locator("#transcript [data-i]");
+  const brightness = () =>
+    p.evaluate(() => {
+      const wave = document.getElementById("ovCanvas");
+      const x = Math.round((wave.width * 5.5) / document.querySelectorAll("#transcript [data-i]").length);
+      return wave.getContext("2d").getImageData(x, 2, 1, 1).data[3]; // how strong the band is
+    });
+  const before = await brightness();
   const [first, last] = [await words.nth(0).boundingBox(), await words.nth(10).boundingBox()];
   await p.mouse.move(first.x + 1, first.y + first.height / 2);
   await p.mouse.down();
@@ -61,7 +68,8 @@ run(async () => {
   await p.mouse.up();
   await p.waitForTimeout(300);
   const { wave } = await redness(p, 5);
-  ok("a selection on a used passage is still red", wave >= RED, String(wave));
+  ok("a selection on a used passage is grey, too", wave < RED, String(wave));
+  ok("and stands out from it", (await brightness()) !== before);
   if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/selected.png` });
   ok("no errors in the page", errors.length === 0, errors.join(" | "));
 });

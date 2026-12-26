@@ -51,14 +51,22 @@ def start(p: Path) -> str:
 
 
 def recognise(p: Path) -> None:
-    """Finds the voices, unless the transcript or an earlier run has them, and names them."""
+    """Finds the voices, unless the transcript or an earlier run has them, and names them.
+
+    The app asks for this whenever a recording with unnamed speakers is opened. Names from an earlier
+    run stay, because their clue may have been in a script that is no longer open."""
+    earlier = read_cache(found_file(p), {})
     words = load_transcript(p)["words"]
     voices = None
     if not any(w[3] for w in words):
-        voices = read_cache(found_file(p), {}).get("voices") or find_voices(p, pieces(words))
+        voices = earlier.get("voices") or find_voices(p, pieces(words))
         words = assign(words, voices)
     clues = Clues(file=f"{p.parent.name}/{p.stem}", tags=audio.tags(p), script=script_text(read_json(STATE, None), p))
-    names = {speaker: found for speaker, found in suggest(turns(words), clues).items() if UNNAMED.fullmatch(speaker)}
+    names = earlier.get("names", {})
+    taken = {name for name, _ in names.values()}
+    for speaker, (name, why) in suggest(turns(words), clues).items():
+        if UNNAMED.fullmatch(speaker) and speaker not in names and name not in taken:
+            names[speaker] = (name, why)
     write_json(found_file(p), {"voices": voices, "names": names})
 
 

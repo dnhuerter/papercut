@@ -1,12 +1,12 @@
-// One recording: overview, chapters, transcript and player.
+// One recording: overview, markers, transcript and player.
 import { api, type Recording } from "../api";
 import { icon } from "../icons";
 import { $, esc, hms, message, withoutExtension } from "../util";
-import { initChapters } from "./chapters";
 import { audio, type OpenRecording, open, saveView, setOpen, view } from "./context";
 import { rootOf, showCrumbs } from "./crumbs";
 import { Detail } from "./detail";
 import { initFind } from "./find";
+import { initMarkers } from "./markers";
 import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
 import { initPlayer, seek } from "./player";
@@ -43,7 +43,7 @@ export async function openRecording(path: string, at?: number) {
   audio.src = api.audioUrl(path);
   body.innerHTML = html(recording);
   initPlayer();
-  initChapters();
+  initMarkers();
   initFind();
   $("#insertBtn").onclick = insertSelection;
   requestAnimationFrame(drawOverview);
@@ -76,10 +76,8 @@ function html({ file, words, duration }: OpenRecording) {
   const facts = [hms(duration), `${words.length.toLocaleString()} words`, esc(file.transcript?.language || "")];
   return `
     <div class="recHead">
-      <div>
-        <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
-        <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
-      </div>
+      <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
+      <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
       <label class="search recSearch">${icon("search", 16)}<input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
     </div>
     <div class="overview" id="overview" title="Click to jump">
@@ -88,7 +86,7 @@ function html({ file, words, duration }: OpenRecording) {
       <div class="ovLegend" id="ovLegend"></div>
     </div>
     <div class="recMain">
-      <nav class="chapters" id="chapters" aria-label="Chapters and markers"></nav>
+      <ol class="markers" id="markers" aria-label="Markers" hidden></ol>
       <div class="transcriptWrap">
         <div class="transcript" id="transcript" tabindex="0"></div>
         <button class="pill small followBtn" id="followBtn" hidden>↓ Back to playhead</button>

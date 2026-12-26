@@ -88,9 +88,9 @@ function drawSelection({ g, height, x }: Plot, { selection, words }: OpenRecordi
   if (!selection) return null;
   const from = x(words[selection.first][1]);
   const to = Math.max(from + 3, x(words[selection.last][2]));
-  g.fillStyle = cssVar("--accent-mid");
+  g.fillStyle = cssVar("--selected");
   g.fillRect(from, 0, to - from, height - BOTTOM);
-  g.fillStyle = cssVar("--accent");
+  g.fillStyle = cssVar("--ink");
   g.fillRect(from, 0, 1.5, height - BOTTOM);
   g.fillRect(to - 1.5, 0, 1.5, height - BOTTOM);
   return [from, to];
@@ -110,7 +110,7 @@ function drawWave(plot: Plot, r: OpenRecording, selected: [number, number] | nul
   g.beginPath();
   g.rect(selected[0], 0, selected[1] - selected[0], height);
   g.clip();
-  g.fillStyle = cssVar("--accent");
+  g.fillStyle = cssVar("--ink");
   g.fill(shape);
   g.restore();
 }

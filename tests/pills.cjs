@@ -85,6 +85,19 @@ run(async () => {
   ok("transcript marks the used words", (await p.locator("#transcript .used").count()) === 5);
   await p.keyboard.press("Space");
   await pause(700);
+  const reds = await p.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "var(--accent)";
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    const marked = [...document.querySelectorAll(".audioPill.playing, .audioPill.playing *")];
+    return marked
+      .filter((el) => ["color", "backgroundColor", "borderTopColor"].some((k) => getComputedStyle(el)[k] === red))
+      .map((el) => el.className);
+  });
+  const wordInk = await p.evaluate(() => getComputedStyle(document.querySelector(".wordPlaying")).webkitTextFillColor);
+  ok("the playing word is dark on light grey", wordInk === "rgb(22, 22, 20)", wordInk);
+  ok("nothing in a playing clip is red", !reds.length, reds.join());
   ok("Space plays the pill", (await p.locator(".audioPill.playing").count()) === 1 && (await p.locator(".wordPlaying").count()) === 1);
   await p.keyboard.press("Space");
   await pause(200);
