@@ -18,7 +18,6 @@ const ICONS: Record<string, string> = {
   speakers: '<circle cx="7" cy="7" r="2.8"/><path d="M2 16.5a5 5 0 0 1 10 0M13 4.8a3 3 0 0 1 0 4.4M15.2 3a5.6 5.6 0 0 1 0 8"/>',
   play: '<path d="M6.5 4v12l9-6z"/>',
   stop: '<rect x="5" y="5" width="10" height="10" rx="1"/>',
-  tableRead: '<path d="M3 4.5h8M3 8.5h5M3 12.5h4M3 16.5h4"/><path d="M10.5 8.5v8l6.5-4z"/>',
   back: '<path d="m12 5-5 5 5 5"/>',
   home: '<path d="M3 9.5 10 3.5l7 6M5 8v8.5h10V8"/>',
   chevron: '<path d="m7 8 3 3 3-3"/>',

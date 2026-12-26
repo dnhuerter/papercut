@@ -40,7 +40,8 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/roles/margin.ts`, `correct.ts`, `split.ts` | The names in the margin; corrections by hand; labels below each other on import |
 | `src/script/roles/guessed.ts`, `spoken.ts` | The recognised lines, once per version of the script; what of a host line is said |
 | `src/script/read/plan.ts` | Every rule for what the table read plays and leaves out, as pure functions |
-| `src/script/read/read.ts`, `place.ts`, `bar.ts` | Plays the plan; marks where it is; the bar with its controls |
+| `src/script/read/read.ts`, `place.ts`, `bar.ts` | Plays the plan; marks where it is and where it starts; play, stop and the menu |
+| `src/script/read/start.ts` | Clicks in the margin and Space: when Space plays the script and when it does not |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/trail.ts` | Every rule for the path at the top of the panel, as pure functions |
 | `src/recordings/hits.ts` | Every rule for what the search shows of exact and similar hits, as pure functions |
