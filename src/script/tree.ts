@@ -37,8 +37,6 @@ export function renderTree() {
   });
   const loose = matching.filter((s) => !s.folderId).map(row);
   $("#tree").innerHTML = `${folders.join("")}<div class="loose" data-folder="">${loose.join("")}</div>`;
-  // nothing to list yet: the start screen has the window to itself
-  document.body.classList.toggle("fresh", !state.scripts.length && !state.folders.length);
   $("#scriptCount").textContent = pad(state.scripts.length);
 }
 
