@@ -101,6 +101,13 @@ class Names(Recording):
         self.assertEqual(self.spoken_by(), ["Maya", "Jonas Reed"])
         self.assertIn("Jonas", speakers.load(self.audio)["why"]["Jonas Reed"])
 
+    def test_a_name_stays_when_its_script_is_no_longer_open(self):
+        self.open_script("HOST (MAYA): Welcome.")
+        speakers.recognise(self.audio)
+        self.open_script("HOST (LENA): Welcome.")
+        speakers.recognise(self.audio)
+        self.assertEqual(self.spoken_by(), ["Maya", "Jonas Reed"])
+
     def test_a_correction_wins_and_survives_the_next_recognition(self):
         speakers.recognise(self.audio)
         speakers.rename(self.audio, "Jonas Reed", "Jonas R.")

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**A calmer transcript**
+- Nothing turns red while it plays: the word, the clip in the script and the line of the table read are marked in
+  greys, and so is selected text. Only the playhead on the waveform stays red.
+- Length, speakers and search share one row, and everything starts at the same left edge.
+- The list of chapters is gone, so the transcript has the whole width. Your markers are in small rows above the text,
+  and only when there are any.
+- Speakers and their names are recognised as soon as a recording is opened. There is no button for it any more.
+
 **One search for words and meaning**
 - The buttons "Exact words" and "Meaning" are gone. Type a word, a sentence or a thought: the hits come while you
   type, first where it was said word for word, below that the passages that are similar in meaning.
@@ -15,7 +23,7 @@
 
 **Used passages are grey**
 - What is already in a script is marked in a calm grey in the transcript and the waveform, in both looks. Red stays
-  for what is active, such as the selection and the playhead.
+  for the playhead, markers and open questions.
 
 **Export as a Word document**
 - A real `.docx` with headings, fonts, sizes, colours, lists, tables, pictures, headers and footers, page breaks

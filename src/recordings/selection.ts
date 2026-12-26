@@ -17,7 +17,7 @@ function onSelection() {
   open.selection = selectedWords(box);
   const { selection, words } = open;
   $("#selInfo").textContent = selection
-    ? `${selection.last - selection.first + 1} words · ${hms(words[selection.first][1])} – ${hms(words[selection.last][2])}`
+    ? `${selection.last - selection.first + 1} words · ${hms(words[selection.last][2] - words[selection.first][1])}`
     : "";
   $<HTMLButtonElement>("#insertBtn").disabled = !selection || !active();
   drawOverview();

@@ -1,4 +1,4 @@
-// Speaker names: recognise them, correct one, and see it in the transcript and in clips.
+// Speaker names: recognised when a recording is opened, corrected, and see it in the transcript and in clips.
 // Run it with `npm run test:e2e speakers.cjs`. Finding the voices themselves needs the Whisper
 // environment and is tested in test_speakers.py; here the transcript already tells them apart.
 const fs = require("node:fs");
@@ -25,36 +25,47 @@ run(async () => {
     await p.keyboard.press(key);
   };
 
-  // a script with a host and a clip of the guest
+  // the file name gives away the guest, but nothing names the host yet
   await p.click("#emptyNew");
   await p.keyboard.type("Episode 1");
   await p.keyboard.press("Enter");
   await p.waitForSelector(".prose.ProseMirror-focused");
-  await p.keyboard.type("HOST (MAYA): Welcome. ");
+  const openInterview = () => p.click(`tr[data-file="${INTERVIEW}.wav"]`);
   await p.keyboard.press("Control+j");
   await p.click(`tr[data-dir="${process.env.REC}"]`);
   await p.click(`tr[data-dir$="/Interviews"]`);
-  await p.click(`tr[data-file="${INTERVIEW}.wav"]`);
-  await p.waitForSelector("#transcript .spk");
-  ok("speakers start as numbers", (await legend()) === "Speaker 1Speaker 2", await legend());
-  await p.evaluate(() => {
-    const word = (i) => document.querySelector(`#transcript [data-i="${i}"]`).firstChild;
-    document.getSelection().setBaseAndExtent(word(13), 0, word(16), 5);
-  });
-  await p.click("#insertBtn");
-  ok("clip starts with the number", (await clips(p))[0].speaker === "SPEAKER_01", (await clips(p))[0].speaker);
-  await p.waitForTimeout(1200); // the service reads the script from disk
-
-  // recognise
-  await p.click("#speakersBtn");
-  await legendShows("MayaJonas Reed");
-  // the transcript is drawn right after the legend
-  await p.waitForFunction(() => document.querySelector("#transcript .spk")?.textContent === "Maya").catch(() => {});
-  ok("names from the script and the file name", (await names()).slice(0, 2).join() === "Maya,Jonas Reed", (await names()).join());
+  await openInterview();
+  await legendShows("Speaker 1Jonas Reed");
+  ok("names are recognised without being asked", !(await p.locator("#speakersBtn").count()));
+  // the transcript is drawn right before the legend, its text once it is in view
+  await p.waitForFunction(() => document.querySelectorAll("#transcript .spk")[1]?.textContent === "Jonas Reed").catch(() => {});
   ok("the reason is in the tooltip", /Jonas/.test(await p.locator("#transcript .spk").nth(1).getAttribute("title")));
-  ok("nothing left to recognise", !(await p.locator("#speakersBtn").count()));
-  ok("clip gets the name", (await clips(p))[0].speaker === "Jonas Reed", (await clips(p))[0].speaker);
-  ok("clip shows the name", (await p.locator(".audioParagraphLabel").first().getAttribute("data-label")).startsWith("Jonas Reed"));
+  const insert = async (first, last) => {
+    await p.evaluate(
+      ([a, b]) => {
+        const word = (i) => document.querySelector(`#transcript [data-i="${i}"]`).firstChild;
+        document.getSelection().setBaseAndExtent(word(a), 0, word(b), word(b).length);
+      },
+      [first, last],
+    );
+    await p.click("#insertBtn");
+  };
+  await insert(13, 16);
+  await insert(0, 3);
+  const speakersOfClips = async () => (await clips(p)).map((c) => c.speaker).join();
+  ok("a clip of someone unnamed starts with the number", (await speakersOfClips()) === "Jonas Reed,SPEAKER_00", await speakersOfClips());
+
+  // now the script names the host
+  await p.keyboard.press("Enter");
+  await p.keyboard.type("HOST (MAYA): Welcome. ");
+  await p.waitForTimeout(1200); // the service reads the script from disk
+  await p.click(".crumb >> text=Interviews");
+  await openInterview();
+  await legendShows("MayaJonas Reed");
+  await p.waitForFunction(() => document.querySelector("#transcript .spk")?.textContent === "Maya").catch(() => {});
+  ok("the next time it is opened, the script's name is found", (await names()).slice(0, 2).join() === "Maya,Jonas Reed", (await names()).join());
+  ok("clip gets the name", (await speakersOfClips()) === "Jonas Reed,Maya", await speakersOfClips());
+  ok("clip shows the name", (await p.locator(".audioParagraphLabel").nth(1).getAttribute("data-label")).startsWith("Maya"));
 
   // correct, while another script is open
   await p.click("#newScript");
@@ -73,5 +84,22 @@ run(async () => {
   await legendShows("MayaJonas Reed");
   ok("an empty name brings the recognised one back", (await clips(p))[0].speaker === "Jonas Reed");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+
+  // when it fails, a quiet note, and no second try on every opening
+  let asked = 0;
+  await p.route("**/api/speakers", (r) => r.fulfill({ status: 500, json: { error: "No module" } }) && asked++);
+  await p.route("**/api/health", async (r) => r.fulfill({ json: { ...(await (await r.fetch()).json()), whisper: true } }));
+  await p.route("**/api/recording?*", async (r) => {
+    const recording = await (await r.fetch()).json();
+    for (const w of recording.transcript.words) w[3] = null;
+    await r.fulfill({ json: recording });
+  });
+  await p.reload();
+  const note = p.locator("#speakerFacts [title='No module']");
+  await note.waitFor();
+  await p.click(".crumb >> text=Interviews");
+  await openInterview();
+  await note.waitFor();
+  ok("a failure is a note at the top", (await note.textContent()) === "Speakers not recognised" && asked === 1, String(asked));
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });
