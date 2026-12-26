@@ -1,18 +1,18 @@
-// The list beside the transcript: chapters to jump to, and your own markers with notes.
+// Your own markers with notes, in rows above the transcript. Without markers they take no room.
 import { api, type Marker } from "../api";
 import { icon } from "../icons";
 import { toast } from "../ui";
-import { $, esc, hms, pad, uid } from "../util";
+import { $, esc, hms, uid } from "../util";
 import { audio, open } from "./context";
 import { drawOverview } from "./overview";
 import { seek } from "./player";
 
 const SAVE_DELAY = 400;
 
-export function initChapters() {
-  const nav = $("#chapters");
-  nav.onclick = onClick;
-  nav.oninput = (e) => {
+export function initMarkers() {
+  const list = $("#markers");
+  list.onclick = onClick;
+  list.oninput = (e) => {
     const field = e.target as HTMLInputElement;
     const marker = open!.markers.find((m) => m.id === field.closest<HTMLElement>("li")?.dataset.marker);
     if (!marker) return;
@@ -20,25 +20,21 @@ export function initChapters() {
     saveMarkers();
   };
   $("#markBtn").onclick = addMarker;
-  renderChapters();
+  renderMarkers();
 }
 
-export function renderChapters() {
-  const { chapters, markers } = open!;
-  const chapterItems = chapters.map(
-    (c, n) =>
-      `<li data-t="${c.time}"><span class="num">${pad(n + 1)}</span><span><span class="mono ts">${hms(c.time)}</span><span class="t">${esc(c.title)}…</span></span></li>`,
-  );
-  const markerItems = [...markers].sort((a, b) => a.t - b.t).map(markerItem);
-  $("#chapters").innerHTML = `
-    <div class="label navHead">Chapters</div><ol>${chapterItems.join("")}</ol>
-    <div class="label navHead">Markers <span class="muted">${markers.length ? pad(markers.length) : ""}</span></div>
-    ${markers.length ? `<ol class="markers">${markerItems.join("")}</ol>` : `<p class="hint">Press M while listening to mark a moment.</p>`}`;
+function renderMarkers() {
+  const { markers } = open!;
+  $("#markers").hidden = !markers.length;
+  $("#markers").innerHTML = [...markers]
+    .sort((a, b) => a.t - b.t)
+    .map(markerItem)
+    .join("");
 }
 
 const markerItem = (m: Marker) => `
   <li data-t="${m.t}" data-marker="${m.id}"><span class="mDot"></span>
-    <span><span class="mono ts">${hms(m.t)}</span><input class="mNote" value="${esc(m.note)}" placeholder="Note…" aria-label="Marker note"></span>
+    <span class="mono">${hms(m.t)}</span><input class="mNote" value="${esc(m.note)}" placeholder="Note…" aria-label="Marker note">
     <button class="iconBtn mDel" aria-label="Delete marker">${icon("close", 14)}</button></li>`;
 
 function onClick(e: MouseEvent) {
@@ -55,12 +51,12 @@ export function addMarker() {
   const id = uid();
   open.markers.push({ id, t: Math.round(audio.currentTime * 10) / 10, note: "" });
   markersChanged();
-  $(`#chapters [data-marker="${id}"] input`)?.focus();
+  $(`#markers [data-marker="${id}"] input`)?.focus();
 }
 
 function markersChanged() {
   saveMarkers();
-  renderChapters();
+  renderMarkers();
   drawOverview();
 }
 

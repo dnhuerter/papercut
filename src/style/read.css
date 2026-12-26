@@ -7,7 +7,7 @@
 }
 .readBar > * { pointer-events: auto; }
 #readPlay { grid-column: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--surface); }
-#readPlay:hover { background: var(--accent); }
+#readPlay:hover { background: var(--ink-2); }
 #readPlay svg { fill: currentColor; }
 .readBar .menuWrap { position: static; justify-self: start; } /* its menu opens above the button, as wide as fits */
 #readMore { border: 1px solid var(--line); background: var(--paper); }
@@ -21,6 +21,6 @@
 .readStart svg { fill: currentColor; }
 #readHint { color: var(--ink-3); pointer-events: none; }
 .page:has(#readHint:not([hidden])) { cursor: pointer; }
-.reading { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); border-radius: 2px; }
+.reading { background: var(--used); box-shadow: 0 0 0 4px var(--used); border-radius: 2px; }
 .reading, .audioPill { scroll-margin: 120px; } /* not behind the bar */
 body:has(.readBar:not([hidden])) .toast { bottom: 80px; }
