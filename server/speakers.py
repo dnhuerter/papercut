@@ -15,7 +15,8 @@ from pathlib import Path
 
 import audio
 import jobs
-from files import CACHE, ROOT, STATE, key_for, read_cache, read_json, speakers_file, write_json
+from files import CACHE, ROOT, STATE, read_cache, read_json, speakers_file, write_json
+from moved import cache_file
 from speaker_names import Clues, Turn, suggest
 from transcripts import load_transcript
 from whisper_setup import whisper_setup, worker_error
@@ -40,7 +41,7 @@ def load(p: Path) -> dict | None:
 
 
 def found_file(p: Path) -> Path:
-    return CACHE / f"speakers-{key_for(p)}.json"
+    return cache_file(CACHE, "speakers-{}.json", p)
 
 
 # ---------- recognising ----------

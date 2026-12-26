@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Transcripts survive a move**
+- Moving or renaming the folder of a recording no longer loses its transcript, recognised speakers and search index.
+  Transcripts from before a move are found again if the app still remembers the old folder.
+
 **Play the script with Space**
 - A click in the margin beside a line marks it, Space plays the script from there and stops it. A click beside another
   line jumps there. In the text Space stays a space; close to the text a click still puts the cursor into the line.

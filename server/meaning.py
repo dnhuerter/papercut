@@ -13,7 +13,8 @@ from pathlib import Path
 
 import jobs
 import meaning_model
-from files import CACHE, audio_files, key_for, read_cache, write_json
+from files import CACHE, audio_files, read_cache, write_json
+from moved import cache_file
 from transcripts import SEARCH_DEPTH, load_transcript, transcript_path
 
 INDEX = CACHE / "meaning" / meaning_model.FOLDER.name  # the numbers of one model mean nothing to another
@@ -47,7 +48,7 @@ def is_complete(passage: list[list], following: list) -> bool:
 def index_file(p: Path) -> Path | None:
     """The passages of a recording, for this version of its transcript. None without a transcript."""
     transcript = transcript_path(p)
-    return INDEX / f"{key_for(transcript)}.json" if transcript else None
+    return cache_file(INDEX, "{}.json", transcript) if transcript else None
 
 
 def numbers_file(index: Path) -> Path:
