@@ -21,9 +21,9 @@
   type, first where it was said word for word, below that the passages that are similar in meaning.
 - If nobody said it, only the similar passages show. Of many exact hits the first four show, the rest is one click away.
 
-**Play the script with Space**
-- A click in the margin beside a line marks it, Space plays the script from there and stops it. A click beside another
-  line jumps there. In the text Space stays a space; close to the text a click still puts the cursor into the line.
+**Play the script with one click or Space**
+- A click in the margin beside a line plays the script from there, the next one stops it. Space then goes on and stops,
+  too. In the text Space stays a space; close to the text a click still puts the cursor into the line.
 - One round button for play and stop sits in the middle below the page, also for a single clip. It replaces the
   button at the right edge. The voice, the pronunciation and what is left out are in the "…" menu beside it.
 
