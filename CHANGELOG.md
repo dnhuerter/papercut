@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**One search for words and meaning**
+- The buttons "Exact words" and "Meaning" are gone. Type a word, a sentence or a thought: the hits come while you
+  type, first where it was said word for word, below that the passages that are similar in meaning.
+- If nobody said it, only the similar passages show. Of many exact hits the first four show, the rest is one click away.
+
 **Play the script with one click or Space**
 - A click in the margin beside a line plays the script from there, the next one stops it. Space then goes on and stops,
   too. In the text Space stays a space; close to the text a click still puts the cursor into the line.

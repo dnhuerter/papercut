@@ -65,8 +65,8 @@ long before the real mix.
 - **Speakers are told apart and named** after the transcription, also locally. Names come from the
   conversation ("I'm …", "Thanks, …"), the file's name and tags, and the script's roles (`HOST (MAYA):`,
   `MOD:`). Click a name in the transcript to correct it; clips in your scripts follow.
-- **Search what was said** across every transcript in a folder. Click a hit to jump there.
-- **Search by meaning**: ask for "the moment he talks about being afraid" and find it, even if those words were
+- **Search what was said** across every transcript in a folder, while you type. Click a hit to jump there.
+- **Search by meaning** in the same field, below the exact hits: ask for "the moment he talks about being afraid" and find it, even if those words were
   never said, across languages too. Also local. The closest passages come first; the last
   ones can be far off.
 

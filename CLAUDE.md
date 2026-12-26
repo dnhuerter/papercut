@@ -44,6 +44,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/read/start.ts` | Clicks in the margin and Space: when Space plays the script and when it does not |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/trail.ts` | Every rule for the path at the top of the panel, as pure functions |
+| `src/recordings/hits.ts` | Every rule for what the search shows of exact and similar hits, as pure functions |
 | `src/recordings/*` | One file per part of the recordings panel |
 | `src/style/*` | One file per part of the app. `index.css` sets the order: of two equally specific rules, the later one wins |
 | `server/scripttopod.py` | Starts the service, nothing else. With `--app` it ends together with the Mac app |
