@@ -3,7 +3,7 @@
 .atStart { --top: 0px; }
 .atStart :is(.top, .formatbar, .pageRow, .sidebar, .cornerCol.left, .edgeZone), .atStart:not(.srcOpen) .cornerCol.right { display: none; }
 
-.empty { container-type: size; height: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+.empty { container: start / size; height: 100%; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
 .startText { display: flex; flex-direction: column; min-width: 0; padding: 62px 46px 40px; overflow-y: auto; }
 .startMark { font: var(--heavy) 29px/34px var(--sans); letter-spacing: -0.055em; }
 .empty h1 { font: var(--regular) clamp(48px, min(6.7cqw, 10cqh), 112px)/1.2 var(--sans); letter-spacing: -0.06em; margin: 7.3cqh 0 0 -0.04em; white-space: nowrap; }
@@ -16,8 +16,6 @@
 .choose .mono { color: var(--accent); font: 12.5px var(--mono); letter-spacing: 0; }
 .choose:hover { color: var(--accent); }
 .empty .startNote { margin: 0 0 24px; padding-top: 15px; border-top: 1px solid var(--line); font-size: 14px; letter-spacing: -0.012em; color: var(--ink-2); }
-#startBack { flex: none; margin-bottom: 24px; padding-top: 15px; border-top: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 14px; }
-#startBack:hover { color: var(--accent); }
 .startNew {
   display: flex; align-items: center; justify-content: space-between; flex: none; width: 199px; height: 54px; margin-top: auto; padding: 0 20px;
   border-radius: 8px; background: var(--ink); color: var(--surface); font-size: 19px; letter-spacing: -0.03em;
@@ -29,18 +27,26 @@
 .startPicture { container-type: size; position: relative; overflow: hidden; align-self: end; height: min(100cqh - 32px, 50cqw / 0.56); background: #a81509; }
 .startPicture > div { --h: max(100cqh, 100cqw / 1.3); position: absolute; left: 50%; height: var(--h); aspect-ratio: 1.3; transform: translateX(-50%); }
 .startPicture img { display: block; width: 100%; height: 100%; }
+.startPicture .menuWrap { position: absolute; left: 41.1%; top: 7.3%; width: 19.5%; height: 6.1%; }
 #startOpen {
-  position: absolute; left: 41.1%; top: 7.3%; width: 19.5%; height: 6.1%; padding: 0 1% 0 0.3%;
+  width: 100%; height: 100%; padding: 0 5% 0 1.5%;
   display: flex; align-items: center; justify-content: space-between; white-space: nowrap;
   border-bottom: 1px solid; color: #f3f0e7; font-size: calc(var(--h) * 0.039); letter-spacing: -0.055em;
 }
 #startOpen i { font: italic 400 1.22em/1 var(--serif); letter-spacing: -0.03em; }
 #startOpen svg { width: 0.58em; height: 0.58em; }
+#startScripts { left: 0; right: auto; min-width: 100%; width: max-content; max-width: 320px; max-height: 50cqh; overflow-y: auto; }
+#startScripts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #startOpen:hover svg { transform: translate(2px, -2px); }
 #startOpen:focus-visible { outline-color: currentColor; }
-@container (width < 820px) {
+/* No room for the picture: "Open script" stands beside "New script". */
+@container start (width < 820px) {
   .startText { grid-column: 1 / -1; padding: 46px 32px 32px; }
-  .startPicture { display: none; }
+  .startPicture, .startPicture > div { display: contents; }
+  .startPicture img { display: none; }
+  .startPicture .menuWrap { top: auto; left: 255px; bottom: 32px; width: 190px; height: 54px; }
+  #startOpen { color: var(--ink); font-size: 26px; }
+  #startScripts { top: auto; bottom: calc(100% + 6px); }
 }
 .dropOverlay {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
