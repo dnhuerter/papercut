@@ -13,6 +13,7 @@ import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/pa
 import { initReading, refreshReading, resetReading } from "./script/read/bar";
 import { lookInRecordings } from "./script/roles/look";
 import { initSession, openScript, state } from "./script/session";
+import { initStart } from "./script/start";
 import { initToolbar, syncToolbar } from "./script/toolbar";
 import { initTree, renderTree } from "./script/tree";
 import { shell } from "./shell";
@@ -75,6 +76,7 @@ async function boot() {
   initComments();
   initTree();
   initFiles();
+  initStart();
   initPlayback();
   initReading();
   initLayout();

@@ -8,6 +8,10 @@ Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, 
 
 The letters "pc" set in Inter in red on a black square (`src/icons.ts`, `assets/logo.svg`).
 
+## Picture on the start screen
+
+The scissors (`src/pictures/scissors.webp`) are an own 3D model, built and rendered for Papercut with [Blender](https://www.blender.org).
+
 ## Transcription
 
 [Whisper](https://github.com/openai/whisper) (MIT) writes the transcripts, on the graphics chip through

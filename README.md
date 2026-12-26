@@ -8,7 +8,7 @@ rough cut. It edits audio by editing text, in the spirit of tools like Descript,
 deliberately light: one window, your files stay on your disk, and transcription runs on your
 own machine.
 
-![A script with audio clips, next to the transcript of an interview](docs/4-transcript.png)
+![The start screen: "Your script. Out loud." beside a large pair of open scissors on red](docs/0-start.jpg)
 
 Try it with the fictional example episode in [`examples/demo`](examples/demo/README.md).
 
@@ -22,6 +22,7 @@ long before the real mix.
 ## What it can do today
 
 **Script editor**
+- A start screen for the first step: open a script, choose your recordings, or begin with a blank page.
 - Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold, lists, tables and pictures are kept,
   from Word also fonts and sizes, colours, highlighting, alignment, indents, headers and footers.
 - **Who speaks**: the margin shows for every line whether the host says it or someone in a recording. It
@@ -83,6 +84,7 @@ long before the real mix.
 ## A quick tour
 
 All pictures show the fictional example episode from [`examples/demo`](examples/demo/README.md).
+The start screen asks for your script and your recordings; a click on "papercut" at the top leads back to it.
 Most of the time you work with both side panels closed: just the page.
 
 | | |
@@ -90,7 +92,7 @@ Most of the time you work with both side panels closed: just the page.
 | ![Script editor](docs/1-script.png) **Start on a clean page.** Write or import a script; clips sit right between the lines. | ![Recordings](docs/2-recordings.png) **Open the recordings panel** on the right (⌘J). |
 | ![Folder](docs/3-folder.png) **Browse a folder** and transcribe it locally, one file or all at once. | ![Transcript](docs/4-transcript.png) **Select words** in a transcript. The waveform shows the selection live. |
 | ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's handles** to open it wider or tighter, with the waveform to guide you. |
-| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
+| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder: exact hits first, below them what is similar in meaning. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
 | ![Light look](docs/9-light.png) **Prefer it light?** The half-filled circle at the bottom left switches to ink on paper. | |
 
 ## A rough cut for the audio editor

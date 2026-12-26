@@ -46,7 +46,7 @@ run(async () => {
   });
   ok("an error has a mark besides its colour", errorMark === '"!"', errorMark);
 
-  await p.click("#newScript");
+  await p.click("#emptyNew");
   const html =
     '<p><span class="a" style="color: #2f4f7f">Ink blue</span></p><p><span style="color: #000080">Navy</span></p>' +
     '<p><span style="background-color: yellow">Marked</span></p>';

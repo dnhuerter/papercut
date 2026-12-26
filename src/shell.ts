@@ -1,6 +1,7 @@
 // The fixed HTML of the app window. Everything that changes is filled in by the modules
 // in script/ and recordings/.
 import { icon, logo } from "./icons";
+import scissors from "./pictures/scissors.webp";
 import { COLORS, FONT_SIZES, PARAGRAPH_STYLES } from "./script/formats";
 import { VOICES } from "./script/read/voices";
 
@@ -23,10 +24,28 @@ const readBar = () => `
       </div>
     </div>`;
 
+/** The start screen, laid out like the one of the sister app: paper with two questions on the left, one object on red on the right. */
+const start = () => `<section class="empty" id="empty" aria-label="Start" hidden>
+        <div class="startText">
+          <div class="startMark">papercut</div>
+          <h1>Your script.<i>Out loud.</i></h1>
+          <p>Show me your script. I’ll find the voices.</p>
+          <button class="choose" id="startScript" title="Word, Markdown or text. You can also drop the file anywhere"><span class="mono">01</span><span>Where is your script?</span></button>
+          <button class="choose" id="startRecordings" title="Open a folder or files"><span class="mono">02</span><span>Where are your recordings?</span></button>
+          <p class="startNote">No script yet? Start with a blank page.</p>
+          <button class="startNew" id="emptyNew"><span>New script</span>${icon("right", 22)}</button>
+        </div>
+        <div class="startPicture"><div>
+          <img src="${scissors}" alt="">
+          <button id="startOpen"><span>Open <i>script</i></span>${icon("up", 18)}</button>
+        </div></div>
+        <input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden>
+      </section>`;
+
 export const shell = () => `
 <header class="top">
   <div class="topLeft">
-    <span class="wordmark" title="Build ${__BUILD__}">paper<i>cut</i></span>
+    <button class="wordmark" id="toStart" title="Start screen · build ${__BUILD__}">paper<i>cut</i></button>
   </div>
 </header>
 <div class="body">
@@ -108,12 +127,7 @@ export const shell = () => `
         </article>
         <aside class="comments" id="comments" aria-label="Comments"></aside>
       </div>
-      <div class="empty" id="empty" hidden>
-        <h2>Space for your <i>next story.</i></h2>
-        <p>Write a new script or drop a .docx, .md or .txt file anywhere.</p>
-        <button class="choose" id="emptyNew"><span class="mono">01</span><span>Write a new script</span><span aria-hidden="true">→</span></button>
-        <label class="choose"><span class="mono">02</span><span>Import a file<input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></span><span aria-hidden="true">→</span></label>
-      </div>
+      ${start()}
     </div>
   </main>
   <aside class="sources" id="sources" aria-label="Recordings"></aside>

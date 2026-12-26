@@ -41,6 +41,7 @@ export function openScript(id: string | null) {
   $("#page").hidden = !s;
   $("#formatbar").classList.toggle("off", !s);
   $("#empty").hidden = !!s;
+  document.body.classList.toggle("atStart", !s);
   if (s) {
     $("#docTitle").textContent = s.title === UNTITLED ? "" : s.title;
     editor.commands.setContent(s.doc || "", { emitUpdate: false });
