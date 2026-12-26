@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Transcripts survive a move**
+- Moving or renaming the folder of a recording no longer loses its transcript, recognised speakers and search index.
+  Transcripts from before a move are found again if the app still remembers the old folder.
+
 **Zoom into the waveform**
 - Pinch zooms in around the playhead, down to single words. A swipe left or right moves the waveform and the transcript
   with it, a click jumps to that time. While it plays, the waveform runs below the playhead until you swipe away.

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from files import CACHE, audio_files, key_for, read_cache
+from moved import cache_file
 
 SEARCH_DEPTH = 4  # folder levels
 SEARCH_LIMIT = 200  # hits
@@ -15,7 +16,7 @@ CONTEXT = 8  # words around a hit
 
 def cached_transcript(p: Path) -> Path:
     """Where our own transcription of a recording goes."""
-    return CACHE / f"transcript-{key_for(p)}.json"
+    return cache_file(CACHE, "transcript-{}.json", p)
 
 
 def transcript_path(p: Path) -> Path | None:

@@ -79,9 +79,9 @@ def allowed(p: Path) -> bool:
 
 # ---------- recordings ----------
 def key_for(p: Path) -> str:
-    """Name for cached results of one version of a file."""
+    """Name for cached results of one version of a file. Without its folder, so that it can be moved."""
     st = p.stat()
-    return hashlib.sha1(f"{p.resolve()}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:20]
+    return hashlib.sha1(f"{p.resolve().name}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:20]
 
 
 def is_audio(name: str) -> bool:
