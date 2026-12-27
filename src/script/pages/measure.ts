@@ -94,7 +94,9 @@ function inlineBoxes(el: HTMLElement, onPage: OnPage): Box[] {
 /** The first position in the line that starts at the height `y` in the window, found by halving. */
 function lineStart(view: EditorView, from: number, to: number, y: number) {
   const isReached = (pos: number, side: 1 | -1) => {
-    const { top, bottom } = view.coordsAtPos(pos, side);
+    // A caret near a hard break can belong to either line. Measure the break itself.
+    const node = view.nodeDOM(side === 1 ? pos : pos - 1);
+    const { top, bottom } = node instanceof HTMLBRElement ? node.getBoundingClientRect() : view.coordsAtPos(pos, side);
     return (top + bottom) / 2 > y;
   };
   let [before, after] = [from, to];

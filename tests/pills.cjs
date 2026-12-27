@@ -102,7 +102,7 @@ run(async () => {
   await p.keyboard.press("Space");
   await pause(200);
   ok("Space stops", (await p.locator(".audioPill.playing").count()) === 0);
-  await p.keyboard.press("Control+z");
+  await p.keyboard.press("ControlOrMeta+z");
   ok("undo removes the dropped pill", (await clips()).length === 0);
 
   // 2. whole file row -> pill; an edge drag trims it and keeps the name
@@ -253,13 +253,13 @@ run(async () => {
     (await clips()).length === 2 && (await words.count()) === count - 2,
     `${(await clips()).length} ${await words.count()}`,
   );
-  await p.keyboard.press("Control+z");
+  await p.keyboard.press("ControlOrMeta+z");
   await pause(200);
   ok("undo restores the word drag", (await clips()).length === 1 && (await words.count()) === count);
 
   // 7. undo from inside a pill
   await words.first().click();
-  await p.keyboard.press("Control+z");
+  await p.keyboard.press("ControlOrMeta+z");
   await pause(200);
   ok("undo from inside a pill works", JSON.stringify(await cut()) === JSON.stringify(s1), JSON.stringify(await cut()));
 

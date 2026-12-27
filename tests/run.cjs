@@ -18,6 +18,7 @@ const TESTS = [
   "pills.cjs",
   "read.cjs",
   "roles.cjs",
+  "saving.cjs",
   "roughcut.cjs",
   "speakers.cjs",
   "speed.cjs",
@@ -38,9 +39,6 @@ function prepare() {
   fs.cpSync(path.join(ROOT, "examples", "demo", "audio"), path.join(dirs.recordings, "Interviews"), { recursive: true });
   fs.writeFileSync(path.join(dirs.recordings, "Gong.wav"), tone(6));
   const settings = { roots: [dirs.recordings] };
-  // Keep the local Whisper/export Python from the real settings, so the AAF can be tested too.
-  const real = path.join(ROOT, "data", "config.json");
-  if (fs.existsSync(real)) settings.whisperPython = JSON.parse(fs.readFileSync(real, "utf8")).whisperPython;
   fs.mkdirSync(dirs.data);
   fs.writeFileSync(path.join(dirs.data, "config.json"), JSON.stringify(settings));
   return dirs;

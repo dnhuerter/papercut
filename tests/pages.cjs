@@ -112,6 +112,31 @@ run(async () => {
   }
   ok("print and screen agree wherever the pages end", differing.length === 0, differing.join(", "));
 
+  // Blank paragraphs and consecutive line breaks must keep their space across layout passes.
+  for (const [name, content] of [
+    ["empty paragraphs", "<p>Text</p><p></p>".repeat(105)],
+    ["blank lines", `<p>${"Text<br><br>".repeat(84)}End</p>`],
+  ]) {
+    await write(content);
+    const stable = await p.evaluate(async () => {
+      const scroller = document.querySelector("#scroller");
+      const editor = window.__stp.editor;
+      const doc = editor.state.doc;
+      const spaces = [...document.querySelectorAll(".pageSpace")];
+      let changes = 0;
+      const count = () => changes++;
+      editor.on("transaction", count);
+      for (let i = 0; i <= 8; i++) {
+        scroller.scrollTop = ((scroller.scrollHeight - scroller.clientHeight) * i) / 8;
+        await new Promise(requestAnimationFrame);
+      }
+      editor.off("transaction", count);
+      return !changes && doc.eq(editor.state.doc) && spaces.length > 1 && spaces.every((el) => el.isConnected);
+    });
+    ok(`page breaks stay still while scrolling through ${name}`, stable);
+    ok(`text around ${name} stays on the paper`, (await outside()) === 0);
+  }
+
   // the cursor in a clip and a dragged clip have to fit the smaller page
   await write([paragraph(clip("I knew every hum of")), ...long]);
   await resize(900);
@@ -171,7 +196,7 @@ run(async () => {
   // 3. a page break by hand
   await write("<p>onetwo</p>");
   await cursor(4);
-  await press("Control+Enter");
+  await press("ControlOrMeta+Enter");
   await expect("⌘Enter starts a new page", "<p>one</p><p break>two</p>");
   ok("and there are two pages", (await pages()) === 2 && (await pdfPages()) === 2);
   await cursor(7);
@@ -180,7 +205,7 @@ run(async () => {
   await cursor(6);
   await press("Backspace");
   await expect("Backspace takes the break away first", "<p>one</p><p>t</p><p>wo</p>");
-  await press("Control+z");
+  await press("ControlOrMeta+z");
   ok("undo brings it back", (await pages()) === 2);
   await write('<h2 style="break-before: page">Head</h2>');
   await cursor(1);

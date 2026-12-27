@@ -2,7 +2,7 @@
 import { api, health, type Recording, type Word } from "../api";
 import { setRecordingWords } from "../audio/recordings";
 import { setClipSpeakers } from "../script/clipSpeakers";
-import { isNamed, speakerColor, speakerLabel } from "../speakers";
+import { isNamed, speakerLabel } from "../speakers";
 import { toast } from "../ui";
 import { $, esc, message } from "../util";
 import { open } from "./context";
@@ -23,7 +23,7 @@ export function initSpeakers() {
   const { file } = open!;
   if (file.job)
     watch(file, file.job.id); // still recognising after the transcription
-  else if (unfinished() && !failed.has(file.path)) recognise(file);
+  else if (open!.words.length && unfinished() && !failed.has(file.path)) recognise(file);
 }
 
 /** Whether there is anything left to recognise: voices to tell apart, which needs Whisper, or names. */
@@ -32,8 +32,8 @@ function unfinished() {
   return speakers.length ? !speakers.every(isNamed) : !!health?.whisper;
 }
 
-/** Number of speakers or how far recognising them is, and the legend on the waveform. */
-function showSpeakers(recognising = false) {
+/** Number of speakers or how far recognising them is. */
+export function showSpeakers(recognising = false) {
   const { speakers, file } = open!;
   const error = failed.get(file.path);
   let fact = "";
@@ -41,8 +41,6 @@ function showSpeakers(recognising = false) {
   else if (recognising) fact = "Recognising speakers…";
   else if (error) fact = `<span title="${esc(error)}">Speakers not recognised</span>`;
   $("#speakerFacts").innerHTML = fact && ` &nbsp;·&nbsp; ${fact}`;
-  const legend = speakers.length > 1 ? speakers : [];
-  $("#ovLegend").innerHTML = legend.map((s) => `<span class="spk" style="color:${speakerColor(s)}">${esc(speakerLabel(s))}</span>`).join("");
 }
 
 // ---------- recognising ----------
@@ -80,11 +78,15 @@ function giveUp(file: Recording, error: string) {
 
 /** Reads the speakers again, for the panel and for every clip of this recording. */
 async function refresh(file: Recording) {
-  const { transcript } = await api.recording(file.path);
-  if (!transcript) return;
-  setRecordingWords(file.path, transcript.words);
-  setClipSpeakers(file.path, transcript.words);
-  if (open?.file !== file) return;
+  const { transcript, minimumDb } = await api.recording(file.path);
+  if (!transcript || minimumDb !== file.minimumDb) return;
+  // A level change must never remove words or speakers from existing clips.
+  const source = transcript.hidden ? (await api.clipRecording(file.path)).transcript : transcript;
+  if (source) {
+    setRecordingWords(file.path, source.words);
+    setClipSpeakers(file.path, source.words);
+  }
+  if (open?.file !== file || minimumDb !== file.minimumDb) return;
   const changed = transcript.words.some((w, i) => w[3] !== open!.words[i]?.[3]);
   file.transcript = transcript;
   if (changed) redraw(transcript.words);

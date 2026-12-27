@@ -17,8 +17,14 @@ run(async () => {
   const { page: p, errors } = await openApp();
   p.setDefaultTimeout(5000);
   const names = () => p.locator("#transcript .spk").allTextContents();
-  const legend = () => p.locator("#ovLegend").textContent();
-  const legendShows = (text) => p.waitForFunction((t) => document.querySelector("#ovLegend")?.textContent === t, text);
+  const waitForNames = (first, second) =>
+    p.waitForFunction(
+      ([a, b]) => {
+        const labels = document.querySelectorAll("#transcript .spk");
+        return labels[0]?.textContent === a && labels[1]?.textContent === b;
+      },
+      [first, second],
+    );
   const rename = async (from, to, key = "Enter") => {
     await p.locator("#transcript .spk", { hasText: from }).first().click();
     await p.locator(".spkInput").fill(to);
@@ -35,10 +41,9 @@ run(async () => {
   await p.click(`tr[data-dir="${process.env.REC}"]`);
   await p.click(`tr[data-dir$="/Interviews"]`);
   await openInterview();
-  await legendShows("Speaker 1Jonas Reed");
+  await waitForNames("Speaker 1", "Jonas Reed");
+  ok("no speaker labels over the wave", (await p.locator("#overview .spk, #ovLegend").count()) === 0);
   ok("names are recognised without being asked", !(await p.locator("#speakersBtn").count()));
-  // the transcript is drawn right before the legend, its text once it is in view
-  await p.waitForFunction(() => document.querySelectorAll("#transcript .spk")[1]?.textContent === "Jonas Reed").catch(() => {});
   ok("the reason is in the tooltip", /Jonas/.test(await p.locator("#transcript .spk").nth(1).getAttribute("title")));
   const insert = async (first, last) => {
     await p.evaluate(
@@ -49,6 +54,7 @@ run(async () => {
       [first, last],
     );
     await p.click("#insertBtn");
+    await p.waitForSelector(".prose.ProseMirror-focused");
   };
   await insert(13, 16);
   await insert(0, 3);
@@ -61,8 +67,7 @@ run(async () => {
   await p.waitForTimeout(1200); // the service reads the script from disk
   await p.click(".crumb >> text=Interviews");
   await openInterview();
-  await legendShows("MayaJonas Reed");
-  await p.waitForFunction(() => document.querySelector("#transcript .spk")?.textContent === "Maya").catch(() => {});
+  await waitForNames("Maya", "Jonas Reed");
   ok("the next time it is opened, the script's name is found", (await names()).slice(0, 2).join() === "Maya,Jonas Reed", (await names()).join());
   ok("clip gets the name", (await speakersOfClips()) === "Jonas Reed,Maya", await speakersOfClips());
   ok("clip shows the name", (await p.locator(".audioParagraphLabel").nth(1).getAttribute("data-label")).startsWith("Maya"));
@@ -70,20 +75,39 @@ run(async () => {
   // correct, while another script is open
   await p.click("#newScript");
   await rename("Jonas Reed", "Nobody", "Escape");
-  ok("Escape changes nothing", (await legend()) === "MayaJonas Reed" && !(await p.locator(".spkInput").count()));
+  ok("Escape changes nothing", (await names()).slice(0, 2).join() === "Maya,Jonas Reed" && !(await p.locator(".spkInput").count()));
   await rename("Jonas Reed", "Jonas <R.>");
-  await legendShows("MayaJonas <R.>");
+  await waitForNames("Maya", "Jonas <R.>");
   ok("a correction counts everywhere in the recording", !(await names()).includes("Jonas Reed"), (await names()).join());
   await p.locator(".treeItem", { hasText: "Episode 1" }).click();
   ok("clip in the other script follows", (await clips(p))[0].speaker === "Jonas <R.>", (await clips(p))[0].speaker);
   await p.waitForTimeout(1200);
   await p.reload();
-  await legendShows("MayaJonas <R.>");
+  await waitForNames("Maya", "Jonas <R.>");
   ok("correction persists", (await clips(p))[0].speaker === "Jonas <R.>");
   await rename("Jonas <R.>", "");
-  await legendShows("MayaJonas Reed");
+  await waitForNames("Maya", "Jonas Reed");
   ok("an empty name brings the recognised one back", (await clips(p))[0].speaker === "Jonas Reed");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+
+  // The minimum level filters this recording only. Even a completely hidden transcript can be restored.
+  const before = await p.textContent("#wordCount");
+  const level = p.locator("#minLevel");
+  const choose = async (value) => {
+    const done = p.waitForResponse((r) => r.url().endsWith("/api/level") && r.request().method() === "PUT");
+    await level.selectOption(value);
+    ok("level setting accepted", (await done).ok());
+    await p.waitForSelector("#minLevel:enabled");
+  };
+  await choose("-12");
+  ok("quiet passages excluded from the count", (await p.textContent("#wordCount")).includes("hidden"));
+  await p.reload();
+  await p.waitForSelector("#minLevel");
+  ok("minimum level survives reopening", (await level.inputValue()) === "-12");
+  await choose("");
+  await waitForNames("Maya", "Jonas Reed");
+  ok("Off restores the full transcript", (await p.textContent("#wordCount")) === before);
+  ok("filter leaves existing clips alone", (await speakersOfClips()) === "Jonas Reed,Maya");
 
   // when it fails, a quiet note, and no second try on every opening
   let asked = 0;

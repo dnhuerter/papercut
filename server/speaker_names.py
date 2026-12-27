@@ -19,7 +19,7 @@ KNOWN = 2  # extra points for a name that the file, the script or a full introdu
 WORD = r"[A-ZÄÖÜÀ-ÖØ-Þ][^\W\d_]*(?:[-'’][^\W\d_]+)*"
 NAME = rf"({WORD}(?: {WORD})?)"
 INTRODUCTION = re.compile(rf"\b(?i:my name is|mein name ist|ich hei(?:ß|ss)e) {NAME}")
-MAYBE_INTRODUCTION = re.compile(rf"\b(?i:I['’]?m|I am|this is|ich bin(?: die| der)?|hier (?:ist|spricht)) {NAME}")
+MAYBE_INTRODUCTION = re.compile(rf"\b(?i:I['’]m|I am|this is|ich bin(?: die| der)?|hier (?:ist|spricht)) {NAME}")
 GREETING = re.compile(r"\b(hello|hi|hey|welcome|hallo|willkommen|moin|servus|guten (tag|morgen|abend))\b", re.I)
 GUEST = re.compile(
     r"\b(?i:my guest(?: today)? is|joining me(?: today)? is|zu gast ist(?: heute)?|bei mir ist(?: heute)?|ich begrüße(?: heute)?)"
@@ -64,7 +64,7 @@ def suggest(turns: list[Turn], clues: Clues) -> dict[str, tuple[str, str]]:
     host = find_host(turns)
     votes = [*introductions(turns), *addresses(turns), *file_votes(speakers, host, clues.tags), *script_votes(host, clues.script)]
     known = names_in_file(clues.file) | names_in_tags(clues.tags) | names_in_script(clues.script)
-    known |= {v.name for v in votes if " " in v.name}
+    known |= {v.name for v in votes if v.points and " " in v.name}
     found = most_votes(votes, known)
     role = host_role(clues.script)
     if host and role and host not in found:

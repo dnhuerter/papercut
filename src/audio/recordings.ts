@@ -30,7 +30,7 @@ async function load(path: string) {
   if (loading.has(path) || location.protocol !== "http:") return;
   loading.add(path);
   try {
-    const { transcript, duration } = await api.recording(path);
+    const { transcript, duration } = await api.clipRecording(path);
     const words = (transcript?.words || []).map(toWord);
     recordings.set(path, { words, duration: duration || words.at(-1)?.end || 0 });
   } catch {

@@ -18,10 +18,11 @@ import sys
 import numpy as np
 from scipy.cluster.hierarchy import fcluster, linkage
 
+from speech_groups import enough
+
 RATE = 16000  # what the voice model expects
 CLEAR = 1.5  # seconds a piece needs for a reliable fingerprint
 ALIKE = 0.72  # similarity (cosine) from which two groups are the same voice
-SMALL_SHARE, SMALL_SECONDS = 0.04, 20  # a voice below both is noise, not a person
 
 
 def main(plan_file: str) -> None:
@@ -70,8 +71,8 @@ def tell_apart(prints: np.ndarray, seconds: np.ndarray) -> list[int]:
 def people(groups: np.ndarray, seconds: np.ndarray) -> list[int]:
     """The groups that speak long enough to be a person; the largest one always is."""
     spoken = {g: seconds[groups == g].sum() for g in np.unique(groups)}
-    enough = min(SMALL_SHARE * seconds.sum(), SMALL_SECONDS)
-    return [g for g, s in spoken.items() if s >= enough or s == max(spoken.values())]
+    threshold = enough(seconds.sum())
+    return [g for g, s in spoken.items() if s >= threshold or s == max(spoken.values())]
 
 
 def centre(prints: np.ndarray) -> np.ndarray:

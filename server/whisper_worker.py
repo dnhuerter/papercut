@@ -9,7 +9,7 @@ On the graphics chip of a Mac, with a Python that has mlx-whisper (.venv-gpu, fr
 import argparse
 import json
 import os
-import sys
+import shutil
 import tempfile
 from functools import partial
 from pathlib import Path
@@ -25,18 +25,14 @@ p.add_argument("--voice-model", default=None, help="Silero's voice detector, to 
 a = p.parse_args()
 
 # Whisper decodes audio through an `ffmpeg` binary. Use one from PATH, Homebrew, or imageio-ffmpeg.
-bin_dir = Path(tempfile.gettempdir()) / "scripttopod-ffmpeg"
-bin_dir.mkdir(exist_ok=True)
-link = bin_dir / "ffmpeg"
-have = any((Path(d) / "ffmpeg").exists() for d in os.environ.get("PATH", "").split(os.pathsep) + ["/opt/homebrew/bin", "/usr/local/bin"])
-if not have and not link.exists():
-    try:
-        import imageio_ffmpeg
+# Never reuse a symlink left by another installation or an older worker.
+os.environ["PATH"] = os.pathsep.join(["/opt/homebrew/bin", "/usr/local/bin", os.environ.get("PATH", "")])
+if not shutil.which("ffmpeg"):
+    import imageio_ffmpeg
 
-        link.symlink_to(imageio_ffmpeg.get_ffmpeg_exe())
-    except Exception as e:  # noqa: BLE001
-        sys.exit(f"No ffmpeg found (install with: brew install ffmpeg): {e}")
-os.environ["PATH"] = os.pathsep.join([str(bin_dir), "/opt/homebrew/bin", "/usr/local/bin", os.environ.get("PATH", "")])
+    binaries = tempfile.TemporaryDirectory(prefix="papercut-ffmpeg-")
+    (Path(binaries.name) / "ffmpeg").symlink_to(imageio_ffmpeg.get_ffmpeg_exe())
+    os.environ["PATH"] = binaries.name + os.pathsep + os.environ["PATH"]
 
 # python.org Pythons ship without CA certificates. Verify downloads against certifi's bundle
 # (verification stays on).

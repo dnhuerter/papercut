@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
 import files  # noqa: E402
 import speakers  # noqa: E402
+import speech_groups  # noqa: E402
 import transcription  # noqa: E402
 import transcripts  # noqa: E402
 import whisper_speed  # noqa: E402
@@ -43,7 +44,7 @@ class Pieces(unittest.TestCase):
         self.assertEqual(speakers.pieces(words("one two") + words("three", 3)), [[0, 1], [3, 3.5]])
 
     def test_a_piece_is_never_long(self):
-        self.assertLessEqual(max(end - start for start, end in speakers.pieces(words("word " * 100))), speakers.LONGEST)
+        self.assertLessEqual(max(end - start for start, end in speakers.pieces(words("word " * 100))), speech_groups.LONGEST)
 
     def test_no_words(self):
         self.assertEqual(speakers.pieces([]), [])
@@ -93,6 +94,14 @@ class Names(Recording):
     def setUp(self):
         super().setUp()
         self.transcript({"Maya": "SPEAKER_00", "Jonas": "SPEAKER_01"})
+
+    def test_old_weak_guesses_are_removed_but_corrections_stay(self):
+        cache = {"SPEAKER_00": ["Garten", "says “im Garten”"], "SPEAKER_01": ["Diese Lieder", "addressed as “Diese Lieder”"]}
+        files.write_json(speakers.found_file(self.audio), {"names": cache})
+        self.assertEqual(self.spoken_by(), ["SPEAKER_00", "SPEAKER_01"])
+        speakers.rename(self.audio, "SPEAKER_00", "Anna")
+        speakers.recognise(self.audio)
+        self.assertEqual(self.spoken_by(), ["Anna", "Jonas Reed"])
 
     def test_numbers_become_names(self):
         self.assertEqual(self.spoken_by(), ["SPEAKER_00", "SPEAKER_01"])

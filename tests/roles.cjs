@@ -65,7 +65,7 @@ run(async () => {
   await click(1);
   await click(2, 1);
   await expect("one click confirms, one click on the other role corrects", "Host", "Quote", "Quote");
-  await p.keyboard.press("Control+z");
+  await p.keyboard.press("ControlOrMeta+z");
   await expect("undo brings the guess back", "Host", "Quote", "Host?");
 
   // 3. plain text is left alone, and the labels can be hidden

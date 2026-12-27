@@ -157,7 +157,7 @@ run(async () => {
   ok("a clip in the selection is marked", (await p.locator(".audioPill.inSelection").count()) === 1);
   await press("Backspace");
   ok("and is deleted with it", (await p.locator(".audioPill").count()) === 0);
-  await press("Control+z");
+  await press("ControlOrMeta+z");
   ok("undo brings it back", (await p.locator(".audioPill").count()) === 1);
 
   // 6. copy and paste keeps the clip whole, with its cuts

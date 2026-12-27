@@ -37,3 +37,5 @@ screenshot-*.png
 # old local pictures with unclear rights, no longer used
 assets/scans/
 !examples/demo/audio/*.wav
+
+.ruff_cache/

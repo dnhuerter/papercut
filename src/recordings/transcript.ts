@@ -23,7 +23,7 @@ export function renderTranscript() {
     const words = group.at(-1)!.last - group[0].first + 1;
     html += `<div class="chunk" data-c="${c}" style="min-height:${Math.round(group.length * PARAGRAPH_HEIGHT + words * WORD_HEIGHT)}px"></div>`;
   }
-  box.innerHTML = html;
+  box.innerHTML = html || '<div class="srcEmpty">No speech above this level. Lower Min. level or choose Off to restore all words.</div>';
   observer = new IntersectionObserver((entries) => entries.forEach(onChunkMoved), { root: box, rootMargin: "1200px 0px" });
   box.querySelectorAll(".chunk").forEach((c) => observer!.observe(c));
   box.addEventListener("scroll", onScroll, { passive: true });

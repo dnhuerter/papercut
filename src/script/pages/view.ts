@@ -73,7 +73,9 @@ class PageView {
     const { doc, tr } = this.view.state;
     const now = key.getState(this.view.state)!.find();
     const wanted = starts.map((start) => spaceAbove(doc, start));
-    const isSame = (d: Decoration, i: number) => d.from === wanted[i].from && d.to === wanted[i].to && d.spec.style === wanted[i].spec.style;
+    // WebKit can alternate between adjacent subpixel heights after laying out a space.
+    const isSame = (d: Decoration, i: number) =>
+      d.from === wanted[i].from && d.to === wanted[i].to && Math.abs(d.spec.space - starts[i].space) < 0.25;
     if (now.length === wanted.length && now.sort((a, b) => a.from - b.from).every(isSame)) return;
     this.view.dispatch(tr.setMeta(key, DecorationSet.create(doc, wanted)));
   }

@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import jobs
+import levels
 import meaning_model
 from files import CACHE, audio_files, read_cache, write_json
 from moved import cache_file
@@ -48,7 +49,11 @@ def is_complete(passage: list[list], following: list) -> bool:
 def index_file(p: Path) -> Path | None:
     """The passages of a recording, for this version of its transcript. None without a transcript."""
     transcript = transcript_path(p)
-    return cache_file(INDEX, "{}.json", transcript) if transcript else None
+    if not transcript:
+        return None
+    db = levels.minimum(p)
+    folder = INDEX if db is None else INDEX / f"level{db}"
+    return cache_file(folder, "{}.json", transcript)
 
 
 def numbers_file(index: Path) -> Path:
@@ -60,7 +65,7 @@ def prepare(p: Path) -> None:
     index = index_file(p)
     found = passages((load_transcript(p) or {"words": []})["words"])
     if found:
-        INDEX.mkdir(parents=True, exist_ok=True)
+        index.parent.mkdir(parents=True, exist_ok=True)
         meaning_model.embed([text for _, text in found], numbers_file(index))
     write_json(index, found)
 

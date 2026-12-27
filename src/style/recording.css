@@ -1,12 +1,14 @@
 /* recording view */
 .recHead { display: flex; align-items: center; justify-content: space-between; gap: 4px 18px; padding: 16px 24px 12px; flex-wrap: wrap; }
 .recHead h2 { font: var(--heavy) 28px/1.1 var(--sans); letter-spacing: -0.025em; margin: 0; flex: 1 0 100%; overflow-wrap: anywhere; }
+.minLevel { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.minLevel select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px; cursor: pointer; }
+.minLevel select:disabled { opacity: 0.6; cursor: progress; }
 .recSearch { flex: 0 1 280px; min-width: 200px; position: relative; }
 .recSearch input { margin-right: 46px; }
 .hitCount { position: absolute; right: 10px; font-size: 12px; }
 .overview { position: relative; margin: 0 24px; height: 84px; border-radius: 8px; background: var(--fill); cursor: pointer; flex: none; overflow: hidden; }
 .overview canvas { width: 100%; height: 100%; display: block; }
-.ovLegend { position: absolute; right: 10px; top: 6px; display: flex; gap: 12px; font: var(--regular) 12px/1 var(--sans); color: var(--ink-2); pointer-events: none; }
 .ovAll { position: absolute; left: 8px; top: 6px; border: 0; border-radius: 4px; padding: 4px 6px; background: var(--surface); color: var(--ink); font: var(--regular) 12px/1 var(--sans); cursor: pointer; }
 .ovAll:hover { background: var(--hover); }
 .recMain { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 14px; border-top: 1px solid var(--line); }

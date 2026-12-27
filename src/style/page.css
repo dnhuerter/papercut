@@ -10,10 +10,13 @@
 .sheet { position: absolute; left: 0; right: 0; pointer-events: none; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .sheet .label { position: absolute; right: 32px; bottom: 28px; font-size: 12px; color: var(--ink-3); }
 .sheet:only-child .label { display: none; }
-/* above the first line of a page; in the middle of a paragraph it is a float, which does not end the line before it.
-   Elsewhere it is a block, because a float would stick out of an empty paragraph into the next one. */
-.pageSpace::before { content: ""; display: block; height: var(--space); }
-span.pageSpace::before { float: left; width: 100%; }
+/* An empty paragraph or blank line can slip past a float in WebKit, changing the page breaks every frame.
+   Only float a space inside flowing text, where a block would end the previous line. */
+.pageSpace::before { content: ""; display: block; width: 100%; height: var(--space); }
+@media screen {
+  span.pageSpace:has(> br) { display: inline-block; width: 100%; }
+  span.pageSpace:not(:has(> br))::before { float: left; }
+}
 .pageMeta { position: absolute; top: 28px; right: 32px; font-size: 12px; color: var(--ink-3); }
 .docTitle {
   position: relative; margin: 0 0 28px; outline: 0;

@@ -72,7 +72,7 @@ run(async () => {
   ok("comment is deleted with its anchor", (await count(".commentCard")) === 0 && (await count(".commentAnchor")) === 0);
 
   // quitting the Mac app
-  await p.locator(".prose").press("End");
+  await p.locator(".prose").press(process.platform === "darwin" ? "Meta+ArrowRight" : "End");
   await p.keyboard.type("!");
   const quit = await p.evaluate(() => window.scripttopod.leave());
   const onDisk = await p.evaluate(async () => JSON.stringify(await (await fetch("/api/state")).json()));

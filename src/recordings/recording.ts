@@ -6,6 +6,7 @@ import { audio, type OpenRecording, open, saveView, setOpen, view } from "./cont
 import { rootOf, showCrumbs } from "./crumbs";
 import { Detail } from "./detail";
 import { initFind } from "./find";
+import { initLevel, levelControl, wordCount } from "./level";
 import { initMarkers } from "./markers";
 import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
@@ -44,10 +45,11 @@ export async function openRecording(path: string, at?: number) {
   body.innerHTML = html(recording);
   initPlayer();
   initMarkers();
+  initLevel(file);
   initFind();
   $("#insertBtn").onclick = insertSelection;
   requestAnimationFrame(drawOverview);
-  if (!recording.words.length) return showTranscription(file, () => openRecording(path));
+  if (!recording.words.length && !file.transcript?.hidden) return showTranscription(file, () => openRecording(path));
   renderTranscript();
   initWords();
   initSpeakers();
@@ -72,18 +74,18 @@ function prepare(file: Recording): OpenRecording {
   };
 }
 
-function html({ file, words, duration }: OpenRecording) {
-  const facts = [hms(duration), `${words.length.toLocaleString()} words`, esc(file.transcript?.language || "")];
+function html({ file, duration }: OpenRecording) {
+  const facts = [hms(duration), `<span id="wordCount">${wordCount(file)}</span>`, esc(file.transcript?.language || "")];
   return `
     <div class="recHead">
       <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
       <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
+      ${levelControl(file)}
       <label class="search recSearch">${icon("search", 16)}<input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
     </div>
     <div class="overview" id="overview" title="Click to jump">
       <canvas id="ovCanvas"></canvas>
       <button class="ovAll" id="ovAll" title="Show the whole recording (0)" hidden>Show all</button>
-      <div class="ovLegend" id="ovLegend"></div>
     </div>
     <div class="recMain">
       <ol class="markers" id="markers" aria-label="Markers" hidden></ol>
