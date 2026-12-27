@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**A red app icon**
+- The icon that opens the Mac app shows "pc" in white on red, to match the sister app. The logo inside the app stays as it is.
+
 **A look of its own**
 - One typeface, Schibsted Grotesk, instead of three. Titles stand out by their weight: no red italics, no typewriter
   capitals on labels, no numbers in front of questions and headings, and lines only where they separate something.

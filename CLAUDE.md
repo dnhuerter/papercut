@@ -63,7 +63,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/helper.py` | A process with a model that stays for the next request: search by meaning, voice |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the language model |
 | `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
-| `mac/*` | The Mac app: `Host.swift` the window, `Service.swift` starts the service, `icon.swift` draws the icon from `assets/logo.svg`; `build.sh` builds it |
+| `mac/*` | The Mac app: `Host.swift` the window, `Service.swift` starts the service, `icon.swift` draws the icon from `assets/app-icon.svg`; `build.sh` builds it |
 | `server/*_worker.py` | Own processes, because they need packages from the Whisper environment |
 
 ## Rules

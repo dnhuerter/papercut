@@ -7,6 +7,7 @@ Schibsted Grotesk, under the SIL Open Font License, via Fontsource.
 ## Logo
 
 The letters "pc" set in Inter in red on a black square (`src/icons.ts`, `assets/logo.svg`).
+The icon of the Mac app has the same letters in cream on red (`assets/app-icon.svg`).
 
 ## Picture on the start screen
 
