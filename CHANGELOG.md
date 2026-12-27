@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**A look of its own**
+- One typeface, Schibsted Grotesk, instead of three. Titles stand out by their weight: no red italics, no typewriter
+  capitals on labels, no numbers in front of questions and headings, and lines only where they separate something.
+- The layout, the colours and the scissors stay as they were.
+- An empty paragraph at the top of a page no longer makes the page break jump.
+
 **A new start screen**
 - One question for the script, one for the recordings, and a large pair of scissors on red. It is laid out like the start screen
   of the sister app, so whoever knows one knows the other.

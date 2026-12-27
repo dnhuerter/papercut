@@ -115,6 +115,6 @@ const rowsOf = (hits: SearchResult["hits"]) =>
   hits
     .map(
       (h) =>
-        `<button class="tHit" data-path="${esc(h.path)}" data-time="${h.t}"><span class="mono tTime">${hms(h.t)}</span><span class="tName">${esc(h.name)}</span><span class="tText">${esc(h.text)}</span></button>`,
+        `<button class="tHit" data-path="${esc(h.path)}" data-time="${h.t}"><span class="digits tTime">${hms(h.t)}</span><span class="tName">${esc(h.name)}</span><span class="tText">${esc(h.text)}</span></button>`,
     )
     .join("");

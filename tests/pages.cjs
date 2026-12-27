@@ -132,6 +132,22 @@ run(async () => {
   ok("a dragged clip is as small as on the page", Math.abs(ghost.width - pill.width) < 2, `${ghost.width} and ${pill.width}`);
   await resize(1600);
 
+  // An empty paragraph can start a page, too. The space above it must not reach into the heading below, or the page break jumps.
+  const [empty, heading] = [{ type: "paragraph" }, { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Ending" }] }];
+  const headingBelow = async (lines) => {
+    await write([...Array(lines).fill(empty), heading]);
+    return p.evaluate(() => {
+      const { top, height } = document.querySelector(".prose h2").getBoundingClientRect();
+      return { top, height, isBelowSpace: document.querySelector(".pageSpace")?.tagName === "P" };
+    });
+  };
+  const [one, two] = [await headingBelow(27), await headingBelow(28)];
+  ok(
+    "every empty line at the top of a page pushes the heading down",
+    one.isBelowSpace && two.top - one.top > 20 && two.height < 60,
+    JSON.stringify([one, two]),
+  );
+
   // 2. keys at the first letter of a page, in the middle of a paragraph
   const across = async (key) => {
     await write([paragraph(text(900))]);

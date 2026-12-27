@@ -1,7 +1,7 @@
 // The list in the folder browser, in groups: projects, folders, recordings. HTML and the filter, no requests.
 import type { Listing } from "../api";
 import { icon } from "../icons";
-import { $, baseName, esc, hms, pad } from "../util";
+import { $, baseName, esc, hms } from "../util";
 import { isInside } from "./trail";
 
 type FileEntry = Listing["files"][number];
@@ -32,7 +32,7 @@ export function listHtml({ path, dirs, files }: Listing, projects: string[]) {
 /** Column names only stand where the rows have these columns. */
 const group = (name: string, rows: string[], heads = `<th colspan="3"></th>`) =>
   rows.length &&
-  `<tbody><tr class="groupHead"><th scope="rowgroup">${name}<span class="groupCount">${pad(rows.length)}</span></th>${heads}</tr>${rows.join("")}</tbody>`;
+  `<tbody><tr class="groupHead"><th scope="rowgroup">${name}<span class="groupCount">${rows.length}</span></th>${heads}</tr>${rows.join("")}</tbody>`;
 
 const GO = `<td class="goIn">${icon("chevron", 14)}</td>`;
 
@@ -48,9 +48,9 @@ function fileRow(f: FileEntry, picked: boolean) {
   const modified = new Date(f.modified * 1000).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
   return `<tr data-file="${esc(f.path)}" data-name="${esc(f.name.toLowerCase())}">
     <td><div class="nm">${icon("wave", 14)}${esc(f.name)}${picked ? unlist : ""}</div></td>
-    <td class="num mono">${f.duration ? hms(f.duration) : "–"}</td>
+    <td class="num digits">${f.duration ? hms(f.duration) : "–"}</td>
     <td class="state">${f.transcript ? `<span class="tag">Ready</span>` : `<span class="tag muted">None</span>`}</td>
-    <td class="num mono">${modified}</td></tr>`;
+    <td class="num">${modified}</td></tr>`;
 }
 
 export function wireFilter(body: HTMLElement) {

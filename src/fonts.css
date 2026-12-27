@@ -1,7 +1,5 @@
-/* Open-licensed fonts (SIL OFL), Latin subset only to keep the app small. Same family as avmapper. */
-@font-face { font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2") format("woff2-variations"); }
-@font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; font-weight: 400;
-  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-display: swap; font-weight: 400;
-  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+/* Open-licensed font (SIL OFL), Latin subset only to keep the app small. */
+@font-face { font-family: "Schibsted Grotesk Variable"; font-style: normal; font-display: swap; font-weight: 400 900;
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "Schibsted Grotesk Variable"; font-style: italic; font-display: swap; font-weight: 400 900;
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-italic.woff2") format("woff2-variations"); }

@@ -19,7 +19,7 @@
 .audioPill .edge[data-edge="end"]::after { left: auto; right: 4px; }
 .audioPill .edge:hover { opacity: 1; }
 .audioPill .pillLabel { display: block; padding: 0 4px; }
-.audioParagraphLabel { display: block; user-select: none; font: 400 11px/1.5 var(--mono); letter-spacing: 0.015em; text-transform: uppercase; margin-bottom: 0.2em; color: color-mix(in srgb, var(--spk) 60%, var(--ink)); }
+.audioParagraphLabel { display: block; user-select: none; font: var(--regular) 12px/1.5 var(--sans); margin-bottom: 0.2em; color: color-mix(in srgb, var(--spk) 60%, var(--ink)); }
 .audioParagraphLabel::before { content: attr(data-label); }
 .pillLabel { user-select: text !important; cursor: text; outline: none !important; box-shadow: none !important; }
 .pillLabel .inlineWord { user-select: text !important; padding: 0; border-radius: 4px; }
@@ -32,13 +32,13 @@
 .cutBody { display: block; padding: 12px 0; width: 100%; }
 .innerEdges { display: flex; justify-content: space-between; font: 12px var(--sans); gap: 12px; margin-bottom: 8px; }
 .innerEdges[hidden] { display: none; }
-.innerEdges button { cursor: ew-resize; touch-action: none; padding: 6px 10px; border-radius: 5px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); font: 400 11px/1 var(--mono); letter-spacing: 0.015em; }
+.innerEdges button { cursor: ew-resize; touch-action: none; padding: 6px 10px; border-radius: 5px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); font: var(--regular) 12px/1 var(--sans); }
 .innerEdges button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .cutBody canvas { display: block; width: 100%; height: 80px; background: var(--fill); border-radius: 6px; touch-action: none; cursor: ew-resize; }
 .cutTools { display: flex; gap: 8px; margin-top: 8px; }
-.audioPill .cutPreview { font: 400 11px/1 var(--mono); letter-spacing: 0.015em; padding: 7px 11px; border-radius: 5px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.audioPill .cutPreview { font: var(--regular) 12px/1 var(--sans); padding: 7px 11px; border-radius: 5px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
 .audioPill .cutPreview:hover { border-color: var(--accent); color: var(--accent); }
-.cutStatus { display: block; font: 11px/1.4 var(--mono); letter-spacing: 0.02em; color: var(--ink-2); margin-top: 6px; }
+.cutStatus { display: block; font: 12px/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); margin-top: 6px; }
 .audioDragOverlay { position: fixed; inset: 0; z-index: 100000; cursor: grabbing; touch-action: none; }
 .audioDropCaret { position: fixed; display: none; width: 3px; pointer-events: none; background: var(--accent); border-radius: 2px; }
 .audioDragGhost { position: fixed; visibility: hidden; pointer-events: none; user-select: none; box-sizing: border-box; overflow: hidden; opacity: 0.5; transform-origin: 0 0; }
