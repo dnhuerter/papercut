@@ -6,6 +6,8 @@ import glob
 import re
 from pathlib import Path
 
+import audio
+import levels
 from files import CACHE, audio_files, key_for, read_cache
 from moved import cache_file
 
@@ -30,14 +32,16 @@ def transcript_path(p: Path) -> Path | None:
     return None
 
 
-def load_transcript(p: Path) -> dict | None:
+def load_transcript(p: Path, *, unfiltered: bool = False) -> dict | None:
     """{"language", "words": [[text, start, end, speaker], ...], "file"}"""
     path = transcript_path(p)
     raw = read_cache(path, None) if path else None
     if not raw:
         return None
     words = [w for segment in raw.get("segments", []) for w in segment_words(segment)]
-    return {"language": raw.get("language"), "words": words, "file": path.name}
+    db = None if unfiltered else levels.minimum(p)
+    kept = words if db is None else levels.audible(words, audio.fine_peaks(p), db)
+    return {"language": raw.get("language"), "words": kept, "file": path.name, "hidden": len(words) - len(kept)}
 
 
 def segment_words(segment: dict) -> list[list]:
@@ -60,7 +64,7 @@ _search_cache: dict[str, tuple[str, list, list]] = {}  # path -> (file version, 
 
 def searchable(p: Path) -> tuple[list, list]:
     """The words of a recording, and the same words in lower case without punctuation."""
-    key = key_for(p)
+    key = f"{key_for(p)}:{levels.minimum(p)}"
     hit = _search_cache.get(str(p))
     if not hit or hit[0] != key:
         words = (load_transcript(p) or {"words": []})["words"]

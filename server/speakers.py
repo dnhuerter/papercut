@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 import audio
@@ -18,22 +19,23 @@ import jobs
 from files import CACHE, ROOT, STATE, read_cache, read_json, speakers_file, write_json
 from moved import cache_file
 from speaker_names import Clues, Turn, suggest
+from speech_groups import enough, groups
 from transcripts import load_transcript
 from whisper_setup import whisper_setup, worker_error
 
-LONGEST = 6  # seconds of a piece, so that it rarely holds two voices
-PAUSE = 0.5  # seconds of silence after which someone else may speak
 UNNAMED = re.compile(r"SPEAKER_\d+")
 
 
-def load(p: Path) -> dict | None:
+def load(p: Path, *, unfiltered: bool = False) -> dict | None:
     """The transcript with a speaker for every word, and "why": {name: how it was recognised}."""
-    transcript = load_transcript(p)
+    transcript = load_transcript(p, unfiltered=unfiltered)
     if not transcript:
         return None
-    found = read_cache(found_file(p), {})
+    found = recognised(p)
     words = assign(transcript["words"], found.get("voices"))
     corrected = read_json(speakers_file(p), {})
+    if transcript.get("hidden") and found.get("voices"):
+        words = sustained(words, corrected)
     names = {speaker: name for speaker, (name, _) in found.get("names", {}).items()}
     names.update(corrected)
     why = {name: reason for speaker, (name, reason) in found.get("names", {}).items() if speaker not in corrected}
@@ -42,6 +44,17 @@ def load(p: Path) -> dict | None:
 
 def found_file(p: Path) -> Path:
     return cache_file(CACHE, "speakers-{}.json", p)
+
+
+def recognised(p: Path) -> dict:
+    """Recheck old automatic guesses that treated German 'im' or any pair of capitalised words as a name."""
+    found = read_cache(found_file(p), {})
+    if not found or found.get("namesChecked"):
+        return found
+    found["names"] = {
+        voice: (name, why) for voice, (name, why) in found.get("names", {}).items() if not re.match(r"says “(?i:im) |addressed as “[^” ]+ ", why)
+    }
+    return found
 
 
 # ---------- recognising ----------
@@ -56,8 +69,9 @@ def recognise(p: Path) -> None:
 
     The app asks for this whenever a recording with unnamed speakers is opened. Names from an earlier
     run stay, because their clue may have been in a script that is no longer open."""
-    earlier = read_cache(found_file(p), {})
-    words = load_transcript(p)["words"]
+    earlier = recognised(p)
+    # Keep voice IDs stable when the level changes or the filter is turned off.
+    words = load_transcript(p, unfiltered=True)["words"]
     voices = None
     if not any(w[3] for w in words):
         voices = earlier.get("voices") or find_voices(p, pieces(words))
@@ -68,7 +82,7 @@ def recognise(p: Path) -> None:
     for speaker, (name, why) in suggest(turns(words), clues).items():
         if UNNAMED.fullmatch(speaker) and speaker not in names and name not in taken:
             names[speaker] = (name, why)
-    write_json(found_file(p), {"voices": voices, "names": names})
+    write_json(found_file(p), {"voices": voices, "names": names, "namesChecked": True})
 
 
 def find_voices(p: Path, spoken: list[list[float]]) -> list[list]:
@@ -90,15 +104,16 @@ def find_voices(p: Path, spoken: list[list[float]]) -> list[list]:
 # ---------- words, pieces, turns ----------
 def pieces(words: list[list]) -> list[list[float]]:
     """[[start, end], …]: stretches that one person speaks, cut at sentences, pauses and after 6 s."""
-    found: list[list[float]] = []
-    ended = True
-    for text, start, end, _ in words:
-        if ended or start - found[-1][1] > PAUSE or end - found[-1][0] > LONGEST:
-            found.append([start, end])
-        else:
-            found[-1][1] = end
-        ended = text.endswith((".", "?", "!", "…"))
-    return found
+    return [[g[0][1], g[-1][2]] for g in groups(words)]
+
+
+def sustained(words: list[list], corrected: dict) -> list[list]:
+    """Keep loud words, but do not label isolated fragments as extra people."""
+    seconds = Counter()
+    for group in groups(words):
+        seconds[group[0][3]] += group[-1][2] - group[0][1]
+    threshold = enough(sum(seconds.values()))
+    return [[text, a, b, who if who in corrected or seconds[who] >= threshold else None] for text, a, b, who in words]
 
 
 def assign(words: list[list], voices: list[list] | None) -> list[list]:
@@ -122,7 +137,7 @@ def turns(words: list[list]) -> list[Turn]:
 # ---------- corrections ----------
 def rename(p: Path, old: str, new: str) -> None:
     """Corrects a name in the whole recording. An empty name brings the recognised one back."""
-    found = read_cache(found_file(p), {})
+    found = recognised(p)
     corrected = read_json(speakers_file(p), {})
     words = assign(load_transcript(p)["words"], found.get("voices"))
     names = {speaker: name for speaker, (name, _) in found.get("names", {}).items()}

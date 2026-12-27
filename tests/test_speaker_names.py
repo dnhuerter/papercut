@@ -37,6 +37,10 @@ class Conversation(unittest.TestCase):
         ]:
             self.assertEqual(names([("A", text), ("B", "Okay.")]), {}, text)
 
+    def test_german_preposition_and_unconfirmed_addresses_are_not_names(self):
+        for text in ["Wir waren im Garten.", "Diese Lieder, kennst du sie?", "Max Müller, wer war das?"]:
+            self.assertEqual(names([("A", text), ("B", "Ja.")]), {})
+
     def test_thanks_name_the_previous_speaker(self):
         self.assertEqual(names([("A", "The lights went out."), ("B", "Thanks, Jonas.")]), {"A": "Jonas"})
         self.assertEqual(names([("A", "Alles war dunkel."), ("B", "Vielen Dank, Jonas.")]), {"A": "Jonas"})

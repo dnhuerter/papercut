@@ -71,7 +71,8 @@ export interface Recording {
   name: string;
   size: number;
   duration: number | null;
-  transcript: { language: string | null; words: Word[]; file: string; why: Record<string, string> } | null;
+  minimumDb?: number | null;
+  transcript: { hidden?: number; language: string | null; words: Word[]; file: string; why: Record<string, string> } | null;
   markers: Marker[];
   job: { id: string; started: number } | null;
 }
@@ -111,6 +112,8 @@ export const api = {
   health: () => get<Health>("/api/health"),
   list: (path = "") => get<Listing>("/api/list", { path }),
   recording: (path: string) => get<Recording>("/api/recording", { path }),
+  chooseLevel: (path: string, minimumDb: number | null) => send<Recording>("PUT", "/api/level", { path, minimumDb }),
+  clipRecording: (path: string) => get<Recording>("/api/recording", { path, allWords: "1" }),
   peaks: (path: string) => get<{ peaks: number[]; duration: number }>("/api/peaks", { path }),
   /** Every hundredth of a second as a byte, in base64; 255 stands for `top`. */
   finePeaks: (path: string, part?: { from: number; length: number }) =>

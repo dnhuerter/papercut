@@ -12,6 +12,7 @@ ROUTES = {
     ("GET", "/api/recording"): recording.get_recording,
     ("GET", "/api/peaks"): recording.get_peaks,
     ("GET", "/api/peaks/fine"): recording.get_fine_peaks,
+    ("PUT", "/api/level"): recording.put_level,
     ("PUT", "/api/markers"): recording.put_markers,
     ("GET", "/api/transcripts"): search.get_transcripts,
     ("GET", "/api/search"): search.get_search,

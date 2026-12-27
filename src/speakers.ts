@@ -1,4 +1,4 @@
-// How speakers are named and coloured everywhere: transcript, overview and clips.
+// How speakers are named and coloured everywhere: transcript and clips.
 
 const COLORS = ["#8fa3b8", "#5b7356", "#b39a5e", "#cfaeb0", "#7d7f9e", "#9a9a7f"];
 

@@ -1,12 +1,7 @@
-// The waveform of the whole recording, with speakers, used passages, selection, hits,
-// markers and the playhead drawn on it.
-import { speakerColor } from "../speakers";
+// The waveform, used passages, selection, hits, markers and playhead.
 import { cssVar } from "../util";
 import { audio, type OpenRecording, open } from "./context";
 import { columns, type Loudness, loudest, type Range, shown } from "./zoom";
-
-const SPEAKER_BAND = 5; // height of the speaker colours at the bottom
-const BOTTOM = SPEAKER_BAND + 2;
 
 /** One drawing of the waveform: the canvas, its size, and where a time sits on it. */
 interface Plot {
@@ -22,7 +17,6 @@ export function drawOverview() {
   if (!canvas || !open?.duration) return;
   const r = open;
   const plot = preparePlot(canvas, shown(r.zoom, r.duration));
-  drawSpeakers(plot, r);
   drawUsed(plot, r);
   drawVisible(plot, r);
   const selected = drawSelection(plot, r);
@@ -45,21 +39,9 @@ function preparePlot(canvas: HTMLCanvasElement, range: Range): Plot {
   return { g, width, height, range, x: (time) => ((time - from) / (to - from)) * width };
 }
 
-function drawSpeakers({ g, height, x }: Plot, { speakers, paragraphs, words }: OpenRecording) {
-  if (speakers.length < 2) return;
-  g.globalAlpha = 0.7;
-  for (const p of paragraphs) {
-    if (!p.speaker) continue;
-    const from = x(words[p.first][1]);
-    g.fillStyle = speakerColor(p.speaker);
-    g.fillRect(from, height - SPEAKER_BAND, Math.max(1, x(words[p.last][2]) - from), SPEAKER_BAND);
-  }
-  g.globalAlpha = 1;
-}
-
 function drawUsed({ g, height, x }: Plot, { used }: OpenRecording) {
   g.fillStyle = cssVar("--used");
-  for (const [from, to] of used) g.fillRect(x(from), 0, Math.max(2, x(to) - x(from)), height - BOTTOM);
+  for (const [from, to] of used) g.fillRect(x(from), 0, Math.max(2, x(to) - x(from)), height);
 }
 
 /** The part of the transcript that is on screen. */
@@ -68,7 +50,7 @@ function drawVisible({ g, height, x }: Plot, { words }: OpenRecording) {
   if (!range) return;
   const from = x(words[range[0]][1]);
   g.fillStyle = cssVar("--fill");
-  g.fillRect(from, 0, Math.max(3, x(words[range[1]][2]) - from), height - BOTTOM);
+  g.fillRect(from, 0, Math.max(3, x(words[range[1]][2]) - from), height);
 }
 
 function visibleWords(): [number, number] | null {
@@ -89,17 +71,17 @@ function drawSelection({ g, height, x }: Plot, { selection, words }: OpenRecordi
   const from = x(words[selection.first][1]);
   const to = Math.max(from + 3, x(words[selection.last][2]));
   g.fillStyle = cssVar("--selected");
-  g.fillRect(from, 0, to - from, height - BOTTOM);
+  g.fillRect(from, 0, to - from, height);
   g.fillStyle = cssVar("--ink");
-  g.fillRect(from, 0, 1.5, height - BOTTOM);
-  g.fillRect(to - 1.5, 0, 1.5, height - BOTTOM);
+  g.fillRect(from, 0, 1.5, height);
+  g.fillRect(to - 1.5, 0, 1.5, height);
   return [from, to];
 }
 
 function drawWave(plot: Plot, r: OpenRecording, selected: [number, number] | null) {
   const { g, width, height } = plot;
   const top = 6;
-  const waveHeight = height - top - SPEAKER_BAND - 8;
+  const waveHeight = height - 2 * top;
   const middle = top + waveHeight / 2;
   g.fillStyle = cssVar("--wave");
   if (!r.peaks.length) return g.fillRect(0, middle, width, 1);
@@ -160,6 +142,6 @@ function drawMarkers({ g, height, x }: Plot, { markers }: OpenRecording) {
     g.lineTo(at + 4, 0);
     g.lineTo(at, 6);
     g.fill();
-    g.fillRect(at - 0.5, 0, 1, height - BOTTOM);
+    g.fillRect(at - 0.5, 0, 1, height);
   }
 }
