@@ -1,5 +1,5 @@
-/* Same design language and colours as avmapper: paper and ink, hairlines, tight Inter, one italic serif accent,
-   small mono labels, and red as the one strong colour. Two looks: ink, the default, and paper.
+/* Paper and ink, one typeface, and red as the one strong colour. Titles stand out by weight, not by a second typeface
+   or colour; labels are plain small text. Lines only separate areas, not every row. Two looks: ink, the default, and paper.
    The light one stands first because prints always use it. */
 :root {
   color-scheme: light;
@@ -25,11 +25,9 @@
   --hit: #c99118;
   --wave: #57544c;
   --speaker-tone: saturate(1.3) brightness(0.72); /* speaker colours as text */
-  --sans: "Inter Variable", Inter, Arial, sans-serif;
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --regular: 440;
-  --heavy: 610;
+  --sans: "Schibsted Grotesk Variable", Arial, sans-serif;
+  --regular: 430;
+  --heavy: 680;
   --side: 280px;
   --top: 46px;
   --rail: 48px;
@@ -57,15 +55,13 @@
     --speaker-tone: saturate(1.2) brightness(1.3);
   }
 }
-/* Inter in its display cut at every size, like avmapper. !important because every font shorthand resets it. */
-*, ::before, ::after { font-variation-settings: "opsz" 32 !important; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--surface);
   color: var(--ink);
   font: var(--regular) 15px/1.45 var(--sans);
-  letter-spacing: -0.012em;
+  letter-spacing: -0.003em;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -78,10 +74,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 [hidden] { display: none !important; }
 
 .label {
-  font: 400 11.5px/1 var(--mono);
-  letter-spacing: 0.015em;
-  text-transform: uppercase;
+  font: var(--regular) 13px/1.2 var(--sans);
   color: var(--ink-2);
 }
-/* the italic serif carries the accent in headlines */
-:is(h1, h2, .wordmark) > i { font: italic 400 1.2em/0.8 var(--serif); letter-spacing: -0.025em; color: var(--accent); }

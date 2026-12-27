@@ -1,4 +1,4 @@
-// The dark and the light look: the default, the switch, that it is remembered, readable text colours, and white paper in print.
+// The dark and the light look: the default, one typeface, the switch, that it is remembered, readable text colours, and white paper in print.
 const { ok, openApp, run } = require("./lib.cjs");
 
 /** Contrast between two colours, as WCAG counts it (4.5 is enough for small text). Read from the painted pixel. */
@@ -28,6 +28,12 @@ run(async () => {
   ok("starts dark, also on a light Mac", (await look()) === "dark");
   const darkPage = await background("body");
   ok("the button says where it leads", /light/.test(await p.getAttribute("#themeBtn", "aria-label")));
+  const typefaces = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const loaded = [...document.fonts].some((f) => f.family.includes("Schibsted") && f.status === "loaded");
+    return [loaded, ...new Set([...document.querySelectorAll("#app *")].map((el) => getComputedStyle(el).fontFamily))];
+  });
+  ok("the whole app has one typeface", typefaces[0] && typefaces.length === 2, typefaces.join(" | "));
   await p.click("#emptyNew"); // the start screen has no buttons at the edges
   await p.click("#themeBtn");
   ok("the button switches to light", (await look()) === "light" && (await background("body")) !== darkPage);

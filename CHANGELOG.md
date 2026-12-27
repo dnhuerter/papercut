@@ -5,11 +5,17 @@
 **A red app icon**
 - The icon that opens the Mac app shows "pc" in white on red, to match the sister app. The logo inside the app stays as it is.
 
+**A look of its own**
+- One typeface, Schibsted Grotesk, instead of three. Titles stand out by their weight: no red italics, no typewriter
+  capitals on labels, no numbers in front of questions and headings, and lines only where they separate something.
+- The layout, the colours and the scissors stay as they were.
+- An empty paragraph at the top of a page no longer makes the page break jump.
+
 **A new start screen**
 - One question for the script, one for the recordings, and a large pair of scissors on red. It is laid out like the start screen
   of the sister app, so whoever knows one knows the other.
-- A click on "papercut" at the top leads back to it, and "Open script" there lists the scripts you already
-  have, the last one first. The buttons of the app are away there.
+- A click on "papercut" at the top leads back to it. The buttons of the app are away there.
+- "New script" leads to a blank page with your scripts in the list beside it: write, drop a file or open one of them.
 - The README opens with it, and all its pictures show the app as it is now.
 
 **Transcripts survive a move**

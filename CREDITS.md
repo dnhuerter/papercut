@@ -2,7 +2,7 @@
 
 ## Fonts
 
-Inter, Instrument Serif and IBM Plex Mono, all under the SIL Open Font License, via Fontsource.
+Schibsted Grotesk, under the SIL Open Font License, via Fontsource.
 
 ## Logo
 

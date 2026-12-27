@@ -2,7 +2,7 @@
 import { icon } from "../icons";
 import { type Script, save } from "../store";
 import { closeMenus, toast } from "../ui";
-import { $, esc, pad, uid } from "../util";
+import { $, esc, uid } from "../util";
 import { newScript, openScript, state } from "./session";
 
 let query = "";
@@ -14,7 +14,6 @@ export function initTree() {
     renderTree();
   });
   $("#newScript").addEventListener("click", () => newScript());
-  $("#emptyNew").addEventListener("click", () => newScript());
   $("#newFolder").addEventListener("click", newFolder);
   tree.addEventListener("click", onClick);
   tree.addEventListener("dblclick", (e) => {
@@ -32,12 +31,11 @@ export function renderTree() {
     const items = matching.filter((s) => s.folderId === f.id);
     if (query && !items.length) return "";
     return `<div class="folder${f.open || query ? " open" : ""}" data-folder="${f.id}">
-      <div class="folderRow" data-toggle="${f.id}">${icon("chevron", 12)}${icon("folder", 16)}<span class="name" data-rename-folder="${f.id}">${esc(f.name)}</span><span class="count label">${pad(items.length)}</span></div>
+      <div class="folderRow" data-toggle="${f.id}">${icon("chevron", 12)}${icon("folder", 16)}<span class="name" data-rename-folder="${f.id}">${esc(f.name)}</span><span class="count label">${items.length}</span></div>
       <div class="folderItems">${items.map(row).join("") || `<div class="hint">Drag scripts here</div>`}</div></div>`;
   });
   const loose = matching.filter((s) => !s.folderId).map(row);
   $("#tree").innerHTML = `${folders.join("")}<div class="loose" data-folder="">${loose.join("")}</div>`;
-  $("#scriptCount").textContent = pad(state.scripts.length);
 }
 
 const row = (s: Script) => `

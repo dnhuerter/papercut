@@ -1,7 +1,7 @@
 // Comments beside the page. Each is anchored in the text by a mark that carries its id.
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { type Comment, save } from "../store";
-import { $, esc, pad, uid } from "../util";
+import { $, esc, uid } from "../util";
 import { active, editor, state } from "./session";
 
 let editing: string | null = null; // the comment whose text field is open
@@ -42,7 +42,9 @@ export function renderComments() {
   const list = (active()?.comments || []).filter((c) => anchored.has(c.id));
   const box = $("#comments");
   box.classList.toggle("has", list.length > 0);
-  box.innerHTML = list.length ? `<div class="label commentsHead">${pad(list.length)}&nbsp; Comments</div>${list.map(card).join("")}` : "";
+  box.innerHTML = list.length
+    ? `<div class="label commentsHead">${list.length} ${list.length === 1 ? "comment" : "comments"}</div>${list.map(card).join("")}`
+    : "";
 }
 
 function card(c: Comment) {

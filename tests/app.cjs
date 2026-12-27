@@ -88,12 +88,12 @@ run(async () => {
   ok("script moves into the folder", (await count(".folder .treeItem")) === 1);
   await p.click(".treeItem .more");
   await p.click('[data-ctx="duplicate"]');
-  ok("script is duplicated", (await text("#scriptCount")) === "02");
+  ok("script is duplicated", (await count(".treeItem")) === 2);
   await p.click(".treeItem .more");
   await p.click('[data-ctx="delete"]');
-  ok("script is deleted", (await text("#scriptCount")) === "01");
+  ok("script is deleted", (await count(".treeItem")) === 1);
   await p.click("#toast button");
-  ok("deleting can be undone", (await text("#scriptCount")) === "02");
+  ok("deleting can be undone", (await count(".treeItem")) === 2);
   await p.setInputFiles("#importInput", SCRIPT);
   await p.waitForSelector(".audioPill");
   ok("Word import keeps headings", (await count("#outline li")) === 5, String(await count("#outline li")));
@@ -235,7 +235,7 @@ run(async () => {
   await p.waitForTimeout(1200);
   await p.reload();
   await p.waitForSelector(".treeItem");
-  ok("scripts, folder and project persist", (await text("#scriptCount")) === "03" && (await count(".folder")) === 1);
+  ok("scripts, folder and project persist", (await count(".treeItem")) === 3 && (await count(".folder")) === 1);
   await p.click(`tr[data-file$="Interview_Jonas_Reed.wav"]`);
   await p.waitForSelector(".mNote");
   ok("marker persists", (await p.inputValue(".mNote")) === "Good line");

@@ -94,7 +94,7 @@ function html({ file, words, duration }: OpenRecording) {
     </div>
     <div class="player">
       <button class="playBtn" id="playBtn" aria-label="Play (Space)"></button>
-      <span class="mono time"><span id="tNow">00:00:00</span> <span class="muted">/ ${hms(duration)}</span></span>
+      <span class="digits time"><span id="tNow">00:00:00</span> <span class="muted">/ ${hms(duration)}</span></span>
       <label class="selectPill"><select id="rate" aria-label="Playback speed">${SPEEDS.map((s) => `<option value="${s}"${s === 1 ? " selected" : ""}>${s}×</option>`).join("")}</select>${icon("chevron", 12)}</label>
       <button class="pill small ghost" id="markBtn" title="Add marker at playhead (M)">+ Marker</button>
       <span class="selInfo label" id="selInfo"></span>

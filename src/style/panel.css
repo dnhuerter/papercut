@@ -32,7 +32,7 @@ button.crumb:hover, .crumb[aria-expanded="true"] { background: var(--hover); col
 .srcBody { container-type: inline-size; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
 .srcLoading { padding: 40px 28px; }
 .srcEmpty { max-width: 420px; margin: 12vh auto; padding: 0 24px; }
-.srcEmpty h3 { font: var(--regular) 27px/1.1 var(--sans); letter-spacing: -0.05em; margin: 0 0 10px; }
+.srcEmpty h3 { font: var(--heavy) 23px/1.15 var(--sans); letter-spacing: -0.025em; margin: 0 0 10px; }
 .srcEmpty p { font-size: 15px; color: var(--ink-2); margin: 0 0 18px; }
 
 /* hover zone at the right window edge */
