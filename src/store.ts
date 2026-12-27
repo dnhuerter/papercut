@@ -2,6 +2,7 @@
 // (hourly backups in data/backups). Without it, the browser keeps them.
 
 import type { JSONContent } from "@tiptap/core";
+import { draft, pending, remember } from "./drafts";
 import type { Running } from "./script/pages/running";
 
 export interface Comment {
@@ -58,58 +59,110 @@ export function normalize(saved: unknown): State | null {
   return { sidebar: true, folders: [], activeId: null, ...s, scripts: s.scripts };
 }
 
+let status = (_message: string) => {};
+let damaged = false;
+let disconnected = false;
+let atRisk = false;
+let remote: ((state: State, revision: string, draft: string) => Promise<{ revision: string }>) | null = null;
+let revision = "";
+let confirmed = "";
+let timer: number | undefined;
+let sending: Promise<boolean> | null = null;
+let latest: string | null = null;
+
 export function load(): State {
   try {
-    const s = normalize(JSON.parse(localStorage.getItem(KEY) || ""));
-    if (s) return s;
-  } catch {}
+    const raw = localStorage.getItem(KEY);
+    if (raw !== null) {
+      const s = normalize(JSON.parse(raw));
+      if (s) return s;
+      damaged = true;
+    }
+  } catch {
+    damaged = true;
+  }
   return { scripts: [], folders: [], activeId: null, sidebar: true };
 }
 
-let remote: ((s: State) => Promise<unknown>) | null = null;
-let onStatus: (msg: string) => void = () => {};
-export function useRemote(fn: (s: State) => Promise<unknown>, status: (msg: string) => void) {
+export function setStatus(fn: (message: string) => void) {
+  status = fn;
+}
+
+export function disconnect() {
+  disconnected = true;
+  status("Not saved on disk");
+}
+
+export function connect(fn: NonNullable<typeof remote>, version: string, saved: State | null) {
+  disconnected = false;
   remote = fn;
-  onStatus = status;
+  revision = version;
+  confirmed = saved ? JSON.stringify(saved) : "";
+  if (saved && !damaged) remember(KEY, confirmed);
+  status("Saved");
 }
 
-let timer: number | undefined;
-let remoteTimer: number | undefined;
-/** Saves after a short pause, or at once with `now`. */
 export function save(state: State, now = false) {
-  if (now) return void saveNow(state);
   clearTimeout(timer);
-  timer = window.setTimeout(() => {
-    keepInBrowser(state);
-    clearTimeout(remoteTimer);
-    if (remote) remoteTimer = window.setTimeout(() => push(state), 500);
-  }, 250);
+  if (now) return void saveNow(state);
+  timer = window.setTimeout(() => void saveNow(state), 350);
 }
 
-/** Saves without waiting for a pause. Resolves to false if the service did not take it. */
+/** Snapshot before awaiting. Coalesce queued edits and always wait for the newest acknowledgement on quit. */
 export function saveNow(state: State): Promise<boolean> {
   clearTimeout(timer);
-  clearTimeout(remoteTimer);
-  keepInBrowser(state);
-  return push(state);
+  const text = JSON.stringify(state);
+  if (disconnected) {
+    atRisk = !pending(text);
+    status(atRisk ? "Not saved · storage unavailable" : "Not saved on disk · browser draft only");
+    return Promise.resolve(false);
+  }
+  if (!remote) {
+    const ok = !damaged && remember(KEY, text);
+    atRisk = !ok;
+    status(ok ? "Saved in this browser" : "Not saved · browser storage unavailable");
+    return Promise.resolve(ok);
+  }
+  if (!sending && text === confirmed) {
+    pending(null);
+    atRisk = false;
+    status("Saved");
+    return Promise.resolve(true);
+  }
+  latest = text;
+  atRisk = !pending(text);
+  sending ??= flush(remote).finally(() => {
+    sending = null;
+  });
+  return sending;
 }
 
-function keepInBrowser(state: State) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch (e) {
-    console.error("Save failed", e);
+async function flush(write: NonNullable<typeof remote>) {
+  while (latest !== null) {
+    const text: string = latest;
+    latest = null;
+    try {
+      const result = await write(JSON.parse(text), revision, draft);
+      if (!result.revision) throw new Error("Missing acknowledgement");
+      revision = result.revision;
+      confirmed = text;
+      if (!damaged) remember(KEY, text);
+    } catch (error) {
+      if (latest !== null) continue;
+      confirmed = ""; // a lost reply leaves the disk state uncertain
+      const message = error instanceof Error ? error.message : "Service unavailable";
+      status(`Not saved · ${message}`);
+      return false;
+    }
   }
+  pending(null);
+  atRisk = false;
+  status("Saved");
+  return true;
 }
 
-async function push(state: State): Promise<boolean> {
-  if (!remote) return true;
-  try {
-    await remote(state);
-    onStatus("Saved");
-    return true;
-  } catch {
-    onStatus("Not saved · service offline");
-    return false;
-  }
+/** A browser closing can cancel even a started request. Warn only when it has no local copy either. */
+export function beforeClose(state: State, event: BeforeUnloadEvent) {
+  void saveNow(state);
+  if (atRisk) event.preventDefault();
 }

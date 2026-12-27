@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # the app's folder
@@ -41,10 +42,22 @@ def read_cache(path: Path, default):
 
 
 def write_json(path: Path, value) -> None:
+    write_atomic(path, json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def write_atomic(path: Path, raw: bytes, *, sync: bool = False) -> None:
+    """Unique sibling so concurrent cache writes can never share a partial file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), "utf-8")
-    os.replace(tmp, path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        tmp = Path(file.name)
+        try:
+            file.write(raw)
+            file.flush()
+            if sync:
+                os.fsync(file.fileno())
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def config() -> dict:

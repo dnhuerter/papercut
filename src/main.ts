@@ -2,6 +2,7 @@
 import "./fonts.css";
 import "./style/index.css";
 import { api, detect } from "./api";
+import { offerDrafts } from "./drafts";
 import { applyLayout, initLayout } from "./layout";
 import { initMacApp } from "./macApp";
 import { initSources } from "./recordings/panel";
@@ -17,7 +18,7 @@ import { initStart } from "./script/start";
 import { initToolbar, syncToolbar } from "./script/toolbar";
 import { initTree, renderTree } from "./script/tree";
 import { shell } from "./shell";
-import { normalize, save, useRemote } from "./store";
+import { beforeClose, connect, disconnect, normalize, setStatus } from "./store";
 import { applyTheme, initTheme } from "./theme";
 import { initMenus, toast } from "./ui";
 import { $ } from "./util";
@@ -52,23 +53,32 @@ function onOpened() {
 
 /** With the local service running, scripts live on disk; without it, in this browser. */
 async function loadScripts() {
-  if (!(await detect())) return;
-  try {
-    const saved = normalize(await api.loadState());
-    if (saved) Object.assign(state, saved);
-    else if (state.scripts.length) await api.saveState(state); // first run: move browser scripts to disk
-  } catch {
-    // Do not connect saving either: it would replace the scripts on disk with this browser's copy.
-    setSaveStatus("Not saved on disk");
-    return toast("Could not load the scripts from the service. Changes stay in this browser; look at the Papercut window for the reason.");
+  setStatus(setSaveStatus);
+  if (!(await detect())) {
+    if (location.protocol === "http:") disconnect();
+    return;
   }
-  setSaveStatus("Saved");
-  useRemote(api.saveState, setSaveStatus);
+  try {
+    const { state: data, revision } = await api.loadState();
+    const saved = normalize(data);
+    if (!revision || (data !== null && !saved)) throw new Error("Invalid library");
+    if (saved) {
+      // A missing optional field on disk must not inherit stale browser settings.
+      for (const key of Object.keys(state)) Reflect.deleteProperty(state, key);
+      Object.assign(state, saved);
+    }
+    connect(api.saveState, revision, saved);
+    offerDrafts(saved);
+  } catch {
+    disconnect();
+    toast("Could not load scripts. Check the service and backups before continuing.");
+  }
 }
 
 async function boot() {
   $("#app").innerHTML = shell();
   initSession({ opened: onOpened, edited: onEdited, selected: onSelected });
+  await loadScripts();
   initTheme();
   initMenus();
   initPage();
@@ -80,12 +90,11 @@ async function boot() {
   initPlayback();
   initReading();
   initLayout();
-  await loadScripts();
   applyTheme();
   applyLayout();
   initSources();
   openScript(state.scripts.find((s) => s.id === state.activeId)?.id || state.scripts[0]?.id || null);
-  window.addEventListener("beforeunload", () => save(state, true));
+  window.addEventListener("beforeunload", (event) => beforeClose(state, event));
   initMacApp();
 }
 boot();
