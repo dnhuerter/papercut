@@ -1,30 +1,25 @@
 // The start screen: it shows while no script is open. A click on the name of the app leads to it.
-// Every way on is there once: a file comes in on the left, "Open script" lists the scripts that are already here.
-import { closeMenus, toggleMenu } from "../ui";
-import { $, esc } from "../util";
-import { active, openScript, state } from "./session";
-
-let last: string | null = null; // the script that was open before
+// Every way on is there once: import a script, choose recordings, or go into the empty app with a blank page.
+import { applyLayout } from "../layout";
+import type { Script } from "../store";
+import { $ } from "../util";
+import { newScript, openScript, state, UNTITLED } from "./session";
 
 export function initStart() {
-  const menu = $("#startScripts");
   $("#toStart").addEventListener("click", () => openScript(null));
   $("#startScript").addEventListener("click", () => $("#emptyImport").click());
   $("#startRecordings").addEventListener("click", () => $("#addRecBtn").click());
-  $("#startOpen").addEventListener("click", () => toggleMenu(menu, $("#startOpen")));
-  menu.addEventListener("click", (e) => {
-    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-open]")?.dataset.open;
-    if (!id) return;
-    closeMenus();
-    openScript(id);
-  });
+  $("#emptyNew").addEventListener("click", enterApp);
 }
 
-/** Lists the scripts: the one that was open before, then the others, the last edited first. */
-export function refreshStart() {
-  last = active()?.id ?? last;
-  const time = (s: { id: string; updated: number }) => (s.id === last ? Number.POSITIVE_INFINITY : s.updated);
-  const scripts = [...state.scripts].sort((a, b) => (time(a) < time(b) ? 1 : -1));
-  $("#startOpen").hidden = !scripts.length;
-  $("#startScripts").innerHTML = scripts.map((s) => `<button role="menuitem" data-open="${s.id}"><span>${esc(s.title)}</span></button>`).join("");
+/** A blank page with the list of scripts beside it, to write, drop a file or open another script. */
+function enterApp() {
+  state.sidebar = true;
+  applyLayout();
+  const blank = state.scripts.find(isBlank); // left from the last time, so that they do not pile up
+  if (blank) openScript(blank.id);
+  else newScript();
 }
+
+const isBlank = ({ title, doc, comments, running }: Script) =>
+  title === UNTITLED && !comments.length && !running && (doc?.content ?? []).every((n) => n.type === "paragraph" && !n.content);

@@ -1,6 +1,6 @@
 // Around the text: the title, the outline in the sidebar, word count and save status.
 import { save } from "../store";
-import { $, esc, pad } from "../util";
+import { $, esc } from "../util";
 import { isInMargin } from "./read/place";
 import { active, editor, state, UNTITLED } from "./session";
 import { renderTree } from "./tree";
@@ -43,7 +43,7 @@ function onMarginClick(e: MouseEvent) {
   if (line) editor.chain().focus().setTextSelection(line.pos).run();
 }
 
-/** Numbered contents from the headings. */
+/** The contents from the headings. */
 export function renderOutline() {
   const out = $("#outline");
   const items: { text: string; level: number; pos: number }[] = [];
@@ -52,11 +52,7 @@ export function renderOutline() {
     return n.type.name === "doc";
   });
   out.innerHTML = active()
-    ? items
-        .map(
-          (h, i) => `<li data-pos="${h.pos}" class="lvl${h.level}"><span class="num">${pad(i + 1)}</span><span class="t">${esc(h.text)}</span></li>`,
-        )
-        .join("")
+    ? items.map((h) => `<li data-pos="${h.pos}" class="lvl${h.level}"><span class="t">${esc(h.text)}</span></li>`).join("")
     : "";
   // No headings, no Contents block at all.
   out.hidden = !out.innerHTML;

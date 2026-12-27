@@ -28,19 +28,15 @@ const readBar = () => `
 const start = () => `<section class="empty" id="empty" aria-label="Start" hidden>
         <div class="startText">
           <div class="startMark">papercut</div>
-          <h1>Your script.<i>Out loud.</i></h1>
+          <h1>Your script.<br>Out loud.</h1>
           <p>Show me your script. I’ll find the voices.</p>
-          <button class="choose" id="startScript" title="Word, Markdown or text. You can also drop the file anywhere"><span class="mono">01</span><span>Where is your script?</span></button>
-          <button class="choose" id="startRecordings" title="Open a folder or files"><span class="mono">02</span><span>Where are your recordings?</span></button>
+          <button class="choose" id="startScript" title="Word, Markdown or text. You can also drop the file anywhere"><span>Where is your script?</span>${icon("chevron", 32)}</button>
+          <button class="choose" id="startRecordings" title="Open a folder or files"><span>Where are your recordings?</span>${icon("chevron", 32)}</button>
           <p class="startNote">No script yet? Start with a blank page.</p>
           <button class="startNew" id="emptyNew"><span>New script</span>${icon("right", 22)}</button>
         </div>
         <div class="startPicture"><div>
           <img src="${scissors}" alt="">
-          <div class="menuWrap">
-            <button id="startOpen" aria-haspopup="menu" aria-expanded="false" hidden><span>Open <i>script</i></span>${icon("up", 18)}</button>
-            <div class="menu" id="startScripts" role="menu" aria-label="Your scripts" hidden></div>
-          </div>
         </div></div>
         <input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden>
       </section>`;
@@ -48,7 +44,7 @@ const start = () => `<section class="empty" id="empty" aria-label="Start" hidden
 export const shell = () => `
 <header class="top">
   <div class="topLeft">
-    <button class="wordmark" id="toStart" title="Start screen · build ${__BUILD__}">paper<i>cut</i></button>
+    <button class="wordmark" id="toStart" title="Start screen · build ${__BUILD__}">papercut</button>
   </div>
 </header>
 <div class="body">
@@ -72,7 +68,7 @@ export const shell = () => `
   </div>
   <aside class="sidebar" id="sidebar">
     <div class="sideHead">
-      <span class="label"><span id="scriptCount">0</span>&nbsp; Scripts</span>
+      <span class="label">Scripts</span>
     </div>
     <label class="search">${icon("search", 16)}<input id="search" type="search" placeholder="Search scripts…" aria-label="Search scripts"></label>
     <div class="sideActions">

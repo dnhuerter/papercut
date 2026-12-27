@@ -4,8 +4,7 @@
   padding: 0 20px; background: var(--sand); box-shadow: inset 0 -1px var(--head-line);
 }
 .topLeft { display: flex; align-items: center; }
-.wordmark { font-weight: var(--heavy); font-size: 21px; line-height: 1; letter-spacing: -0.05em; }
-.wordmark i { font-size: 1.16em; margin: 0 0.1em 0 0.03em; }
+.wordmark { font-weight: var(--heavy); font-size: 21px; line-height: 1; letter-spacing: -0.035em; }
 
 .body { display: flex; height: calc(100vh - var(--top)); overflow-x: clip; }
 
@@ -17,12 +16,13 @@
 }
 .noSidebar .sidebar { margin-left: calc(-1 * var(--side)); }
 .sideHead { padding: 0 4px 12px; }
-.contentsHead { margin-top: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.sideHead .label { color: var(--ink); font-size: 14px; font-weight: var(--heavy); }
+.contentsHead { margin-top: 30px; padding-bottom: 6px; }
 .search {
   display: flex; align-items: center; gap: 8px;
-  height: 36px; border-bottom: 1px solid var(--ink); color: var(--ink-2);
+  height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-2);
 }
-.search:focus-within { border-color: var(--accent); box-shadow: 0 1px var(--accent); }
+.search:focus-within { border-color: var(--ink); }
 .search input::placeholder { color: var(--ink-3); }
 .search input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; color: var(--ink); font-size: 14px; }
 .search svg { width: 16px; height: 16px; }
@@ -33,13 +33,13 @@
 .treeItem, .folderRow {
   display: flex; align-items: center; gap: 9px;
   min-height: 38px; padding: 0 6px 0 10px;
-  border-bottom: 1px solid var(--line-2);
+  border-radius: 6px;
   color: var(--ink); font-size: 14.5px; cursor: pointer; user-select: none;
 }
 .treeItem svg, .folderRow svg { width: 16px; height: 16px; color: var(--ink-3); }
 .treeItem .name, .folderRow .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .treeItem:hover, .folderRow:hover { background: var(--fill); }
-.treeItem.active { background: var(--paper); border-color: transparent; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ink); }
+.treeItem.active { background: var(--hover); }
 .treeItem .more { width: 26px; height: 26px; opacity: 0; }
 .treeItem:hover .more, .treeItem.active .more { opacity: 1; }
 .folderRow > svg:first-child { transform: rotate(-90deg); transition: transform 0.15s; }
@@ -47,16 +47,14 @@
 .folderItems { display: none; padding-left: 16px; }
 .folder.open .folderItems { display: block; }
 .folderRow .name[contenteditable="true"] { outline: 1px solid var(--ink); border-radius: 4px; padding: 1px 4px; cursor: text; }
-.count { font-size: 11px; color: var(--ink-3); }
+.count { font-size: 12.5px; color: var(--ink-3); }
 .hint { padding: 9px 10px; font-size: 13px; color: var(--ink-3); }
 .dropTarget > .folderRow, .loose.dropTarget { background: var(--accent-soft); }
 .loose { min-height: 24px; }
 
 .outline { list-style: none; margin: 0; padding: 0; }
 .outline li {
-  display: flex; gap: 14px; padding: 10px 4px;
-  border-bottom: 1px solid var(--line-2); cursor: pointer; font-size: 14px;
+  padding: 7px 4px; cursor: pointer; font-size: 14px;
 }
 .outline li:hover .t { color: var(--accent); }
-.outline .num { font: 12px/1.7 var(--mono); color: var(--accent); flex: none; }
 .outline .lvl3 .t, .outline .lvl4 .t { color: var(--ink-2); padding-left: 10px; }

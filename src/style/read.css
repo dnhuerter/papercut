@@ -14,7 +14,7 @@
 #readMenu { top: auto; bottom: calc(100% + 10px); left: 50%; right: auto; transform: translateX(-50%); width: 320px; max-width: 100%; padding: 14px; }
 #readMenu .selectPill, #readMenu select { width: 100%; }
 #readMenu p { margin: 12px 0 8px; font-size: 13px; color: var(--ink-2); }
-#readMenu textarea { display: block; width: 100%; height: 96px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; font: 13px/1.5 var(--mono); resize: vertical; }
+#readMenu textarea { display: block; width: 100%; height: 96px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; font: 13px/1.5 var(--sans); resize: vertical; }
 #readLeft { margin-top: 8px; padding: 6px 0; font-size: 13px; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
 /* where it starts: a mark in the margin, and a pale one below the pointer */
 .readStart { position: absolute; left: 0; display: grid; place-items: center; width: 18px; height: 20px; color: var(--accent); }

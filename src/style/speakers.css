@@ -6,6 +6,6 @@ svg.logo { stroke: none; flex: none; }
 
 /* speakers: the name itself carries the colour (deepened or lightened for legibility), no swatches */
 .spk { font-weight: 400; filter: var(--speaker-tone); }
-button.spk { font: inherit; letter-spacing: inherit; text-transform: inherit; }
+button.spk { font: inherit; letter-spacing: inherit; }
 button.spk:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spkInput { width: 200px; border: 0; border-bottom: 1px solid var(--accent); outline: 0; padding: 0; background: none; font: inherit; letter-spacing: inherit; }

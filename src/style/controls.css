@@ -23,4 +23,3 @@
 .iconBtn.on { background: var(--ink); color: var(--surface); }
 .iconBtn.txt { font: var(--regular) 15px var(--sans); }
 .iconBtn.txt b { font-weight: 700; }
-.iconBtn.txt i { font: italic 400 1.25em/1 var(--serif); }

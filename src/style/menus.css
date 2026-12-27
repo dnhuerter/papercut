@@ -13,7 +13,7 @@
 .menu button:hover { background: var(--fill); }
 .menu svg { width: 16px; height: 16px; color: var(--ink-2); }
 .menu hr { border: 0; border-top: 1px solid var(--line-2); margin: 6px 4px; }
-.menuLabel { padding: 10px 12px 4px; font-size: 11px; color: var(--ink-3); }
+.menuLabel { padding: 10px 12px 4px; font-size: 12px; color: var(--ink-3); }
 .menu .danger { color: var(--alert); }
 .ctx { position: fixed; right: auto; top: 0; }
 .palette { left: 0; right: auto; min-width: 0; display: grid; grid-template-columns: repeat(6, 26px); gap: 6px; padding: 10px; }

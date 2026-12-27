@@ -34,7 +34,7 @@ function renderMarkers() {
 
 const markerItem = (m: Marker) => `
   <li data-t="${m.t}" data-marker="${m.id}"><span class="mDot"></span>
-    <span class="mono">${hms(m.t)}</span><input class="mNote" value="${esc(m.note)}" placeholder="Note…" aria-label="Marker note">
+    <span class="digits">${hms(m.t)}</span><input class="mNote" value="${esc(m.note)}" placeholder="Note…" aria-label="Marker note">
     <button class="iconBtn mDel" aria-label="Delete marker">${icon("close", 14)}</button></li>`;
 
 function onClick(e: MouseEvent) {

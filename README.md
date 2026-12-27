@@ -22,8 +22,7 @@ long before the real mix.
 ## What it can do today
 
 **Script editor**
-- A start screen with every way in once: import a file, choose your recordings, begin with a blank page, or go on with a
-  script you already have.
+- A start screen with every way in once: import a file, choose your recordings, or begin with a blank page.
 - Import `.docx`, `.md`, `.txt` and `.html`. Headings, bold, lists, tables and pictures are kept,
   from Word also fonts and sizes, colours, highlighting, alignment, indents, headers and footers.
 - **Who speaks**: the margin shows for every line whether the host says it or someone in a recording. It
@@ -85,8 +84,8 @@ long before the real mix.
 ## A quick tour
 
 All pictures show the fictional example episode from [`examples/demo`](examples/demo/README.md).
-The start screen asks for your script and your recordings. "Open script" between the blades lists the scripts you already
-have, the last one first; before the first script it is not there. A click on "papercut" at the top leads back to this screen.
+The start screen asks for your script and your recordings. A click on "papercut" at the top leads back to it.
+"New script" leads into the app with a blank page: write, drop a file there, or open one of your scripts from the list on the left.
 Most of the time you work with both side panels closed: just the page.
 
 | | |
