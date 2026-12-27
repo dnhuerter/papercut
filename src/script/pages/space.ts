@@ -11,9 +11,9 @@ const HEIGHT = "--space";
 export function spaceAbove(doc: PMNode, { pos, space }: PageStart) {
   const attrs = { class: SPACE, style: `${HEIGHT}: ${space.toFixed(1)}px` };
   const $pos = doc.resolve(pos);
-  if ($pos.parent.type.name === "table") return Decoration.widget(pos, () => emptyRow(space), { ...attrs, side: -1, ignoreSelection: true });
-  if ($pos.parentOffset === 0) return Decoration.node($pos.before(), $pos.after(), attrs, attrs);
-  return Decoration.inline(pos, pos + $pos.nodeAfter!.nodeSize, { ...attrs, nodeName: "span" }, attrs);
+  if ($pos.parent.type.name === "table") return Decoration.widget(pos, () => emptyRow(space), { space, side: -1, ignoreSelection: true });
+  if ($pos.parentOffset === 0) return Decoration.node($pos.before(), $pos.after(), attrs, { space });
+  return Decoration.inline(pos, pos + $pos.nodeAfter!.nodeSize, { ...attrs, nodeName: "span" }, { space });
 }
 
 /** In a table the space is a row without cells: rows have no place for `::before`. */
