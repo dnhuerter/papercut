@@ -11,7 +11,9 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/shell.ts`, `layout.ts`, `ui.ts` | The page's HTML, panels and their sizes, menus and messages |
 | `src/theme.ts` | The dark look (the default) and the light one; their colours are in `src/style/base.css` |
 | `src/util.ts`, `icons.ts`, `speakers.ts` | Shared helpers. Look here before writing one |
-| `src/api.ts`, `store.ts` | Requests to the server, saved state |
+| `src/api.ts`, `store.ts`, `drafts.ts` | Service requests, serialized saves and per-window browser drafts |
+| `server/state_store.py`, `recover.py` | Revision checks, backups and offline recovery |
+| `server/doctor.py` | Read-only dependency checks. See [AGENTS.md](AGENTS.md) for handoff |
 | `src/macApp.ts` | What the Mac app asks the page before it quits |
 | `src/audio/*` | Sound for clips. `output.ts` holds the one output: whoever claims it stops the others |
 | `src/script/session.ts` | The open script, the editor and the hooks `opened`, `edited`, `selected` |
@@ -57,6 +59,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/moved.py` | Finds the cached results of a recording again after its folder was moved |
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
 | `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
+| `server/levels.py`, `speech_groups.py`, `src/recordings/level.ts` | Reversible per-recording level filter and shared speech boundaries |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
 | `server/voice.py` | The AI voice: keeps every spoken line. `get_voice.sh` downloads the model |

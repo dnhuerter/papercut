@@ -130,6 +130,11 @@ Be aware of these gaps before you rely on it:
   the margin before you rely on it. The style of the words is judged by simple rules for German and English.
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
   first for 8 out of 10. It has not been tried with hours of real interviews yet.
+- **Min. level** in a recording hides quiet microphone bleed from the transcript, word and speaker counts,
+  and search. Try −34 dBFS on an isolated microphone track and check quieter speech. A higher setting hides
+  more. The filter checks short stretches of speech, so two voices speaking at once cannot be separated.
+  It works after transcription. Choose **Off** to restore the full text. The original audio, word times,
+  and existing clips stay intact. The setting is saved separately for each recording.
 - **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example
   episode. Very similar voices, people talking over each other and one-word answers are hard to tell
   apart. Without a clue to the name, a speaker stays "Speaker 1".
@@ -205,10 +210,34 @@ PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
 
 Transcripts next to a recording (`name.json` in Whisper's JSON format) are picked up automatically.
 
+## Checks and recovery
+
+Run `python3 -B server/doctor.py` from this folder. It checks the build, library format, worker imports, model files and audio tools.
+It prints one line per module and exits with code 1 on failure. Run it in a regular Mac terminal for access to Metal.
+
+The service keeps the existing `data/state.json` format. A save checks the version that the window actually opened.
+If another window saved first, the app leaves its work in place and keeps your version in `data/backups/conflict-*.json`.
+A window with a conflict cannot save over the other window. Export any edits you want to keep, then reload.
+On a connection failure, a browser with available storage keeps a draft and offers a JSON download on reopening.
+
+### Restore the whole script library
+
+Close Papercut and its service first. The backup covers scripts and editor settings. Recordings, transcripts and app configuration stay separate.
+
+```sh
+python3 -B server/recover.py                                  # list backups and script counts
+python3 -B server/recover.py data/backups/previous.json       # check only
+python3 -B server/recover.py data/backups/previous.json --apply
+```
+
+Choose the wanted JSON path in the last two commands. The tool preserves the replaced file, including damaged bytes, as
+`data/backups/before-restore-*.json`. In addition to the previous save, the app keeps 48 hourly snapshots.
+Conflict and pre-restore files stay until you remove them. Keep an independent backup of the project and source recordings.
+
 ## Development
 
 ```sh
-npm install
+npm ci
 npm run dev      # app with hot reload (start the server too)
 npm run build    # writes app/index.html
 python3 server/scripttopod.py

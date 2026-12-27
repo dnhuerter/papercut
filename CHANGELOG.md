@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Your scripts are safer**
+- Two open windows can no longer overwrite each other. If another window saved first, your version is kept in `data/backups`.
+- If the service cannot be reached, the browser keeps a draft and offers it as a download the next time.
+- `server/recover.py` lists, checks and restores backups. `server/doctor.py` checks that everything the app needs is there.
+
+**Less crosstalk in the transcript**
+- "Min. level" in a recording hides quiet speech from another microphone in the transcript, the counts and the search.
+  "Off" brings every word back. The audio and the clips in your scripts stay as they are.
+- The waveform no longer shows names and colours of speakers. They are in the transcript.
+- Fewer wrong names: German "im" and two capitalised words in a row no longer count as someone's name.
+
+**Page breaks stay still**
+- Empty paragraphs and blank lines no longer make the page breaks jump in the Mac app.
+
 **A red app icon**
 - The icon that opens the Mac app shows "pc" in white on red, to match the sister app. The logo inside the app stays as it is.
 
