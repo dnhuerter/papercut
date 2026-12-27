@@ -37,10 +37,6 @@ const start = () => `<section class="empty" id="empty" aria-label="Start" hidden
         </div>
         <div class="startPicture"><div>
           <img src="${scissors}" alt="">
-          <div class="menuWrap">
-            <button id="startOpen" aria-haspopup="menu" aria-expanded="false" hidden><span>Open script</span>${icon("up", 18)}</button>
-            <div class="menu" id="startScripts" role="menu" aria-label="Your scripts" hidden></div>
-          </div>
         </div></div>
         <input id="emptyImport" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden>
       </section>`;

@@ -14,7 +14,6 @@ export function initTree() {
     renderTree();
   });
   $("#newScript").addEventListener("click", () => newScript());
-  $("#emptyNew").addEventListener("click", () => newScript());
   $("#newFolder").addEventListener("click", newFolder);
   tree.addEventListener("click", onClick);
   tree.addEventListener("dblclick", (e) => {

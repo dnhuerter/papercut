@@ -10,7 +10,6 @@ run(async () => {
   ok("without scripts the start screen is open", await visible("#empty"));
   ok("without the top bar and the empty list of scripts", !(await visible(".top")) && !(await visible("#sidebar")));
   ok("without the buttons at the edges", !(await p.locator(".corner:visible").count()));
-  ok('without "Open script", as there is none yet', !(await visible("#startOpen")));
   ok("the picture is loaded", await p.evaluate(() => document.querySelector(".startPicture img").naturalWidth > 1000));
 
   const pick = async (selector, name) => {
@@ -33,37 +32,36 @@ run(async () => {
     [1280, 620],
   ]) {
     await p.setViewportSize({ width, height });
-    const [picture, open, last] = [await box(".startPicture"), await box("#startOpen"), await box("#emptyNew")];
+    const [picture, last] = [await box(".startPicture"), await box("#emptyNew")];
     ok(
       `${width} × ${height}: the red reaches the edges below a bar`,
       picture.y >= 32 && picture.x + picture.width >= width - 1 && picture.y + picture.height >= height - 1,
     );
-    ok(`${width} × ${height}: "Open script" is inside it`, open.x > picture.x && open.y > picture.y && open.x + open.width < width);
     ok(`${width} × ${height}: "New script" is on the screen`, last.y + last.height <= height);
   }
   await p.setViewportSize({ width: 800, height: 800 });
   ok("a narrow window has no picture", !(await visible(".startPicture img")) && (await visible("#emptyNew")));
-  const [fresh, open] = [await box("#emptyNew"), await box("#startOpen")];
-  ok("both buttons are there, side by side", fresh.y + fresh.height <= 800 && open.x > fresh.x + fresh.width && open.y + open.height <= 800);
-  await p.click("#startOpen");
-  const list = await box("#startScripts");
-  ok("its list of scripts is on the screen", list.y >= 0 && list.y + list.height <= 800);
-  await p.keyboard.press("Escape");
   await p.setViewportSize({ width: 1600, height: 1000 });
 
-  // "Open script" lists what is already here, a file comes in through the first question only
-  await pick("#startScript", "Morning.md");
+  ok("the picture has no button", !(await p.locator(".startPicture button").count()));
+  await p.click("#emptyNew");
+  await p.click("#sidebarBtn");
   await p.click("#toStart");
-  await p.click("#startOpen");
-  const listed = await p.locator("#startScripts button").allTextContents();
-  ok("the script that was open before stands first", listed.join() === "Morning,Night shift", listed.join());
-  await p.keyboard.press("Escape");
-  ok("Escape closes the list", !(await visible("#startScripts")));
-  await p.click("#startOpen");
-  await p.click("#startScripts >> text=Night shift");
-  ok("a click opens the script", !(await visible("#empty")) && (await p.textContent("#docTitle")) === "Night shift");
+  await p.click("#emptyNew");
+  const listed = await p.locator(".treeItem .name").allTextContents();
+  ok("a new script opens a blank page", (await p.textContent("#docTitle")) === "" && !(await visible("#empty")));
+  ok("beside it are the other scripts, also after closing the list", await p.locator(".treeItem >> text=Night shift").isVisible());
+  ok("an unused blank page is taken again", listed.filter((name) => name === "Untitled script").length === 1, listed.join());
+  await p.evaluate(() => {
+    const files = new DataTransfer();
+    files.items.add(new File(["Good morning."], "Morning.md", { type: "text/markdown" }));
+    window.dispatchEvent(new DragEvent("drop", { dataTransfer: files, bubbles: true, cancelable: true }));
+  });
+  await p.waitForFunction(() => document.querySelector("#docTitle").textContent === "Morning");
+  ok("a file can be dropped there", (await p.textContent(".prose")).includes("Good morning."));
+  await p.click(".treeItem >> text=Night shift");
+  ok("and another script opened from the list", (await p.textContent("#docTitle")) === "Night shift");
   await p.click("#toStart");
-  ok("then it stands first", (await p.locator("#startScripts button").first().textContent()) === "Night shift");
 
   const asked = p.waitForRequest((r) => r.url().includes("/api/pick-recordings"));
   await p.route("**/api/pick-recordings", (route) => route.fulfill({ json: { folders: [], files: [] } }));
