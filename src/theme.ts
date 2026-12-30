@@ -21,6 +21,7 @@ export function applyTheme() {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   const label = dark ? "Switch to the light look" : "Switch to the dark look";
   $("#themeBtn").dataset.label = label;
+  $("#themeBtn").title = label;
   $("#themeBtn").ariaLabel = label;
   drawOverview(); // a canvas keeps its old colours
 }

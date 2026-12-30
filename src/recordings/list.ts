@@ -10,12 +10,16 @@ type FileEntry = Listing["files"][number];
 const placeOf = (path: string) => path.split("/").slice(1, -1).slice(-2).join(" / ");
 const HEADS = `<th class="num">Duration</th><th>Transcript</th><th class="num">Modified</th>`;
 
-export function listHtml({ path, dirs, files }: Listing, projects: string[]) {
+export function listHtml({ path, dirs, files }: Listing, projects: string[], names: Record<string, string> = {}) {
   const atStart = !path;
   const groups = [
-    atStart && group("Projects", projects.map(projectRow)),
+    atStart &&
+      group(
+        "Projects",
+        projects.map((p) => projectRow(p, names[p] || baseName(p))),
+      ),
     group(
-      "Folders",
+      atStart ? "Folders" : "",
       dirs.map((d) => folderRow(d, atStart)),
     ),
     group(
@@ -32,12 +36,12 @@ export function listHtml({ path, dirs, files }: Listing, projects: string[]) {
 /** Column names only stand where the rows have these columns. */
 const group = (name: string, rows: string[], heads = `<th colspan="3"></th>`) =>
   rows.length &&
-  `<tbody><tr class="groupHead"><th scope="rowgroup">${name}<span class="groupCount">${rows.length}</span></th>${heads}</tr>${rows.join("")}</tbody>`;
+  `<tbody>${name ? `<tr class="groupHead"><th scope="rowgroup">${name}<span class="groupCount">${rows.length}</span></th>${heads}</tr>` : ""}${rows.join("")}</tbody>`;
 
 const GO = `<td class="goIn">${icon("chevron", 14)}</td>`;
 
-const projectRow = (path: string) =>
-  `<tr class="projRow" data-dir="${esc(path)}" data-name="${esc(baseName(path).toLowerCase())}"><td><div class="nm"><span class="star">★</span>${esc(baseName(path))}</div></td><td colspan="2" class="place" title="${esc(path)}">${esc(placeOf(path))}</td>${GO}</tr>`;
+const projectRow = (path: string, name: string) =>
+  `<tr class="projRow" data-dir="${esc(path)}" data-name="${esc(name.toLowerCase())}"><td><div class="nm"><span class="star">★</span><span class="projectName">${esc(name)}</span></div></td><td colspan="2" class="place" title="${esc(path)}">${esc(placeOf(path))}</td>${GO}</tr>`;
 
 const folderRow = ({ name, path }: Listing["dirs"][number], atStart: boolean) =>
   `<tr data-dir="${esc(path)}" data-name="${esc(name.toLowerCase())}"><td${atStart ? "" : ` colspan="3"`}><div class="nm">${icon("folder", 14)}${esc(baseName(name))}</div></td>${atStart ? `<td colspan="2" class="place" title="${esc(path)}">${esc(placeOf(path))}</td>` : ""}${GO}</tr>`;
@@ -64,7 +68,7 @@ export function wireFilter(body: HTMLElement) {
       rows.hidden = !left; // no heading above nothing
       matches += left;
     }
-    $("#noMatch").hidden = !!matches || !query;
+    $("#noMatch").hidden = !!matches || !query || query.trim().length >= 2;
   });
 }
 

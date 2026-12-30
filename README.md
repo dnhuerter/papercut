@@ -45,14 +45,18 @@ long before the real mix.
   imported file itself is never touched.
 
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
-  play in between. Guesses are never read, the "…" menu counts what is left out.
+  play in between. Unconfirmed lines are skipped. The speaker button lists uncertain roles and quotes missing a clip.
 - **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.
-  Space then goes on and stops, too. In the text Space stays a space. The button in the middle starts at the line
-  of the cursor.
+  Space then goes on and stops, too. In text, double-tap Space to start or stop. A single Space still types a space. Play starts at the cursor, including inside clips.
+- Select paragraphs and use the voice menu beside Play. Their voices are saved in the script and shown in the margin.
+- Pinch on the script to zoom. Comments move with the text. Enter saves a comment or reply, Shift+Enter adds a line.
+- Double-click a script or project name to rename it. A project name is local to Papercut. Its folder stays in place.
+- Script playback targets −16 LUFS for each decoded piece (up to 30 seconds for clips), with gain and sample peak limits.
+  Recordings, exports and the recording browser keep the original levels.
 
 **Recordings**
 - A recordings panel slides in on the right at half the screen (⌘J, or hover the right edge).
-- Browse any folder of audio, with the path always in view. Pin folders as projects, or open single audio files.
+- Browse any folder of audio, with the path above the list. Pin folders as projects, or open single audio files.
 - **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
 - Each recording shows an overview waveform, markers (press M) and the transcript
@@ -84,7 +88,7 @@ long before the real mix.
 - Write before, between and after clips like around any other word. Typing never overwrites a clip, and
   Backspace selects it before it deletes it.
 - Space plays the clip you are on. Select words inside a clip and press Backspace to cut them.
-- Open a cut to adjust both edges with a waveform, scrubbing and a ▶ Preview of the transition.
+- Open a cut and drag the two handles on the waveform to adjust the removed interval.
   A click anywhere else in the script, also on the words of the clip, closes it again.
 
 ## A quick tour
@@ -130,17 +134,17 @@ Be aware of these gaps before you rely on it:
 - **The AAF has only been checked by reading it back,** not yet by opening it in every DAW. Try
   it in yours with a short script first. Recordings recorded on separate devices are not
   aligned against each other.
-- **The AI voice only speaks German,** and reads foreign names as if they were German unless you write down how
-  to say them. It is a placeholder for the table read; the rough cut still leaves silence for the host.
+- **The AI voice only speaks German.** It is a placeholder for the table read; the rough cut still leaves silence for the host.
 - **Who speaks can be wrong,** above all in scripts without any label. Guesses are marked, but look through
   the margin before you rely on it. The style of the words is judged by simple rules for German and English.
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
   first for 8 out of 10. It has not been tried with hours of real interviews yet.
-- **Min. level** in a recording hides quiet microphone bleed from the transcript, word and speaker counts,
-  and search. Try −34 dBFS on an isolated microphone track and check quieter speech. A higher setting hides
-  more. The filter checks short stretches of speech, so two voices speaking at once cannot be separated.
-  It works after transcription. Choose **Off** to restore the full text. The original audio, word times,
-  and existing clips stay intact. The setting is saved separately for each recording.
+- **Microphone bleed** is checked automatically for parallel mono PCM WAV files, such as
+  `Studio_1#02.wav` and `Studio_2#02.wav`, with matching duration and sample format. Papercut looks for
+  recurring, louder copies of quiet phrases on another track. Without enough evidence it keeps the words.
+  The original transcript, audio and clips stay intact. Simultaneous voices can still be hard to separate.
+- Speaker names can come from introductions, matching lines in a script or two people greeting each other
+  by names listed in the script. Manual corrections take priority.
 - **Speaker recognition can be wrong.** It has only been tested with the synthetic voices of the example
   episode. Very similar voices, people talking over each other and one-word answers are hard to tell
   apart. Without a clue to the name, a speaker stays "Speaker 1".

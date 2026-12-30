@@ -1,8 +1,7 @@
 // Space in or on a clip plays exactly that clip, with the spoken word highlighted.
 import type { EditorView } from "@tiptap/pm/view";
 import { health } from "../../api";
-import { stopSound } from "../../audio/output";
-import { isPlaying, playParts } from "../../audio/playback";
+import { playParts } from "../../audio/playback";
 import { pauseRecording } from "../../recordings/panel";
 import { toast } from "../../ui";
 import { message } from "../../util";
@@ -13,7 +12,6 @@ import { type ClipAttrs, parts } from "./model";
 export function initPlayback() {
   // captured, because a clip keeps its own key events
   document.addEventListener("keydown", onUndo, true);
-  document.addEventListener("keydown", onSpace, true);
 }
 
 export function take(e: KeyboardEvent) {
@@ -30,28 +28,14 @@ function onUndo(e: KeyboardEvent) {
   else editor.commands.undo();
 }
 
-export const isSpace = (e: KeyboardEvent) => e.code === "Space" && !(e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing);
-
-function onSpace(e: KeyboardEvent) {
-  if (!isSpace(e)) return;
-  if (isPlaying()) {
-    take(e);
-    return stopSound();
-  }
-  const pos = clipInFocus(editor.view, e.target as HTMLElement);
-  if (pos === null) return;
-  take(e);
-  play(pos);
-}
-
 /** Position of the clip the cursor is in, or of the selected one (for example right after dropping it). */
-function clipInFocus(view: EditorView, target: HTMLElement) {
+export function clipInFocus(view: EditorView, target: HTMLElement) {
   const pill = target.closest?.(".pillLabel") && target.closest(".audioPill");
   if (pill && window.getSelection()?.isCollapsed) return view.posAtDOM(pill, 0, -1);
   return view.hasFocus() ? selectedClip(view.state) : null;
 }
 
-function play(pos: number) {
+export function playClip(pos: number) {
   if (!health) return toast("Start the Papercut service to play recordings");
   const pill = editor.view.nodeDOM(pos) as HTMLElement;
   const clip = editor.state.doc.nodeAt(pos)!.attrs as ClipAttrs;

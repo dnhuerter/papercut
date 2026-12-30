@@ -133,15 +133,13 @@ function drawHits({ g, x }: Plot, { hits, words }: OpenRecording) {
   for (const i of hits.at) g.fillRect(x(words[i][1]) - 0.75, 0, 1.5, 8);
 }
 
-function drawMarkers({ g, height, x }: Plot, { markers }: OpenRecording) {
+function drawMarkers({ g, width, x }: Plot, { markers }: OpenRecording) {
   g.fillStyle = cssVar("--accent");
   for (const m of markers) {
     const at = x(m.t);
+    if (at < 0 || at > width) continue;
     g.beginPath();
-    g.moveTo(at - 4, 0);
-    g.lineTo(at + 4, 0);
-    g.lineTo(at, 6);
+    g.arc(Math.max(5, Math.min(width - 5, at)), 9, 4, 0, Math.PI * 2);
     g.fill();
-    g.fillRect(at - 0.5, 0, 1, height);
   }
 }

@@ -18,7 +18,7 @@ function run(extensions) {
   panel.canChooseDirectories = true;
   panel.canChooseFiles = true;
   panel.allowsMultipleSelection = true;
-  panel.allowedFileTypes = $(extensions);
+  panel.allowedFileTypes = $(extensions.concat(["public.folder"]));
   panel.message = "Choose a folder or audio files";
   app.activateIgnoringOtherApps(true);
   const chosen = panel.runModal == $.NSModalResponseOK;

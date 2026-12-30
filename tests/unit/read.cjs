@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spokenText } = require("../../src/script/roles/spoken.ts");
-const { planRead, pronunciation, stepFrom } = require("../../src/script/read/plan.ts");
+const { planRead, pronunciation } = require("../../src/script/read/plan.ts");
 
 const clip = (pos) => ({ pos, clip: { source: `${pos}.wav`, start: 0, end: 1 } });
 const line = (pos, role, parts, sure = true) => ({ pos, guess: role && { role, sure, why: "" }, parts });
@@ -59,11 +59,12 @@ test("a guess is never spoken, and what is left out is counted", () => {
   assert.deepEqual([plan.guesses, plan.quotes], [[1, 40], [20]]);
 });
 
-test("starts at a line, or from the top when nothing follows", () => {
-  const { steps } = planRead([line(1, "host", ["Eins."]), line(10, "host", ["Zwei ", clip(16)]), line(30, "host", ["Drei."])], "");
+test("the assigned voice stays on its paragraph, clips retain their source", () => {
+  const voiced = { ...line(1, "host", ["Eins.", clip(6), "Zwei."]), aiVoice: "f01" };
+  const { steps } = planRead([voiced, line(20, "host", ["Drei."])], "");
   assert.deepEqual(
-    [0, 1, 5, 10, 11, 30, 31].map((pos) => stepFrom(steps, pos)),
-    [0, 0, 1, 1, 3, 3, 0],
+    steps.map((s) => s.aiVoice),
+    ["f01", undefined, "f01", undefined],
   );
 });
 

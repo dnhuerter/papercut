@@ -1,7 +1,4 @@
-/* ---------- logo, speakers ---------- */
-svg.logo { stroke: none; flex: none; }
-.logoCorner { border: 0; background: none; overflow: hidden; }
-.logoCorner svg.logo { width: 32px; height: 32px; }
+/* ---------- speakers ---------- */
 #formatToggle[aria-pressed="false"] { color: var(--ink-3); }
 
 /* speakers: the name itself carries the colour (deepened or lightened for legibility), no swatches */

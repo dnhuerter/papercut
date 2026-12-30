@@ -11,6 +11,8 @@ import re
 from collections import Counter, defaultdict
 from typing import Iterator, NamedTuple
 
+import dialogue
+
 Turn = tuple[str, str]  # speaker, what they say until someone else speaks
 
 ENOUGH = 2  # points for a name
@@ -39,7 +41,7 @@ NOT_NAMES = set(
     "German English American British French Deutscher Deutsche Österreicher Schweizer Radio "
     # parts of file names
     "Interview Interviews Take Track Mix Final Raw Audio Recording Recordings Aufnahme Aufnahmen Episode Folge Teil Part Podcast Ton O-Ton "
-    "Voxpop".lower().split()
+    "Voxpop Regie Musik Music Atmo Schnitt SFX Jingle Intro Outro Titel Werbung Gast Guest Cue".lower().split()
 )
 
 
@@ -60,14 +62,17 @@ class Vote(NamedTuple):
 
 def suggest(turns: list[Turn], clues: Clues) -> dict[str, tuple[str, str]]:
     """{speaker: (name, why)} for everyone with enough votes. No two speakers get the same name."""
-    speakers = list(dict.fromkeys(speaker for speaker, _ in turns))
-    host = find_host(turns)
+    lines = [(name or clean(label).title(), text) for label, name, text in roles(clues.script) if name or not HOST_ROLE.match(label)]
+    cast = [(name, text) for name, text in lines if name]
+    speakers = list(dict.fromkeys(speaker for speaker, _ in turns if speaker))
+    host = find_host(turns) if len(host_names(clues.script)) < 2 else None
     votes = [*introductions(turns), *addresses(turns), *file_votes(speakers, host, clues.tags), *script_votes(host, clues.script)]
-    known = names_in_file(clues.file) | names_in_tags(clues.tags) | names_in_script(clues.script)
+    votes.extend(Vote(s, name, 3, why) for s, name, why in dialogue.matches(turns, cast))
+    known = names_in_file(clues.file) | names_in_tags(clues.tags) | {name for name, _ in cast}
     known |= {v.name for v in votes if v.points and " " in v.name}
     found = most_votes(votes, known)
     role = host_role(clues.script)
-    if host and role and host not in found:
+    if host and role and host not in found and not any(v.speaker == host for v in votes):
         found[host] = (role, f"asks the questions, “{role}” in the script")
     return found
 
@@ -77,10 +82,17 @@ def most_votes(votes: list[Vote], known: set[str]) -> dict[str, tuple[str, str]]
     why: dict[tuple[str, str], str] = {}
     for v in votes:
         full = full_name(v.name, known)
+        if not v.speaker or (v.points < ENOUGH and not full):
+            continue
         points[v.speaker, full or v.name] += v.points + (KNOWN if full else 0)
         why.setdefault((v.speaker, full or v.name), v.why)
+    # Do not settle conflicting names or equally strong claims by the order they were heard.
+    candidates = Counter(s for s, n in points if points[s, n] >= ENOUGH)
+    claims = Counter((n, points[s, n]) for s, n in points)
     found: dict[str, tuple[str, str]] = {}
     for speaker, name in sorted(points, key=lambda k: -points[k]):
+        if candidates[speaker] != 1 or claims[name, points[speaker, name]] != 1:
+            continue
         taken = name in (n for n, _ in found.values())
         if points[speaker, name] >= ENOUGH and speaker not in found and not taken:
             found[speaker] = (name, why[speaker, name])
@@ -88,9 +100,10 @@ def most_votes(votes: list[Vote], known: set[str]) -> dict[str, tuple[str, str]]
 
 
 def full_name(name: str, known: set[str]) -> str | None:
-    """The longest known name that is this one, or starts with this first name."""
+    """Only expand a first name when there is a unique match."""
     fits = [k for k in known if k == name or k.split()[0] == name]
-    return max(fits, key=lambda k: (len(k), k), default=None)
+    longer = [k for k in fits if k != name]
+    return longer[0] if len(longer) == 1 else name if name in fits else None
 
 
 def clean(name: str | None) -> str:
@@ -143,6 +156,8 @@ def find_host(turns: list[Turn]) -> str | None:
     """Who asks the questions: at least two, and at least twice as many as anyone else."""
     asked = Counter()
     for speaker, text in turns:
+        if not speaker:
+            continue
         asked[speaker] += text.count("?")
     (host, most), (_, second) = [*asked.most_common(2), ("", 0), ("", 0)][:2]
     return host if len(asked) > 1 and most >= 2 and most >= 2 * second else None
@@ -177,7 +192,17 @@ def file_votes(speakers: list[str], host: str | None, tags: dict[str, str]) -> I
 # ---------- the script ----------
 def roles(script: str) -> Iterator[tuple[str, str, str]]:
     """Label, name in brackets and text of every "HOST (MAYA): …" line."""
-    for label, name, text in SCRIPT_ROLE.findall(script):
+    lines = SCRIPT_ROLE.findall(script)
+    aliases = defaultdict(set)
+    for label, name, text in lines:
+        if len(label) == 1 and not name:
+            for who, _, _ in own_names(text):
+                aliases[label].add(who)
+    for label, name, text in lines:
+        if len(label) == 1 and not name:
+            if len(aliases[label]) != 1:
+                continue
+            name = next(iter(aliases[label]))
         yield label, clean(name).title(), text
 
 
@@ -190,8 +215,8 @@ def script_votes(host: str | None, script: str) -> Iterator[Vote]:
             yield Vote(host, found, 2, f"asks the questions, “{label}” in the script")
 
 
-def names_in_script(script: str) -> set[str]:
-    return {name or clean(label).title() for label, name, _ in roles(script) if name or not HOST_ROLE.match(label)} - {""}
+def host_names(script: str) -> set[str]:
+    return {name for label, name, _ in roles(script) if name and HOST_ROLE.match(label)}
 
 
 def host_role(script: str) -> str | None:

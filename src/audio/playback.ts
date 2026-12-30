@@ -1,4 +1,5 @@
 // Plays passages of recordings without gaps, and spoken lines between them, and reports where it is.
+import { playbackGain } from "./loudness";
 import { audioContext, claimOutput, hasOutput, type Sound, stopSound } from "./output";
 import { type AudioWindow, loadWindow } from "./window";
 
@@ -87,7 +88,9 @@ class Playback implements Sound {
     if (first) this.startedAt = this.context.currentTime + LEAD_IN;
     const node = this.context.createBufferSource();
     node.buffer = buffer;
-    node.connect(this.context.destination);
+    const gain = this.context.createGain();
+    gain.gain.value = playbackGain(buffer, piece.start - offset, piece.end === Infinity ? buffer.duration : piece.end - piece.start);
+    node.connect(gain).connect(this.context.destination);
     node.onended = () => this.nodes.delete(node);
     this.nodes.add(node);
     const length = (piece.end === Infinity ? offset + buffer.duration : piece.end) - piece.start;

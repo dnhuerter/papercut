@@ -12,6 +12,8 @@
 .role.guess.quiet { opacity: 0.45; }
 .role:hover, .role:focus-within, .role:hover button, .role:focus-within button { opacity: 1; }
 .role button:hover { color: var(--ink); }
-/* how many guesses are left to check */
-#rolesOpen { position: absolute; top: -6px; right: -6px; min-width: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--paper); font: var(--regular) 11px/17px var(--sans); }
-#rolesOpen:empty { display: none; }
+#rolesMenu { width: min(310px, 100vw - 72px); max-height: min(420px, 65vh); overflow-y: auto; overscroll-behavior: contain; }
+#rolesMenu button[data-pos] { display: block; border-top: 1px solid var(--line-2); border-radius: 0; line-height: 1.4; }
+#rolesMenu small { display: block; margin-bottom: 3px; color: var(--ink-2); font: var(--regular) 11px/1.4 var(--sans); }
+#rolesMenu span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+#rolesBtn[aria-expanded="true"]::after { display: none; }

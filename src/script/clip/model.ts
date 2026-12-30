@@ -23,8 +23,6 @@ export interface Edge {
 }
 
 const SHORTEST = 0.02; // seconds a part keeps when its edge is moved
-const TRANSITION = 0.85; // seconds heard on each side of a cut
-const EDGE_PREVIEW = 1.5;
 
 export const parts = (clip: ClipAttrs): Part[] => clip.segments || [{ start: clip.start, end: clip.end }];
 
@@ -90,13 +88,4 @@ function without(part: Part, hole: Part): Part[] {
     { start: part.start, end: hole.start },
     { start: hole.end, end: part.end },
   ].filter((p) => p.end - p.start > 0.001);
-}
-
-/** What to play to judge an edge: the first or last moments, or the transition across a cut. */
-export function previewParts(clip: ClipAttrs, { side, cut }: Edge): Part[] {
-  const kept = parts(clip);
-  const opening = (p: Part, seconds: number) => ({ start: p.start, end: Math.min(p.end, p.start + seconds) });
-  const ending = (p: Part, seconds: number) => ({ start: Math.max(p.start, p.end - seconds), end: p.end });
-  if (cut !== null) return [ending(kept[cut], TRANSITION), opening(kept[cut + 1], TRANSITION)];
-  return [side === "start" ? opening(kept[0], EDGE_PREVIEW) : ending(kept.at(-1)!, EDGE_PREVIEW)];
 }

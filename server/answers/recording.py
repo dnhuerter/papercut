@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import audio
 import jobs
-import levels
 import places
 import speakers
 import transcripts
@@ -23,7 +22,6 @@ def get_recording(q: dict) -> dict:
         "job": jobs.running(str(p)),
         "duration": audio.duration(p),
         "transcript": speakers.load(p, unfiltered=q.get("allWords") == "1"),
-        "minimumDb": levels.minimum(p),
         "markers": read_json(places.markers_file(p), []),
     }
 
@@ -67,14 +65,3 @@ def post_speakers(q: dict) -> dict:
 def put_speakers(q: dict) -> dict:
     speakers.rename(recording_param(q), str(q["from"]), str(q["to"]))
     return {"ok": True}
-
-
-def put_level(q: dict) -> dict:
-    p = recording_param(q)
-    if "minimumDb" not in q:
-        raise Refused("Missing minimum level")
-    try:
-        levels.choose(p, q["minimumDb"])
-    except ValueError as error:
-        raise Refused(str(error)) from error
-    return get_recording(q)

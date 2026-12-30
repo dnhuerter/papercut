@@ -11,7 +11,7 @@ import { addMarker } from "./markers";
 import { drawOverview } from "./overview";
 import { initAudio, play, seek, togglePlay } from "./player";
 import { openRecording } from "./recording";
-import { openSearch } from "./search";
+
 import { initSelection, insertSelection } from "./selection";
 import { showAll, zoomBy } from "./wave";
 
@@ -37,7 +37,7 @@ export function initSources() {
   $("#srcClose").onclick = () => toggleSources(false);
   $("#srcFull").onclick = toggleFull;
   $("#recordingsBtn").onclick = () => toggleSources();
-  $("#searchRecBtn").onclick = searchTranscripts;
+
   $("#addRecBtn").onclick = importRecordings;
   initCrumbs();
   initResizer($("#srcResize"));
@@ -90,7 +90,7 @@ function applySize() {
 function showContent() {
   const { recording, folder } = view();
   if (!health) showServiceHelp();
-  else if (open || document.getElementById("tSearch")) return;
+  else if (open || document.getElementById("srcFilter")) return;
   else if (recording) openRecording(recording);
   else openFolder(folder);
 }
@@ -99,11 +99,6 @@ function showServiceHelp() {
   $("#srcCrumbs").innerHTML = `<span class="label">Recordings</span>`;
   $("#srcBody").innerHTML = `<div class="srcEmpty"><h3>Start the Papercut service</h3>
     <p>Recordings are read straight from your folders. Double-click <b>Start Papercut.command</b> in the app's folder. The app then opens at 127.0.0.1:8790 with recordings available.</p></div>`;
-}
-
-function searchTranscripts() {
-  if (health) openSearch();
-  toggleSources(true);
 }
 
 async function importRecordings() {

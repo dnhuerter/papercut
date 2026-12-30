@@ -1,10 +1,9 @@
-// The cut panel under a clip: waveform, moving an edge by dragging while listening, and the preview.
+// The cut panel under a clip: waveform, moving an edge by dragging while listening.
 import { stopSound } from "../../audio/output";
-import { isPlaying, playParts } from "../../audio/playback";
 import type { Word } from "../../audio/recordings";
 import { Scrubber } from "../../audio/scrubber";
 import { $, message } from "../../util";
-import { type ClipAttrs, type Edge, edgeTime, hasCut, moveEdge, previewParts } from "./model";
+import { type ClipAttrs, type Edge, edgeTime, hasCut, moveEdge } from "./model";
 import { lengthOf, visibleRange, Waveform } from "./waveform";
 
 /** What the panel needs from its clip. */
@@ -17,18 +16,16 @@ export interface ClipHost {
 }
 
 const HTML = `<span class="cutInside"><span class="cutBody">
-<span class="innerEdges" hidden><button type="button" data-inner="end" aria-label="Adjust end before cut" title="Click to edit · drag to scrub">◂ End before cut</button><button type="button" data-inner="start" aria-label="Adjust start after cut" title="Click to edit · drag to scrub">Start after cut ▸</button></span>
+<span class="cutWave">
 <canvas width="800" height="100" aria-label="Audio waveform"></canvas>
-<span class="cutTools"><button type="button" class="cutPreview" aria-label="Preview this boundary">▶ Preview</button></span>
+<span class="innerEdges" hidden><button type="button" data-inner="end" aria-label="Start of removed audio"></button><button type="button" data-inner="start" aria-label="End of removed audio"></button></span>
+</span>
 <span class="cutStatus" role="status"></span>
 </span></span>`;
 
 const PIXELS_PER_SECOND = 100; // dragging a handle
 const SCRUB_SECONDS = 0.24;
 const UNFOLD = 220; // milliseconds
-const HINT = "Drag to scrub · Preview to listen";
-const CUT_HINT = "Set both sides of the cut · Preview to hear the transition";
-
 export class CutPanel {
   readonly element = document.createElement("span");
   private readonly canvas: HTMLCanvasElement;
@@ -43,9 +40,17 @@ export class CutPanel {
     this.waveform = new Waveform(this.canvas);
     this.canvas.addEventListener("pointerdown", (e) => this.drag(e, this.edge, true));
     for (const button of this.element.querySelectorAll<HTMLElement>("[data-inner]")) {
-      this.onEdge(button, () => ({ side: button.dataset.inner as Edge["side"], cut: this.edge.cut }));
+      const edge = () => ({ side: button.dataset.inner as Edge["side"], cut: this.edge.cut });
+      button.addEventListener("pointerdown", (e) => this.drag(e, edge(), true));
+      button.addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const { clip, words } = this.host;
+        const t = edgeTime(clip, edge()) + (e.key === "ArrowLeft" ? -0.01 : 0.01);
+        this.host.commit(moveEdge(clip, edge(), t, lengthOf(clip), words));
+        this.refresh();
+      });
     }
-    $(".cutPreview", this.element).addEventListener("click", () => this.preview());
   }
 
   get isOpen() {
@@ -92,8 +97,7 @@ export class CutPanel {
     this.edge = edge;
     this.host.dom.classList.add("open");
     $(".innerEdges", this.element).hidden = edge.cut === null;
-    for (const b of this.element.querySelectorAll<HTMLElement>("[data-inner]")) b.classList.toggle("on", b.dataset.inner === edge.side);
-    this.status(edge.cut === null ? HINT : CUT_HINT);
+    this.status("");
     this.refresh();
   }
 
@@ -114,7 +118,10 @@ export class CutPanel {
     const wasOpen = this.isOpen;
     const original = host.clip;
     const origin = edgeTime(original, edge);
-    const toTime = onWaveform ? this.waveformTime(original, edge) : (x: number) => origin + (x - down.clientX) / PIXELS_PER_SECOND;
+    const { from, to } = visibleRange(original, edge);
+    const perSecond = onWaveform ? this.canvas.getBoundingClientRect().width / (to - from) : PIXELS_PER_SECOND;
+    const toTime = (x: number) => origin + (x - down.clientX) / perSecond;
+    this.waveform.fixed = onWaveform ? { from, to } : null;
     let draft: ClipAttrs | null = null;
     this.dragging = true;
     this.show(edge);
@@ -128,6 +135,7 @@ export class CutPanel {
       gesture.abort();
       scrubber.stop();
       this.dragging = false;
+      this.waveform.fixed = null;
       host.showDraft(null);
       if (commit && draft) host.commit(draft);
       if (!wasOpen && (draft || !commit)) this.close();
@@ -144,33 +152,6 @@ export class CutPanel {
     target.addEventListener("pointermove", move, { signal });
     target.addEventListener("pointerup", () => finish(true), { signal });
     target.addEventListener("pointercancel", () => finish(false), { signal });
-  }
-
-  /** From a mouse position on the waveform to seconds, as it looked when the drag began. */
-  private waveformTime(clip: ClipAttrs, edge: Edge) {
-    const { from, to } = visibleRange(clip, edge);
-    const { left, width } = this.canvas.getBoundingClientRect();
-    return (x: number) => from + ((x - left) / width) * (to - from);
-  }
-
-  // ---------- preview ----------
-  private preview() {
-    if (isPlaying()) return stopSound();
-    const button = $(".cutPreview", this.element);
-    const { clip } = this.host;
-    const { side, cut } = this.edge;
-    button.textContent = "■ Stop";
-    this.status(cut !== null ? "Hearing the transition across the cut" : `Hearing the ${side} you keep`);
-    playParts(
-      { source: clip.source, parts: previewParts(clip, this.edge) },
-      {
-        onStop: () => {
-          button.textContent = "▶ Preview";
-          this.status(cut === null ? HINT : CUT_HINT);
-        },
-        onError: (e) => this.status(message(e)),
-      },
-    );
   }
 }
 

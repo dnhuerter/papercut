@@ -7,6 +7,9 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 
 | Place | Job |
 | --- | --- |
+| `src/rename.ts` | Plain-text rename for scripts and project display names |
+| `src/audio/loudness.ts` | Bounded playback gain for decoded script audio and scrubbing |
+| `src/script/pages/cards.ts` | Position comment threads beside their anchors after layout and zoom |
 | `src/main.ts` | Starts everything, nothing else |
 | `src/shell.ts`, `layout.ts`, `ui.ts` | The page's HTML, panels and their sizes, menus and messages |
 | `src/theme.ts` | The dark look (the default) and the light one; their colours are in `src/style/base.css` |
@@ -50,7 +53,8 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/roles/guessed.ts`, `spoken.ts` | The recognised lines, once per version of the script; what of a host line is said |
 | `src/script/read/plan.ts` | Every rule for what the table read plays and leaves out, as pure functions |
 | `src/script/read/read.ts`, `place.ts`, `bar.ts` | Plays the plan; marks where it is and where it starts; play, stop and the menu |
-| `src/script/read/start.ts` | Clicks in the margin and Space: when Space plays the script and when it does not |
+| `src/script/roles/review.ts` | Flagged passages and missing clips in the speaker menu |
+| `src/script/read/start.ts`, `space.ts` | Clicks in the margin and Space: when Space plays the script and when it does not |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/trail.ts` | Every rule for the path at the top of the panel, as pure functions |
 | `src/recordings/zoom.ts` | Every rule for zooming and moving the waveform, as pure functions. It behaves like AV Mapper |
@@ -64,9 +68,9 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
 | `server/moved.py` | Finds the cached results of a recording again after its folder was moved |
 | `server/places.py`, `src/script/movedClips.ts` | Where recordings were: markers, corrected names and clips follow a moved folder |
-| `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
+| `server/speakers.py`, `speaker_names.py`, `dialogue.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
 | `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
-| `server/levels.py`, `speech_groups.py`, `src/recordings/level.ts` | Reversible per-recording level filter and shared speech boundaries |
+| `server/levels.py`, `tracks.py`, `speech_groups.py` | Compare microphone envelopes and group speech for transcript and speaker analysis |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
 | `server/originals.py` | The Word files that scripts were imported from |

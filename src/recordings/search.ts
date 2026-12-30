@@ -1,47 +1,25 @@
 // Search every transcribed recording in a folder and below, while typing: first where the words were said,
 // below that the passages that are similar in meaning.
-import { api, health, type SearchResult } from "../api";
-import { icon } from "../icons";
-import { $, baseName, esc, hms, message } from "../util";
-import { audio, go, setOpen, view } from "./context";
-import { showCrumbs } from "./crumbs";
+import { api, type SearchResult } from "../api";
+import { $, esc, hms, message } from "../util";
+import { go } from "./context";
 import { exactLabel, shown, similarLabel, unsaid } from "./hits";
 import { meaningSearch } from "./meaning";
-import { leaveQueue } from "./queue";
 
 const TYPING_PAUSE = 120; // the exact hits are there at once
 const THINKING_PAUSE = 250; // the language model takes longer, so it is not asked for every letter
 const SHORTEST = 2; // letters
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function openSearch() {
-  const folder = view().folder || health!.roots[0];
-  view().recording = null;
-  setOpen(null);
-  leaveQueue();
-  audio.pause();
-  showCrumbs(folder, "Search");
-  $("#srcBody").innerHTML = page(folder);
-  const field = $<HTMLInputElement>("#tSearch");
+export function wireSearch(folder: string) {
+  const field = $<HTMLInputElement>("#srcFilter");
   const answer = answers(folder);
   $("#tHits").onclick = (e) => {
     const hit = (e.target as HTMLElement).closest<HTMLElement>(".tHit");
     if (hit) go.recording(hit.dataset.path!, hit.dataset.time ? Number(hit.dataset.time) : undefined);
   };
   field.addEventListener("input", () => answer(field.value.trim()));
-  answer("");
-  setTimeout(() => field.focus(), 280); // after the panel has slid in
 }
-
-const page = (folder: string) => `
-    <div class="listHead">
-      <h2>Search transcripts</h2>
-      <div class="label">Spoken words in ${esc(baseName(folder))} and its subfolders</div>
-    </div>
-    <div class="searchRow">
-      <label class="search listSearch">${icon("search", 16)}<input id="tSearch" type="search" placeholder="A word, a sentence or a thought…" aria-label="Search transcripts"></label>
-    </div>
-    <div class="tHits" id="tHits"><div id="exactHits"></div><div id="similarHits"></div></div>`;
 
 // ---------- answers ----------
 /** Answers what is in the field. Answers can arrive out of order; only the newest question counts. */
@@ -62,13 +40,6 @@ function answers(folder: string) {
   /** Until the answer is there, the passages of the question before stay, dimmed, so that nothing jumps. */
   const think = () => showSimilar(similar.querySelector(".tHit") ? similar.innerHTML : status("Looking for similar passages…"), true);
 
-  /** Without a question: every transcript in this folder, to jump straight in. */
-  const list = async (current: () => boolean) => {
-    const html = await allTranscripts(folder);
-    if (!current()) return;
-    exact.innerHTML = html;
-    showSimilar("");
-  };
   const find = async (query: string, current: () => boolean) => {
     const found = await api.search(folder, query);
     if (!current()) return;
@@ -82,11 +53,16 @@ function answers(folder: string) {
 
   return async (query: string) => {
     const mine = ++latest;
-    const current = () => mine === latest;
-    if (query) await wait(TYPING_PAUSE);
+    const current = () => mine === latest && exact.isConnected;
+    if (query.length < SHORTEST) {
+      exact.innerHTML = "";
+      showSimilar("");
+      return;
+    }
+    await wait(TYPING_PAUSE);
     if (!current()) return;
     try {
-      await (query.length < SHORTEST ? list(current) : find(query, current));
+      await find(query, current);
     } catch (e) {
       if (current()) showSimilar(`<p class="hint">${esc(message(e))}</p>`);
     }
@@ -98,15 +74,6 @@ function showExact(place: HTMLElement, found: SearchResult, all = false) {
   const button = hits.length < found.hits.length ? `<button class="pill small" id="allExact">Show all ${found.hits.length}</button>` : "";
   place.innerHTML = found.hits.length ? `${status(exactLabel(found))}${rowsOf(hits)}${button}` : "";
   if (button) $("#allExact").onclick = () => showExact(place, found, true);
-}
-
-async function allTranscripts(folder: string) {
-  const { items } = await api.transcripts(folder);
-  const rows = items.map(
-    (t) =>
-      `<button class="tHit tFile" data-path="${esc(t.path)}"><span class="tName">${esc(t.folder && `${t.folder} / `)}</span><span class="tText">${esc(t.name)}</span></button>`,
-  );
-  return `${status(`${items.length} transcribed recordings`)}${rows.join("")}`;
 }
 
 const status = (text: string) => `<p class="label tCount" role="status">${esc(text)}</p>`;

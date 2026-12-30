@@ -33,7 +33,7 @@ function unfinished() {
 }
 
 /** Number of speakers or how far recognising them is. */
-export function showSpeakers(recognising = false) {
+function showSpeakers(recognising = false) {
   const { speakers, file } = open!;
   const error = failed.get(file.path);
   let fact = "";
@@ -78,15 +78,15 @@ function giveUp(file: Recording, error: string) {
 
 /** Reads the speakers again, for the panel and for every clip of this recording. */
 async function refresh(file: Recording) {
-  const { transcript, minimumDb } = await api.recording(file.path);
-  if (!transcript || minimumDb !== file.minimumDb) return;
-  // A level change must never remove words or speakers from existing clips.
+  const { transcript } = await api.recording(file.path);
+  if (!transcript) return;
+  // Existing clips keep access to all words, even where we detected bleed.
   const source = transcript.hidden ? (await api.clipRecording(file.path)).transcript : transcript;
   if (source) {
     setRecordingWords(file.path, source.words);
     setClipSpeakers(file.path, source.words);
   }
-  if (open?.file !== file || minimumDb !== file.minimumDb) return;
+  if (open?.file !== file) return;
   const changed = transcript.words.some((w, i) => w[3] !== open!.words[i]?.[3]);
   file.transcript = transcript;
   if (changed) redraw(transcript.words);

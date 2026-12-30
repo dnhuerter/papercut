@@ -6,7 +6,7 @@
 .titleRow .pill { margin-top: 4px; flex: none; }
 .titleRow .pill.on, .listTools .pill.on { border-color: var(--accent); color: var(--accent); }
 .folderFacts { display: flex; flex-wrap: wrap; gap: 6px 20px; min-height: 12px; margin-top: 10px; line-height: 1.4; }
-.startHint { margin: 8px 0 0; max-width: 46ch; font-size: 14px; color: var(--ink-2); }
+.listHead .titleRow:has(#openBtn) { justify-content:flex-end; }
 .listTools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .listTools #linkBtn { margin-left: auto; }
 .listHead .listSearch { margin-top: 14px; }
@@ -62,3 +62,8 @@
 .tag.q.err { border-color: var(--alert); background: var(--alert); color: var(--surface); }
 .tHit.tFile { grid-template-columns: 1fr; }
 .tFile .tName:empty { display: none; }
+#trail { display:flex; flex:1; min-width:0; align-items:center; position:relative; }
+#folderPath { margin-top: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+#trail .crumbMenu { top:100%; }
+#tHits:not(:has(.tCount, .hint)) { display:none; }
+.projectName[contenteditable], .treeItem .name[contenteditable] { cursor:text; user-select:text; outline:1px solid var(--ink-3); }

@@ -24,6 +24,7 @@ func menus() -> NSMenu {
             ("Quit Papercut", #selector(NSApplication.terminate(_:)), "q"),
         ]),
         submenu("File", [
+            ("Import Script…", #selector(Host.importScript), "o"),
             ("Print…", #selector(Host.printScript), "p"),
             ("Close", #selector(NSWindow.performClose(_:)), "w"),
         ]),

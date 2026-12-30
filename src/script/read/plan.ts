@@ -7,10 +7,11 @@ import { spokenText } from "../roles/spoken";
 /** A paragraph: its text and clips in order; `pos` is their place in the script. */
 export interface PlannedLine {
   pos: number;
+  aiVoice?: string;
   guess: Guess | null;
   parts: (string | { pos: number; clip: ClipAttrs })[];
 }
-export type Step = { pos: number; line: number; text: string } | { pos: number; line: number; clip: ClipAttrs };
+export type Step = { pos: number; line: number; aiVoice?: string; text: string } | { pos: number; line: number; clip: ClipAttrs };
 export interface Plan {
   steps: Step[];
   guesses: number[]; // places of the lines left out because nobody confirmed who speaks
@@ -26,25 +27,18 @@ export function planRead(lines: PlannedLine[], say: string): Plan {
   };
 }
 
-function stepsOf({ pos, guess, parts }: PlannedLine, pronounce: (text: string) => string): Step[] {
+function stepsOf({ pos, guess, parts, aiVoice }: PlannedLine, pronounce: (text: string) => string): Step[] {
   const isSpoken = guess?.sure && guess.role === "host";
   return parts.flatMap((part): Step[] => {
     if (isClip(part)) return [{ ...part, line: pos }];
     const text = isSpoken ? spokenText(part) : "";
-    return hasWords(text) ? [{ pos, line: pos, text: pronounce(text) }] : [];
+    return hasWords(text) ? [{ pos, line: pos, ...(aiVoice ? { aiVoice } : {}), text: pronounce(text) }] : [];
   });
 }
 
 type Part = PlannedLine["parts"][number];
 const isClip = (part: Part): part is Exclude<Part, string> => typeof part !== "string";
 const hasWords = (text: string) => /[\p{L}\d]/u.test(text);
-
-/** Number of the first step in or after a line; the first of all when nothing follows. */
-export const stepFrom = (steps: Step[], line: number) =>
-  Math.max(
-    0,
-    steps.findIndex((step) => step.line >= line),
-  );
 
 /** Replaces words by how they are said, from lines like "Signal and Noise = Signal änd Neus". */
 export function pronunciation(say: string) {

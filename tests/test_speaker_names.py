@@ -70,6 +70,30 @@ INTERVIEW = [
 
 
 class FileAndScript(unittest.TestCase):
+    def test_letter_labels_need_unambiguous_introductions(self):
+        script = "A: Ich bin Anna.\nB: Und ich bin Ben."
+        turns = [("1", "Hallo Ben"), ("2", "Hi Anna")]
+        self.assertEqual(names(turns, script=script), {"1": "Anna", "2": "Ben"})
+        self.assertEqual(names(turns, script=script + "\nB: Ich bin Max."), {})
+
+    def test_mutual_greetings_match_the_other_person_in_the_script(self):
+        script = "HOST (ANNA LANG): Willkommen.\nHOST (BEN): Hallo."
+        self.assertEqual(names([("A", "Hallo, Ben!"), ("B", "Hi Anna.")], script=script), {"A": "Anna Lang", "B": "Ben"})
+        self.assertEqual(names([("A", "Hallo Ben"), ("B", "Hi Ella")], script=script), {})
+        self.assertEqual(names([("A", "Hallo Ben"), ("B", "Hi Anna")]), {})
+
+    def test_ambiguous_first_name_and_multiple_hosts(self):
+        script = "HOST (ANNA LANG): Test\nHOST (ANNA BERG): Test\nHOST (BEN): Test"
+        self.assertEqual(names([("A", "Hallo Ben? Was?"), ("B", "Hi Anna!")], script=script), {})
+
+    def test_a_distinctive_script_line_belongs_to_one_voice_only(self):
+        text = "Wir fahren heute zusammen mit dem Zug nach Berlin."
+        script = f"HOST (ANNA): {text}\nHOST (BEN): Willkommen."
+        self.assertEqual(names([("A", text.lower())], script=script), {"A": "Anna"})
+        self.assertEqual(names([("A", text)], script=script + f"\nHOST (BEN): {text}"), {})
+        self.assertEqual(names([("A", "Mein Name ist Ben. " + text)], script=script), {})
+        self.assertEqual(names([("A", text), ("B", text)], script=script), {})
+
     def test_someone_addressed_by_a_name_from_the_file_name(self):
         self.assertEqual(names(INTERVIEW, file="Interview_Jonas_Reed"), {"B": "Jonas Reed"})
 

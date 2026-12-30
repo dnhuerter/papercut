@@ -4,6 +4,7 @@ import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { $, esc, scaleOf } from "../../util";
+import { VOICES } from "../read/voices";
 import { ROLES, setRole } from "./correct";
 import { onFound } from "./found";
 import type { Guess } from "./guess";
@@ -58,7 +59,6 @@ class Margin {
     const place = placer();
     const html = lines.map((line, i) => label(line, lines[i - 1], place(topInPage(this.view, line.pos)))).join("");
     if (this.layer.innerHTML !== html) this.layer.innerHTML = html;
-    $("#rolesOpen").textContent = String(lines.filter((l) => !l.guess.sure).length || "");
   }
 
   private lines() {
@@ -89,13 +89,14 @@ export function topInPage(view: EditorView, line: number) {
 }
 
 /** Sure: one name, a click takes the next role. A guess: a click on it confirms it, one on the other role corrects it. */
-function label({ pos, guess }: Shown, before: Shown | undefined, top: number) {
+function label({ pos, guess, aiVoice }: Shown, before: Shown | undefined, top: number) {
   const { role, sure, why } = guess;
   const next = ROLES[(ROLES.indexOf(role) + 1) % ROLES.length];
-  const again = before?.guess.role === role && before.guess.sure === sure;
+  const voice = aiVoice && Object.hasOwn(VOICES, aiVoice) ? VOICES[aiVoice as keyof typeof VOICES] : null;
+  const again = !voice && !before?.aiVoice && before?.guess.role === role && before.guess.sure === sure;
   const kind = `role ${role}${sure ? "" : " guess"}${again || (sure && role === "cue") ? " quiet" : ""}`;
   const buttons = sure
-    ? button(next, NAMES[role], `${why}. Click for “${NAMES[next]}”`)
+    ? button(next, voice ?? NAMES[role], `${why}. Click for “${NAMES[next]}”`)
     : button(role, `${NAMES[role]}?`, `${why}. Click if this is right`) +
       button(role === "host" ? "quote" : "host", NAMES[role === "host" ? "quote" : "host"], "Click if this is right");
   return `<div class="${kind}" data-pos="${pos}" style="top:${Math.round(top)}px">${buttons}</div>`;

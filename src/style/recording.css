@@ -1,10 +1,9 @@
 /* recording view */
 .recHead { display: flex; align-items: center; justify-content: space-between; gap: 4px 18px; padding: 16px 24px 12px; flex-wrap: wrap; }
 .recHead h2 { font: var(--heavy) 28px/1.1 var(--sans); letter-spacing: -0.025em; margin: 0; flex: 1 0 100%; overflow-wrap: anywhere; }
-.minLevel { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
-.minLevel select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px; cursor: pointer; }
-.minLevel select:disabled { opacity: 0.6; cursor: progress; }
-.recSearch { flex: 0 1 280px; min-width: 200px; position: relative; }
+#markBtn {margin-left:auto;order:1;}
+.recHead .label:first-of-type {flex:1;}
+.recSearch { order:2; flex: 1 0 100%; min-width: 200px; position: relative; }
 .recSearch input { margin-right: 46px; }
 .hitCount { position: absolute; right: 10px; font-size: 12px; }
 .overview { position: relative; margin: 0 24px; height: 84px; border-radius: 8px; background: var(--fill); cursor: pointer; flex: none; overflow: hidden; }
@@ -23,6 +22,7 @@
 
 .transcriptWrap { flex: 1; min-height: 0; position: relative; display: flex; }
 .transcript { flex: 1; overflow-y: auto; padding: 18px 24px 50vh; outline: 0; }
+body:not(.srcFull,.atStart) .transcript { margin-right:calc(-1 * var(--rail)); padding-right:calc(24px + var(--rail)); }
 .srcFull .transcript { padding-left: max(24px, calc((100% - 760px) / 2)); padding-right: max(24px, calc((100% - 760px) / 2)); }
 .para { margin-bottom: 18px; }
 .paraHead { font-size: 12.5px; margin-bottom: 5px; color: var(--ink-3); }

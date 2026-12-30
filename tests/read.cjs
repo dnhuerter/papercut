@@ -12,13 +12,6 @@ run(async () => {
   const now = () => p.locator("#readNow").textContent();
   const playing = () => p.locator('#readPlay[aria-label="Stop"]').count();
   const until = (text) => p.waitForFunction((t) => document.querySelector("#readNow").textContent === t, text);
-  /** What the menu beside the play button says is left out. */
-  const left = async () => {
-    await p.click("#readMore");
-    const text = await p.locator("#readLeft").textContent();
-    await p.keyboard.press("Escape");
-    return text;
-  };
   const text = () => p.evaluate(() => window.__stp.editor.getText());
   const beside = async (words, side = "left") => {
     const line = await p.locator(".prose p, .prose h2", { hasText: words }).first().boundingBox();
@@ -29,7 +22,7 @@ run(async () => {
   const cursorIn = (words) =>
     p.evaluate((w) => {
       const { editor } = window.__stp;
-      editor.state.doc.descendants((n, pos) => void (n.isText && n.text.includes(w) && editor.commands.setTextSelection(pos + 1)));
+      editor.state.doc.descendants((n, pos) => void (n.isText && n.text.includes(w) && editor.commands.setTextSelection(pos)));
     }, words);
 
   const asked = [];
@@ -71,12 +64,15 @@ run(async () => {
     asked.every((a) => a.voice === "m22"),
   );
   ok("nothing stays marked", (await p.locator(".reading, .playing").count()) === 0);
-  ok("a quote without a clip is counted", (await left()) === "1 quote without a clip", await left());
+  await p.click("#rolesBtn");
+  ok("a missing clip has its own excerpt", (await p.textContent("#rolesMenu [data-pos]")).includes("Missing clipO-Ton Mira"));
+  await p.keyboard.press("Escape");
 
   // 2. the voice, and how it says names
   await p.click("#readMore");
-  await p.selectOption("#readVoice", "f01");
-  await p.fill("#readWords", "Signal and Noise = Signal änd Neus");
+  ok("only the two voice choices", (await p.locator("#readMenu button").count()) === 2 && !(await p.locator("#readMenu select, #readLeft").count()));
+  await p.click('#readMenu [data-voice-id="f01"]');
+  ok("no pronunciation box", !(await p.locator("#readWords").count()));
   await p.keyboard.press("Escape");
   asked.length = 0;
   await cursorIn("Signal and");
@@ -88,11 +84,7 @@ run(async () => {
     return `${backgroundColor} ${boxShadow}`;
   });
   ok("the line that plays gets no box", look === "rgba(0, 0, 0, 0) none", look);
-  ok(
-    "says a name as written down, with the chosen voice",
-    asked[0].text === "Signal änd Neus." && asked[0].voice === "f01",
-    JSON.stringify(asked[0]),
-  );
+  ok("uses the chosen voice", asked[0].text === "Signal and Noise." && asked[0].voice === "f01", JSON.stringify(asked[0]));
 
   // 3. stopping, going on, editing
   await until("Clip · Gong.wav");
@@ -102,7 +94,10 @@ run(async () => {
   await heard();
   await p.click("#readPlay");
   await until("Clip · Gong.wav");
-  ok("goes on where it stopped", !(await heard()).some((h) => h.startsWith("AI voice")));
+  ok(
+    "returns to the cursor",
+    (await heard()).some((h) => h.startsWith("AI voice")),
+  );
   await p.evaluate(() => window.__stp.editor.commands.insertContentAt(0, "<p>MOD: Neu.</p>"));
   await until("AI voice");
   ok("an edit while it plays does not shift the mark", (await p.locator(".reading").textContent()) === "MOD: Gute Nacht.");
@@ -112,15 +107,15 @@ run(async () => {
   await p.evaluate(() =>
     window.__stp.editor.commands.setContent("<p>MOD: Guten Abend.</p><p>Well, honestly, I mean, I was just, you know, really scared.</p>"),
   );
-  ok("a guess is counted", (await left()) === "1 guess", await left());
+
   await cursorIn("MOD");
   asked.length = 0;
   await p.click("#readPlay");
   await until("AI voice");
   await until("Stopped");
   ok("and not spoken", asked.length === 1 && asked[0].text === "Guten Abend.", JSON.stringify(asked));
-  await p.click("#readMore");
-  await p.click("#readLeft");
+  await p.click("#rolesBtn");
+  await p.click("#rolesMenu [data-pos]");
   ok("a click goes to it", await p.evaluate(() => window.__stp.editor.state.selection.$from.parent.textContent.startsWith("Well")));
   await p.keyboard.press("Control+j");
   await p.click("#readMore");
@@ -158,6 +153,7 @@ run(async () => {
 
   // 6. leaving
   await p.evaluate(() => window.__stp.editor.commands.setContent(`<p>MOD: ${"Guten Abend. ".repeat(40)}</p>`));
+  await cursorIn("Guten Abend");
   await p.click("#readPlay");
   await until("AI voice");
   await p.click("#newScript");
@@ -195,9 +191,11 @@ run(async () => {
   await p.locator(".prose p", { hasText: "Bis morgen" }).click();
   await p.waitForSelector("#readMark", { state: "hidden" });
   ok("a click into the text takes the mark away", true);
-  await p.keyboard.press("End");
+  await p.keyboard.press(process.platform === "darwin" ? "Meta+ArrowRight" : "End");
   await p.keyboard.press("Space");
   ok("there Space is a space again", (await text()) === `${before} ` && !(await playing()));
+  await p.keyboard.press("ArrowUp");
+  await cursorIn("Bis morgen");
   await p.click("#readPlay");
   await until("AI voice");
   ok("the button starts at the line of the cursor", (await p.locator(".reading").textContent()) === "MOD: Bis morgen. ");
@@ -254,5 +252,45 @@ run(async () => {
   await p.waitForTimeout(200);
   ok("after a click in the recordings Space leaves the script alone", !(await playing()));
   await p.keyboard.press("Control+j");
+  // 9. A quick pair plays from the cursor. Neither pair leaves a space.
+  await p.evaluate(() => {
+    const { editor } = window.__stp;
+    editor.commands.setContent("<p>MOD: Guten Abend.</p><p>MOD: Gute Nacht.</p>");
+    editor.commands.setTextSelection(12);
+    editor.view.focus();
+  });
+  const doc = () => p.evaluate(() => JSON.stringify(window.__stp.editor.getJSON()));
+  const saved = await doc();
+  const pair = async () => {
+    await p.keyboard.press("Space");
+    await p.keyboard.press("Space");
+  };
+  asked.length = 0;
+  await pair();
+  await until("AI voice");
+  ok("double Space starts at the word", asked[0]?.text === "Abend.", JSON.stringify(asked));
+  await pair();
+  await until("Stopped");
+  ok(
+    "double Space stops without typing or shifting the cursor",
+    !(await playing()) && (await doc()) === saved && (await p.evaluate(() => window.__stp.editor.state.selection.from === 12)),
+  );
+  await p.evaluate(() => window.__stp.editor.commands.setTextSelection({ from: 6, to: 15 }));
+  await pair();
+  await until("AI voice");
+  await pair();
+  await until("Stopped");
+  ok("double Space preserves the selected passage", (await doc()) === saved);
+  await p.evaluate(() => window.__stp.editor.commands.setTextSelection(12));
+  await p.keyboard.type("X Y Z");
+  ok("ordinary spaces between words work", (await text()).includes("X Y Z") && !(await playing()));
+  await p.evaluate((html) => window.__stp.editor.commands.setContent(html), `<p>${gong}</p><p>MOD: Gute Nacht.</p>`);
+  await p.locator(".pillLabel").first().click();
+  await pair();
+  await until("Clip · Gong.wav");
+  await until("AI voice");
+  ok("double Space on a clip continues into the script", !!(await playing()));
+  await pair();
+  await until("Stopped");
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

@@ -20,6 +20,6 @@
   transition: background 0.13s, color 0.13s;
 }
 .iconBtn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
-.iconBtn.on { background: var(--ink); color: var(--surface); }
+
 .iconBtn.txt { font: var(--regular) 15px var(--sans); }
 .iconBtn.txt b { font-weight: 700; }

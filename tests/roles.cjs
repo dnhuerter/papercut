@@ -57,11 +57,20 @@ run(async () => {
 
   await write("<p>MOD: Good evening.</p><p>Well, honestly, I mean, I was just, you know, really scared.</p><p>Another line.</p>");
   await expect("guesses have a question mark", "Host", "Quote?", "Host?");
+  ok("no red count", !(await p.locator("#rolesOpen").count()));
+  await p.click("#rolesBtn");
   ok(
-    "the number of guesses is on the button",
-    (await p.locator("#rolesBtn").textContent()).trim() === "2",
-    await p.locator("#rolesBtn").textContent(),
+    "all uncertain lines in script order",
+    (await p.locator("#rolesMenu [data-pos] span").allTextContents()).join().endsWith("scared.,Another line."),
   );
+  await p.locator("#rolesMenu [data-pos]").last().click();
+  await settle();
+  ok("selects the exact passage", await p.evaluate(() => window.getSelection().toString() === "Another line."));
+  await p.click("#readMore");
+  await p.click('[data-voice-id="m22"]');
+  await expect("assign the flagged line directly", "Host", "Quote?", "Male voice");
+  await p.keyboard.press("ControlOrMeta+z");
+  await expect("undo the assignment", "Host", "Quote?", "Host?");
   await click(1);
   await click(2, 1);
   await expect("one click confirms, one click on the other role corrects", "Host", "Quote", "Quote");

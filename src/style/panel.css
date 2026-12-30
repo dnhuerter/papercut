@@ -36,7 +36,7 @@ button.crumb:hover, .crumb[aria-expanded="true"] { background: var(--hover); col
 .srcEmpty p { font-size: 15px; color: var(--ink-2); margin: 0 0 18px; }
 
 /* hover zone at the right window edge */
-.edgeZone { position: fixed; right: 0; top: var(--top); bottom: 0; width: 8px; z-index: 40; }
+.edgeZone { position: fixed; right: 14px; top: var(--top); bottom: 140px; width: 8px; z-index: 40; }
 body.srcOpen .edgeZone { display: none; }
 .edgeZone::before { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
 .edgeZone::before { right: 0; background: linear-gradient(to left, var(--hover), transparent); }

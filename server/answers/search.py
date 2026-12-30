@@ -14,19 +14,19 @@ def get_transcripts(q: dict) -> dict:
 
 
 def get_search(q: dict) -> dict:
-    return transcripts.search_transcripts(folder_param(q), q.get("q", ""))
+    return transcripts.search_transcripts(None if q.get("path") == "*" else folder_param(q), q.get("q", ""))
 
 
 def post_meaning(q: dict) -> dict:
     """Gets a folder ready for the search by meaning. No job: it is ready."""
-    folder = folder_param(q)
+    folder = None if q.get("path") == "*" else folder_param(q)
     if not meaning_model.available():
         raise Refused(meaning_model.NO_MODEL, 409)
     return {"job": meaning.start(folder)}
 
 
 def get_meaning(q: dict) -> dict:
-    return meaning.search(folder_param(q), q.get("q", ""))
+    return meaning.search(None if q.get("path") == "*" else folder_param(q), q.get("q", ""))
 
 
 def post_quotes(q: dict) -> dict:
