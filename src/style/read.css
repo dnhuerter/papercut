@@ -1,4 +1,4 @@
-/* ---------- table read: play and stop in the middle below the page, and the line that is spoken ---------- */
+/* ---------- table read: play and stop in the middle below the page ---------- */
 .workspace { position: relative; }
 /* equal columns at both sides keep the button in the middle */
 .readBar {
@@ -21,6 +21,5 @@
 .readStart svg { fill: currentColor; }
 #readHint { color: var(--ink-3); pointer-events: none; }
 .page:has(#readHint:not([hidden])) { cursor: pointer; }
-.reading { background: var(--used); box-shadow: 0 0 0 4px var(--used); border-radius: 2px; }
-.reading, .audioPill { scroll-margin: 120px; } /* not behind the bar */
+.reading, .audioPill { scroll-margin: 120px; } /* the line that plays has no look of its own, it only stays clear of the bar */
 body:has(.readBar:not([hidden])) .toast { bottom: 80px; }

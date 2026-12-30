@@ -79,7 +79,7 @@ export function putBeside(element: HTMLElement, view: EditorView, line: number |
   if (line !== null) element.style.top = `${Math.round(topInPage(view, line))}px`;
 }
 
-/** The mark in the margin where Space starts. While it plays, the line itself is marked. */
+/** The mark in the margin where Space starts. It is hidden while the script plays. */
 class StartMark {
   private frame = 0;
   private resized = new ResizeObserver(() => this.update());
@@ -102,7 +102,7 @@ class StartMark {
   }
 }
 
-/** Marks the line of a step, brings it into view, and returns its element. */
+/** Notes the line of a step, brings it into view, and returns its element. */
 export function goToPlace(view: EditorView, now: number) {
   change(view, { now });
   const element = view.nodeDOM(placeOf(view, now)!);

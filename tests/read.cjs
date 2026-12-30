@@ -83,6 +83,11 @@ run(async () => {
   await p.click("#readPlay");
   await until("AI voice");
   ok("starts at the line of the cursor", (await p.locator(".reading").textContent()) === "MOD: Signal and Noise.");
+  const look = await p.locator(".reading").evaluate((line) => {
+    const { backgroundColor, boxShadow } = getComputedStyle(line);
+    return `${backgroundColor} ${boxShadow}`;
+  });
+  ok("the line that plays gets no box", look === "rgba(0, 0, 0, 0) none", look);
   ok(
     "says a name as written down, with the chosen voice",
     asked[0].text === "Signal änd Neus." && asked[0].voice === "f01",
