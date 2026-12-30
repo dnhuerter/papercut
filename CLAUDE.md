@@ -63,12 +63,12 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/answers/*`, `params.py` | One short function per request, the work is in the other modules; checks of paths in a request |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
 | `server/moved.py` | Finds the cached results of a recording again after its folder was moved |
-| `server/originals.py` | The Word files that scripts were imported from |
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
 | `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
 | `server/levels.py`, `speech_groups.py`, `src/recordings/level.ts` | Reversible per-recording level filter and shared speech boundaries |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
+| `server/originals.py` | The Word files that scripts were imported from |
 | `server/voice.py` | The AI voice: keeps every spoken line. `get_voice.sh` downloads the model |
 | `server/helper.py` | A process with a model that stays for the next request: search by meaning, voice |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the language model |
