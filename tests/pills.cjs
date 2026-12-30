@@ -237,6 +237,15 @@ run(async () => {
   const box = await pill.boundingBox();
   await p.mouse.click(box.x + box.width / 2, box.y + 2);
   ok("a click on the clip beside its words closes the panel", !(await isOpen(pill)));
+  const isSelected = () => pill.evaluate((e) => e.classList.contains("ProseMirror-selectednode"));
+  ok("and selects the clip", await isSelected());
+  await words.nth(2).click();
+  const seek = [await pill.getAttribute("data-seek-start"), await words.nth(2).getAttribute("data-start")];
+  ok("a click on a word of the selected clip puts the cursor there", seek[0] === seek[1] && !(await isSelected()), seek.join());
+  await p.mouse.click(box.x + box.width / 2, box.y + 2);
+  await selectWords(words, 1, 2);
+  const chosen = await p.evaluate(() => String(getSelection()).trim());
+  ok("words of the selected clip can be selected", chosen === "hum of", chosen);
   await p.mouse.click(...(await paragraph(0)));
 
   // 5. click a word, Space plays from there

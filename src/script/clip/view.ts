@@ -1,10 +1,11 @@
 // A clip in the script ("pill"): its words, the two handles and the cut panel, put together as one node view.
 import { closeHistory } from "@tiptap/pm/history";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { TextSelection } from "@tiptap/pm/state";
 import type { EditorView, NodeView } from "@tiptap/pm/view";
 import { onRecordingLoaded, type Word, wordsNear } from "../../audio/recordings";
 import { speakerColor } from "../../speakers";
-import { selectBeyondClip } from "./around";
+import { selectBeyondClip, selectedClip } from "./around";
 import { dragClip } from "./drag";
 import { insideKeys } from "./inside";
 import { bare, clipSpeaker, renderLabel } from "./label";
@@ -141,11 +142,20 @@ export class ClipView implements NodeView, ClipHost {
   /** Pressing selected words drags them out, pressing beside the text drags the clip, anything else selects. */
   private onPointerDown(e: PointerEvent) {
     if (e.button !== 0 || (e.target as HTMLElement).closest("button, .cutPanel")) return;
+    const onWords = isOnWords(this.label, e.clientX, e.clientY);
+    if (onWords) this.unselect();
     if (this.dragWords(e)) return;
-    if (isOnWords(this.label, e.clientX, e.clientY)) return selectBeyondClip(this);
+    if (onWords) return selectBeyondClip(this);
     e.preventDefault();
     e.stopPropagation();
     dragClip(this.editor, { pos: this.pos, clip: this.saved, rest: null, whole: true }, e);
+  }
+
+  /** A clip selected as a whole looks to the browser as if all its words were selected. */
+  private unselect() {
+    const { state } = this.editor;
+    if (selectedClip(state) !== this.pos) return;
+    this.editor.dispatch(state.tr.setSelection(TextSelection.create(state.doc, this.pos + 1)));
   }
 
   private dragWords(e: PointerEvent) {

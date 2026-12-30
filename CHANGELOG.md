@@ -7,6 +7,7 @@
 
 **The cut view closes when you click elsewhere**
 - A click anywhere in the script closes the waveform under a clip, now also a click on the words of the same clip.
+- A click on a word of a selected clip puts the cursor there, and its words can be selected with the mouse.
 
 **A new Word document that looks like the imported one**
 - The export of a script from Word is a new document that takes over everything from the imported file, apart from what you
