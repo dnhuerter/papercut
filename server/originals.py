@@ -1,4 +1,4 @@
-"""The Word files that scripts were imported from. The export writes only what changed back into them.
+"""Copies of the Word files that scripts were imported from. The export makes a new document from them.
 
 They stay when a script is deleted: a backup can bring it back, and then it needs its file."""
 

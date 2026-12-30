@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-**Back into the same Word file**
-- A script that was imported from Word is exported into its original file. Only paragraphs that you changed are written,
-  and in those only the words. Styles, footnotes, tracked changes, sections, headers and page settings stay.
+**A new Word document that looks like the imported one**
+- The export of a script from Word is a new document that takes over everything from the imported file, apart from what you
+  changed: styles, footnotes, tracked changes, sections, headers and page settings.
+- The imported file itself is never touched, and the new one gets another name if both would have the same.
 - New paragraphs, list entries and table rows take over the look of the ones around them.
-- Without a change you get the same file back.
-- This works for files imported from now on, with the Papercut service running. The files are kept in `data/originals`.
+- Without a change the new document is an exact copy.
+- This works for files imported from now on, with the Papercut service running. Copies of the files are kept in `data/originals`.
 - Text that you change in the list of footnotes at the end is added as a new paragraph, the footnote itself stays.
 
 **Your scripts are safer**

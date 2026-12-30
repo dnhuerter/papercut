@@ -1,4 +1,4 @@
-// A script that was imported from Word goes back into that file. Only what changed is written, everything else stays:
+// A new document from the Word file a script was imported from. Only what changed is written, everything else is taken over:
 // also what the app does not show, such as footnotes, tracked changes, sections and the settings of the page.
 import type { Schema } from "@tiptap/pm/model";
 import JSZip from "jszip";

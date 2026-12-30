@@ -59,7 +59,7 @@ run(async () => {
     const buffer = fs.readFileSync(await file.path());
     if (process.env.KEEP) fs.writeFileSync(`${process.env.KEEP}/original-${Date.now()}.docx`, buffer);
     const zip = await JSZip.loadAsync(buffer);
-    return { buffer, part: async (path) => (await zip.file(path)?.async("string")) ?? "" };
+    return { name: file.suggestedFilename(), buffer, part: async (path) => (await zip.file(path)?.async("string")) ?? "" };
   };
   /** The blocks of the document, as the browser writes them. */
   const blocks = (xml) =>
@@ -216,6 +216,11 @@ run(async () => {
       (await written.part("word/comments.xml")).includes("Which one?"),
     found.now[2],
   );
+
+  ok("the new document has the name of the script", written.name === "The Old Harbour.docx", written.name);
+  await p.fill("#docTitle", "Script");
+  const { name } = await exportWord();
+  ok("and never the one of the imported file", name === "Script (Papercut).docx", name);
 
   // 7. and back: the changed file can be imported and edited again
   const html = () => p.evaluate(() => window.__stp.editor.getText());

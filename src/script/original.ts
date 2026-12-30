@@ -1,4 +1,5 @@
-// The Word file a script was imported from. The service keeps it, the script only has its key.
+// The Word file a script was imported from. The service keeps a copy, the script only has its key. The file itself is
+// never written to.
 import { api, health } from "../api";
 
 export interface Original {
@@ -17,6 +18,13 @@ export async function loadOriginal({ key, name }: Original): Promise<File> {
   const answer = await fetch(api.originalUrl(key));
   if (!answer.ok) throw new Error("The original Word file is missing");
   return new File([await answer.arrayBuffer()], name);
+}
+
+/** The export is always a new document. It gets another name than the imported file, so that saving next to it doesn't replace that. */
+export function exportName(title: string, original: Original | undefined) {
+  const plain = (name: string) => name.normalize("NFC").toLowerCase();
+  const name = `${title}.docx`;
+  return original && plain(original.name) === plain(name) ? `${title} (Papercut).docx` : name;
 }
 
 function asBase64(file: File) {
