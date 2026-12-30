@@ -16,6 +16,7 @@ const NOTE = '<w:r><w:footnoteReference w:id="2"/></w:r>';
 const FIELD = `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> DATE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${text("Monday")}<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
 const TRACKED = `<w:ins w:id="90" w:author="A" w:date="2026-01-01T00:00:00Z">${text("added")}</w:ins><w:del w:id="91" w:author="A" w:date="2026-01-01T00:00:00Z"><w:r><w:delText>gone</w:delText></w:r></w:del>`;
 const SECTION = '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:cols w:num="2"/></w:sectPr>';
+const APART = par(`${text("Page one")}<w:r><w:br w:type="page"/></w:r>${text("Page two")}`);
 const BODY = [
   par(text("The Harbour"), '<w:pStyle w:val="Titel"/>'),
   par(text("Part one"), '<w:pStyle w:val="berschrift1"/>'),
@@ -26,6 +27,7 @@ const BODY = [
   entry("first"),
   entry("second"),
   `<w:tbl><w:tblPr><w:tblStyle w:val="Fancy"/><w:tblCaption w:val="Plan"/></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>${row("Time", "Text")}${row("00:10", "Music fades in")}${row("00:20", "")}</w:tbl>`,
+  APART,
   par(text("The end of the show.")),
 ].join("");
 const PARTS = {
@@ -143,6 +145,15 @@ run(async () => {
   ok(
     "the page setup of a removed paragraph stays",
     !found.now.some((s) => s.includes("Last line")) && found.now.some((s) => s.includes('<w:cols w:num="2"/>')),
+  );
+
+  await edit("Page two", "Page three");
+  found = await changes(await exportWord());
+  const pages = found.added.filter((s) => s.includes(">Page "));
+  ok(
+    "a paragraph with a page break in it becomes two when one half is changed",
+    pages.length === 2 && pages[1].includes("<w:pageBreakBefore/>") && pages[1].includes("three"),
+    pages.join(),
   );
 
   // 5. a table

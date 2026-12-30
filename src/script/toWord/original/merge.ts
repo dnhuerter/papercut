@@ -21,13 +21,13 @@ export class Merge {
   into(box: Element, before: Block[], script: Unit[]) {
     const now = withoutEnd(script, before);
     const old = align(before, now).map((i) => before[i] as Block | undefined);
-    const shared = sharedElements(before);
+    const apart = takenApart(before, now, old);
     const kept = new Set<Block>();
     let last: Element | null = null;
     for (const [i, unit] of now.entries()) {
       const block = old[i];
       const models = this.modelsFor(unit, i, before, now, old);
-      if (block && this.stays(block, unit, shared) && this.keep(block, unit, models[0])) {
+      if (block && this.stays(block, unit, apart) && this.keep(block, unit, models[0])) {
         kept.add(block);
         if (block.elements.length) last = outermost(block.elements[0], box) ?? last;
         continue;
@@ -48,11 +48,11 @@ export class Merge {
   }
 
   /** Clips are always written, so that they are marked as such. */
-  private stays(block: Block, unit: Unit, shared: Set<Element>) {
+  private stays(block: Block, unit: Unit, apart: Set<Element>) {
     if (unit.isClip || block.isClip) return false;
     if (!block.elements.length) return block.key === unit.key; // the import lists footnotes below the text, in the file they have a part of their own
     if ((block.node.type === "table") !== (unit.node.type === "table")) return false;
-    return block.elements.length === 1 && !shared.has(block.elements[0]);
+    return block.elements.length === 1 && !apart.has(block.elements[0]);
   }
 
   /** False if the block has to be written anew. */
@@ -110,10 +110,12 @@ function withoutEnd(units: Unit[], before: Block[]) {
 
 const firstLook = ({ node }: Unit) => lookOf(node.content?.[0] ?? {});
 
-/** Paragraphs that the import has taken apart. */
-function sharedElements(blocks: Block[]) {
+/** Paragraphs that are several blocks in the script, if one of these has changed. They cannot be changed in place. */
+function takenApart(before: Block[], now: Unit[], old: (Block | undefined)[]) {
+  const same = new Set(old.filter((block, i) => block?.key === now[i].key && !hasComments(now[i].node)));
   const seen = new Set<Element>();
-  return new Set(blocks.flatMap((b) => b.elements).filter((el) => seen.has(el) || !seen.add(el)));
+  const several = new Set(before.flatMap((b) => b.elements).filter((el) => seen.has(el) || !seen.add(el)));
+  return new Set(before.filter((block) => !same.has(block)).flatMap((block) => block.elements.filter((el) => several.has(el))));
 }
 
 /** The block that holds this one, for text in a box. */

@@ -1,4 +1,5 @@
-// Which paragraph of the script was which one in the Word file. Pure functions.
+// Which paragraph of the script was which one in the Word file, and what in it is different. Pure functions.
+import type { Token } from "./units";
 
 export interface Line {
   key: string; // the same for lines without a change
@@ -65,4 +66,16 @@ function likeness(a: string[], b: string[]) {
     left.set(word, count - 1);
   }
   return (2 * shared) / (a.length + b.length);
+}
+
+export const equal = (a: Token, b: Token) => a.ch === b.ch && a.look === b.look;
+
+/** The part of the old text that is not in the new one: from where they differ to where they are the same again. */
+export function difference(old: Token[], now: Token[]): [number, number] {
+  const most = Math.min(old.length, now.length);
+  let start = 0;
+  while (start < most && equal(old[start], now[start])) start++;
+  let end = 0;
+  while (end < most - start && equal(old[old.length - 1 - end], now[now.length - 1 - end])) end++;
+  return [start, old.length - end];
 }

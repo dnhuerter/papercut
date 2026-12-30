@@ -5,6 +5,7 @@ import { Blocks, type Place } from "../blocks";
 import { type Context, inline } from "../inline";
 import { listIndent } from "../styles";
 import type { Node } from "../xml";
+import { difference, equal } from "./align";
 import type { Block } from "./baseline";
 import type { Package } from "./package";
 import { borrow, changeLooks, settingsIn } from "./settings";
@@ -139,14 +140,3 @@ function ofEmpty(paragraph: Element) {
 }
 
 const isSame = (a: Token[], b: Token[]) => a.length === b.length && a.every((token, i) => equal(token, b[i]));
-const equal = (a: Token, b: Token) => a.ch === b.ch && a.look === b.look;
-
-/** The part of the old text that is not in the new one: from where they differ to where they are the same again. */
-export function difference(old: Token[], now: Token[]): [number, number] {
-  const most = Math.min(old.length, now.length);
-  let start = 0;
-  while (start < most && equal(old[start], now[start])) start++;
-  let end = 0;
-  while (end < most - start && equal(old[old.length - 1 - end], now[now.length - 1 - end])) end++;
-  return [start, old.length - end];
-}
