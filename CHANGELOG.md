@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**No grey box while the script plays**
+- The line that is playing no longer gets a grey background. In a clip the word that is playing is still highlighted.
+
 **The cut view closes when you click elsewhere**
 - A click anywhere in the script closes the waveform under a clip, now also a click on the words of the same clip.
 
