@@ -3,6 +3,7 @@ import { health } from "../api";
 import { closeMenus, toast, toggleMenu } from "../ui";
 import { $, message } from "../util";
 import { importFile } from "./import";
+import { exportName, keepOriginal, loadOriginal } from "./original";
 import { exportRoughCut } from "./roughcut";
 import { active, editor, newScript, UNTITLED } from "./session";
 import { toWord } from "./toWord/export";
@@ -27,8 +28,9 @@ async function importFiles(files: File[]) {
   for (const f of files) {
     try {
       const { title, html, running } = await importFile(f);
-      newScript(title, html, active()?.folderId ?? null, running);
-      toast(`Imported “${title}”`);
+      const original = await keepOriginal(f).catch(() => null); // the script itself is there, so it goes on
+      newScript(title, html, active()?.folderId ?? null, { ...(running && { running }), ...(original && { original }) });
+      toast(original === null ? `Imported “${title}”, but its Word file could not be kept for the export` : `Imported “${title}”`);
     } catch (e) {
       toast(message(e));
     }
@@ -71,7 +73,9 @@ async function exportScript(kind: string) {
     else toast("Start the Papercut service to export audio");
   } else if (kind === "docx") {
     try {
-      download(`${name}.docx`, await toWord(s, s.title === UNTITLED ? "" : s.title, editor.getJSON(), editor.schema));
+      const original = s.original && (await loadOriginal(s.original).catch((e) => toast(`${message(e)}, so the document is written anew`)));
+      const title = s.title === UNTITLED ? "" : s.title;
+      download(exportName(name, s.original), await toWord(s, title, editor.getJSON(), editor.schema, original || undefined));
     } catch (e) {
       toast(`The Word document could not be written: ${message(e)}`);
       throw e; // for the console: it is a mistake in the app

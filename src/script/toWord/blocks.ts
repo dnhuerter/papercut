@@ -6,7 +6,7 @@ import { table } from "./tables";
 import { el, type Node, twipsOfPoints, val } from "./xml";
 
 /** Where a block stands. */
-interface Place {
+export interface Place {
   style?: string;
   left: number; // twips
   list?: { id: number; level: number };
@@ -26,7 +26,7 @@ const START: Place = { left: 0 };
 const ALIGN: Record<string, string> = { center: "center", right: "right", justify: "both" };
 
 /** A thin empty line below tables and between clips. Without it Word makes one table of two, and one block of two clips. */
-const GAP = el("p", {}, el("pPr", {}, el("spacing", { before: 0, after: 0, line: 120, lineRule: "exact" })));
+export const GAP = el("p", {}, el("pPr", {}, el("spacing", { before: 0, after: 0, line: 120, lineRule: "exact" })));
 const joins = (above: Node, below: Node) => above.type === "table" || (hasClipAt(above, -1) && hasClipAt(below, 0));
 const hasClipAt = ({ type, content = [] }: Node, end: 0 | -1) => type === "paragraph" && "clip" in pieces(content).at(end)!;
 

@@ -247,6 +247,6 @@ run(async () => {
   );
   const [file] = await Promise.all([p.waitForEvent("download"), p.click("#exportBtn").then(() => p.click('[data-export="docx"]'))]);
   const exported = await (await JSZip.loadAsync(fs.readFileSync(await file.path()))).file("word/document.xml").async("string");
-  ok("page breaks in the export for Word", exported.split("<w:pageBreakBefore/>").length === 3);
+  ok("page breaks in the export for Word", exported.match(/<w:pageBreakBefore\/>|<w:br w:type="page"\/>/g).length === 2);
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

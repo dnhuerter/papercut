@@ -9,17 +9,28 @@ export class Comments {
   private started = new Set<string>();
   readonly used: Comment[];
 
-  constructor(doc: Node, comments: Comment[]) {
+  /** `first` is the number of the first one: a file can have some already. */
+  constructor(
+    doc: Node,
+    comments: Comment[],
+    private first = 0,
+  ) {
     for (const node of walk(doc)) for (const id of idsOf(node)) this.open.set(id, (this.open.get(id) ?? 0) + 1);
     this.used = comments.filter((c) => c.body && this.open.has(c.id));
   }
 
-  /** Puts the marks of the comments around a piece of text. A comment goes from its first piece to its last. */
   around(node: Node, xml: string) {
+    const { before, after } = this.marks(node);
+    return before + xml + after;
+  }
+
+  /** What stands before and after a piece of text. A comment goes from its first piece to its last. */
+  marks(node: Node) {
     let [before, after] = ["", ""];
     for (const key of idsOf(node)) {
-      const id = this.used.findIndex((c) => c.id === key);
-      if (id < 0) continue;
+      const index = this.used.findIndex((c) => c.id === key);
+      if (index < 0) continue;
+      const id = this.first + index;
       if (!this.started.has(key)) before += el("commentRangeStart", { id });
       this.started.add(key);
       const left = this.open.get(key)! - 1;
@@ -27,12 +38,13 @@ export class Comments {
       if (!left)
         after += el("commentRangeEnd", { id }) + el("r", {}, el("rPr", {}, val("rStyle", "CommentReference")), el("commentReference", { id }));
     }
-    return before + xml + after;
+    return { before, after };
   }
 
   get xml() {
     return this.used
-      .map(({ body, created }, id) => {
+      .map(({ body, created }, index) => {
+        const id = this.first + index;
         const lines = body.split("\n");
         const paragraphs = lines.map((line, i) => {
           const last = i === lines.length - 1 ? { "w14:paraId": paragraphId(id) } : {}; // stands for the comment in `states`
@@ -45,7 +57,7 @@ export class Comments {
 
   /** Which ones are resolved. */
   get states() {
-    return this.used.map((c, id) => `<w15:commentEx w15:paraId="${paragraphId(id)}" w15:done="${c.resolved ? 1 : 0}"/>`).join("");
+    return this.used.map((c, i) => `<w15:commentEx w15:paraId="${paragraphId(this.first + i)}" w15:done="${c.resolved ? 1 : 0}"/>`).join("");
   }
 }
 

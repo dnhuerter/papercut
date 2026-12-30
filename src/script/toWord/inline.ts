@@ -12,9 +12,10 @@ export interface Context {
   font: Font;
   links: Links;
   pictures: Map<string, Picture>;
-  comments: Comments;
+  comments: Pick<Comments, "around" | "marks">;
   clipWord: string;
   describe: (clip: Node) => ClipText;
+  look?: (node: Node) => string | undefined; // the settings of a piece of text, if they are known already
 }
 
 const FIELDS: Record<string, string> = { [PAGE]: "PAGE", [PAGES]: "NUMPAGES" };
@@ -26,7 +27,7 @@ export const inline = (content: Node[], context: Context, inHeading = false) =>
   content.map((node) => context.comments.around(node, piece(node, context, inHeading))).join("");
 
 function piece(node: Node, context: Context, inHeading: boolean) {
-  const settings = textSettings(node, context.font, inHeading);
+  const settings = context.look?.(node) ?? textSettings(node, context.font, inHeading);
   switch (node.type) {
     case "text":
       return linked(node, runs(node.text!, settings), context);

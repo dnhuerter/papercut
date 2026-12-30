@@ -146,6 +146,9 @@ export const api = {
   transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),
   pickRecordings: () => send<{ folders: string[]; files: string[] }>("POST", "/api/pick-recordings", {}),
   unlist: (path: string) => send("POST", "/api/unlist", { path }),
+  /** The Word file of a script, in base64. The key leads back to it. */
+  keepOriginal: (data: string) => send<{ key: string }>("POST", "/api/original", { data }),
+  originalUrl: (key: string) => `/api/original?${new URLSearchParams({ key })}`,
   loadState: () => get<{ revision: string; state: unknown }>("/api/state", { versioned: "1" }),
   saveState: (state: unknown, revision: string, draft: string) => saveLibrary(state, revision, draft),
 };

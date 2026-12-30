@@ -36,6 +36,12 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/toWord/blocks.ts`, `tables.ts`, `inline.ts`, `looks.ts` | Paragraphs and lists; tables; what stands in a line; fonts and colours |
 | `src/script/toWord/edges.ts`, `comments.ts`, `styles.ts` | Headers and footers; comments; the styles and numbering of the document |
 | `src/script/toWord/xml.ts`, `parts.ts` | Writes elements; the files, links and pictures inside the Word file |
+| `src/script/word/origins.ts` | Where every block of the script stood in its Word file |
+| `src/script/original.ts` | Keeps the Word file a script was imported from, through the service |
+| `src/script/toWord/original/export.ts`, `baseline.ts` | Exports into that file; what it looked like before, read again for every export |
+| `src/script/toWord/original/units.ts`, `align.ts` | The script as a row of paragraphs, which of them was which one, and what changed, as pure functions |
+| `src/script/toWord/original/merge.ts`, `tables.ts`, `writer.ts` | Goes through text and cells; rows of tables; writes one paragraph |
+| `src/script/toWord/original/strand.ts`, `settings.ts`, `package.ts` | The text of a paragraph letter by letter; its settings; styles, lists, comments, links and pictures of the file |
 | `src/script/table.ts`, `picture.ts`, `indent.ts` | Tables, pictures and indents in the editor |
 | `src/script/roles/recognise.ts` | Who speaks each line: the order of the clues. Every guess carries a `why` that names its rule |
 | `src/script/roles/label.ts`, `names.ts`, `looks.ts`, `style.ts` | One file per clue, as pure functions |
@@ -62,6 +68,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/levels.py`, `speech_groups.py`, `src/recordings/level.ts` | Reversible per-recording level filter and shared speech boundaries |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
+| `server/originals.py` | The Word files that scripts were imported from |
 | `server/voice.py` | The AI voice: keeps every spoken line. `get_voice.sh` downloads the model |
 | `server/helper.py` | A process with a model that stays for the next request: search by meaning, voice |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the language model |

@@ -7,30 +7,44 @@ import type { ClipAttrs } from "../clip/model";
 import { Blocks, paragraph } from "./blocks";
 import { clipWord, describeClip } from "./clips";
 import { Comments } from "./comments";
-import { nodesOf, readEdges, writeEdges } from "./edges";
+import { type Edge, nodesOf, readEdges, writeEdges } from "./edges";
 import { type Context, runs } from "./inline";
-import { fontFamilies, fontTable, mainFont } from "./looks";
-import { addPictures, WordParts } from "./parts";
+import { type Font, fontFamilies, fontTable, mainFont } from "./looks";
+import { intoOriginal } from "./original/export";
+import { addPictures, COMMENT_STATES, WordParts } from "./parts";
 import { numbering, styles } from "./styles";
 import { el, type Node, walk } from "./xml";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-const COMMENT_STATES = "http://schemas.microsoft.com/office/2011/relationships/commentsExtended";
 
-/** `title` is empty for a script without one. */
-export async function toWord({ comments, running }: Script, title: string, doc: Node, schema: Schema): Promise<Blob> {
-  const zip = new JSZip();
-  const parts = new WordParts(zip);
-  const edges = readEdges(running, schema);
+/** `title` is empty for a script without one. With the file it was imported from, only the changes are written into that. */
+export async function toWord(script: Script, title: string, doc: Node, schema: Schema, original?: File): Promise<Blob> {
+  const edges = readEdges(script.running, schema);
   const nodes = [...walk(doc), ...nodesOf(edges)];
   const word = clipWord(nodes.map((n) => n.text ?? n.attrs?.text ?? "").join(" "));
-  const context: Context = {
+  const about = {
+    clipWord: word,
+    describe: ({ attrs }: Node) => describeClip(attrs as ClipAttrs, wordsNear(attrs as ClipAttrs), word),
+  };
+  if (!original) return pack(await writeAll(script, title, doc, nodes, edges, about));
+  const changed = await intoOriginal(original, about, { title, doc, schema, comments: script.comments });
+  return changed ? pack(changed) : original;
+}
+
+function pack(zip: JSZip) {
+  for (const { name, dir } of Object.values(zip.files)) if (dir) delete zip.files[name]; // some online services refuse files with folders
+  return zip.generateAsync({ type: "blob", mimeType: DOCX, compression: "DEFLATE" });
+}
+
+async function writeAll({ comments }: Script, title: string, doc: Node, nodes: Node[], edges: Edge[], about: Pick<Context, "clipWord" | "describe">) {
+  const zip = new JSZip();
+  const parts = new WordParts(zip);
+  const context: Context & { comments: Comments } = {
+    ...about,
     font: mainFont(doc),
     links: parts.links,
     pictures: await addPictures(nodes, zip),
     comments: new Comments(doc, comments),
-    clipWord: word,
-    describe: ({ attrs }) => describeClip(attrs as ClipAttrs, wordsNear(attrs as ClipAttrs), word),
   };
   const blocks = new Blocks(context);
   const heading = title ? paragraph({ style: "Title", place: { left: 0 } }, runs(title)) : "";
@@ -40,12 +54,11 @@ export async function toWord({ comments, running }: Script, title: string, doc: 
   addLists(parts, context, blocks, fontTable(fontFamilies(nodes)));
   zip.file("word/_rels/document.xml.rels", parts.links.xml);
   parts.finish(title);
-  for (const { name, dir } of Object.values(zip.files)) if (dir) delete zip.files[name]; // some online services refuse files with folders
-  return zip.generateAsync({ type: "blob", mimeType: DOCX, compression: "DEFLATE" });
+  return zip;
 }
 
 /** Everything the text refers to. */
-function addLists(parts: WordParts, { font, comments }: Context, { lists }: Blocks, fonts: string) {
+function addLists(parts: WordParts, { font, comments }: { font: Font; comments: Comments }, { lists }: Blocks, fonts: string) {
   const add = (name: string, root: string, content: string, link = name) => {
     parts.add(name, root, content, name);
     parts.links.add(link, `${name}.xml`);

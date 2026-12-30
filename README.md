@@ -40,6 +40,9 @@ long before the real mix.
 - **Export as a Word document** (`.docx`) with fonts, colours, lists, tables, pictures, headers, footers, page breaks
   and comments. Every clip is in it as a marked block: who speaks, the words, the recording and the times. A short
   clip in the middle of a sentence stays in its line.
+- **A new document that looks like the old one**: for a script that came from Word, the export takes over styles, footnotes,
+  tracked changes, sections, headers and page settings from the imported file. Only what you changed is different. The
+  imported file itself is never touched.
 
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
   play in between. Guesses are never read, the "…" menu counts what is left out.

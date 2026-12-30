@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**A new Word document that looks like the imported one**
+- The export of a script from Word is a new document that takes over everything from the imported file, apart from what you
+  changed: styles, footnotes, tracked changes, sections, headers and page settings.
+- The imported file itself is never touched, and the new one gets another name if both would have the same.
+- New paragraphs, list entries and table rows take over the look of the ones around them.
+- Without a change the new document is an exact copy.
+- This works for files imported from now on, with the Papercut service running. Copies of the files are kept in `data/originals`.
+- Text that you change in the list of footnotes at the end is added as a new paragraph, the footnote itself stays.
+
 **Your scripts are safer**
 - Two open windows can no longer overwrite each other. If another window saved first, your version is kept in `data/backups`.
 - If the service cannot be reached, the browser keeps a draft and offers it as a download the next time.

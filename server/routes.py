@@ -8,6 +8,7 @@ ROUTES = {
     ("GET", "/api/health"): service.get_health,
     ("GET", "/api/state"): service.get_state,
     ("PUT", "/api/state"): service.put_state,
+    ("POST", "/api/original"): service.post_original,
     ("GET", "/api/list"): folders.get_list,
     ("GET", "/api/recording"): recording.get_recording,
     ("GET", "/api/peaks"): recording.get_peaks,

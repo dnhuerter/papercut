@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import audio
 import jobs
+import originals
 import state_store
 import whisper_speed
 from files import EXPORTS, ROOT, roots
@@ -25,6 +26,10 @@ def get_health(_) -> dict:
 
 def get_state(query):
     return state_store.read(query.get("versioned") == "1")
+
+
+def post_original(request: dict) -> dict:
+    return {"key": originals.keep(request.get("data"))}
 
 
 def put_state(request: dict) -> dict:

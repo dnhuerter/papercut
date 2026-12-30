@@ -10,16 +10,18 @@ export interface Imported {
   title: string;
   html: string;
   running: Running | null; // header and footer
+  titleOrigin?: string; // the paragraph of a Word file that the title was, see word/origins.ts
 }
 
 const titleFrom = (fileName: string) => withoutExtension(fileName).replace(/_+/g, " ").trim();
 
-export async function importFile(file: File): Promise<Imported> {
+/** `withOrigins` tells for every block where it stood in a Word file. */
+export async function importFile(file: File, withOrigins = false): Promise<Imported> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "";
   let html: string;
   let running: Running | null = null;
   if (ext === "docx") {
-    ({ html, running } = await wordToHtml(file));
+    ({ html, running } = await wordToHtml(file, withOrigins));
   } else if (ext === "md" || ext === "markdown") {
     html = await marked.parse(await file.text());
   } else if (ext === "html" || ext === "htm") {
@@ -49,9 +51,11 @@ function normalize(html: string, fallback: string): Omit<Imported, "running"> {
   const isEmpty = (el: Element | null) => el?.tagName === "P" && !el.textContent?.trim() && !el.querySelector("img");
   while (isEmpty(body.firstElementChild)) body.firstElementChild!.remove();
   let title = fallback;
+  let titleOrigin: string | undefined;
   const first = [...body.children].find((el) => el.textContent?.trim()); // a logo may stand above the title
   if (first?.tagName === "H1" && first.textContent?.trim()) {
     title = first.textContent.trim();
+    titleOrigin = (first as HTMLElement).dataset.origin;
     first.remove();
   }
   if (body.querySelector("h1")) {
@@ -59,12 +63,12 @@ function normalize(html: string, fallback: string): Omit<Imported, "running"> {
       body.querySelectorAll<HTMLElement>(`h${lvl}`).forEach((h) => {
         const n = d.createElement(`h${lvl + 1}`);
         n.innerHTML = h.innerHTML;
-        n.style.cssText = h.style.cssText;
+        for (const { name, value } of h.attributes) n.setAttribute(name, value);
         h.replaceWith(n);
       });
     }
   }
-  return { title, html: body.innerHTML };
+  return { title, titleOrigin, html: body.innerHTML };
 }
 
 /**

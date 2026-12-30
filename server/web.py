@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import jobs
+import originals
 from answers.voice import spoken_line
 from files import ROOT
 from params import Refused, recording_param
@@ -18,6 +19,7 @@ from routes import ROUTES
 
 APP = ROOT / "app" / "index.html"
 MAX_BODY = 50 * 1024 * 1024
+WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 LOCAL = r"(127\.0\.0\.1|localhost)(:\d+)?"
 
 
@@ -82,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ----- files -----
     def send_known_file(self, url) -> bool:
-        """The app itself, recordings and lines of the AI voice. False if the address is none of these."""
+        """The app itself, recordings, lines of the AI voice and imported Word files. False if the address is none of these."""
         if url.path in ("/", "/index.html"):
             if not APP.exists():
                 raise Refused("Build missing: run npm run build", 404)
@@ -92,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_file(p, mimetypes.guess_type(p.name)[0] or "application/octet-stream")
         elif url.path == "/api/voice":
             self.send_file(spoken_line(self.query(url)), "audio/wav")
+        elif url.path == "/api/original":
+            self.send_file(originals.find(self.query(url).get("key")), WORD)
         else:
             return False
         return True
