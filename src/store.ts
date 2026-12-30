@@ -3,6 +3,7 @@
 
 import type { JSONContent } from "@tiptap/core";
 import { draft, pending, remember } from "./drafts";
+import type { Original } from "./script/original";
 import type { Running } from "./script/pages/running";
 
 export interface Comment {
@@ -20,6 +21,7 @@ export interface Script {
   doc: JSONContent | null;
   comments: Comment[];
   running?: Running; // header and footer of the pages
+  original?: Original; // the Word file it was imported from
   updated: number;
 }
 

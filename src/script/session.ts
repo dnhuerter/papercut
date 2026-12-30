@@ -5,7 +5,7 @@ import { EditorState } from "@tiptap/pm/state";
 import { load, type Script, type State, save } from "../store";
 import { $, uid } from "../util";
 import { createEditor } from "./editor";
-import { type Running, setRunning } from "./pages/running";
+import { setRunning } from "./pages/running";
 
 export const UNTITLED = "Untitled script";
 export const state: State = load();
@@ -55,8 +55,11 @@ export function openScript(id: string | null) {
   hooks.opened();
 }
 
-export function newScript(title = UNTITLED, html = "", folderId: string | null = null, running: Running | null = null) {
-  const s: Script = { id: uid(), title, folderId, doc: null, comments: [], updated: Date.now(), ...(running && { running }) };
+/** What a script keeps from the file it was imported from, next to its text. */
+type FromFile = Pick<Script, "running" | "original">;
+
+export function newScript(title = UNTITLED, html = "", folderId: string | null = null, fromFile: FromFile = {}) {
+  const s: Script = { id: uid(), title, folderId, doc: null, comments: [], updated: Date.now(), ...fromFile };
   state.scripts.unshift(s);
   openScript(s.id);
   if (html) {
