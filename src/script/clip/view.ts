@@ -124,6 +124,7 @@ export class ClipView implements NodeView, ClipHost {
   }
 
   private onPointerDownAnywhere(e: PointerEvent) {
+    if ((e.target as HTMLElement).closest("#readPlay")) return;
     this.cursor.clear();
     if (!this.isOnControls(e.target as Element)) this.panel.closeUnlessDragging();
   }

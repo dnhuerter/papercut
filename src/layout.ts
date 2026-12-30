@@ -1,5 +1,7 @@
 // The window: side panels, the formatting bar that folds away, and their shortcuts.
 import { toggleSources } from "./recordings/panel";
+import { initZoom } from "./script/pages/scale";
+import { initReview } from "./script/roles/review";
 import { state } from "./script/session";
 import { save } from "./store";
 import { $ } from "./util";
@@ -7,7 +9,7 @@ import { $ } from "./util";
 export function initLayout() {
   $("#sidebarBtn").addEventListener("click", toggleSidebar);
   $("#formatToggle").addEventListener("click", toggleFormatbar);
-  $("#rolesBtn").addEventListener("click", toggleRoles);
+  initReview(toggleRoles);
   document.addEventListener("keydown", (e) => {
     if (!e.metaKey && !e.ctrlKey) return;
     if (e.key === "\\") {
@@ -21,12 +23,15 @@ export function initLayout() {
   // The formatting bar folds up by its own height, which depends on how it wraps.
   const bar = $("#formatbar");
   new ResizeObserver(() => document.documentElement.style.setProperty("--fbH", `${bar.offsetHeight}px`)).observe(bar);
+  initZoom();
   initPeek();
   initBackgroundClick();
 }
 
 /** Shows the panels the way the saved state says. */
 export function applyLayout() {
+  $("#sidebarBtn").classList.toggle("on", state.sidebar);
+  $("#sidebarBtn").setAttribute("aria-pressed", String(state.sidebar));
   const formatbar = state.formatbar !== false;
   document.body.classList.toggle("noSidebar", !state.sidebar);
   document.body.classList.toggle("noFormat", !formatbar);

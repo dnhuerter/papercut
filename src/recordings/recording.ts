@@ -6,7 +6,6 @@ import { audio, type OpenRecording, open, saveView, setOpen, view } from "./cont
 import { rootOf, showCrumbs } from "./crumbs";
 import { Detail } from "./detail";
 import { initFind } from "./find";
-import { initLevel, levelControl, wordCount } from "./level";
 import { initMarkers } from "./markers";
 import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
@@ -26,6 +25,7 @@ export async function openRecording(path: string, at?: number) {
   saveView();
   leaveQueue();
   const body = $("#srcBody");
+  showCrumbs(null);
   body.innerHTML = `<div class="srcLoading label">Opening recording…</div>`;
   let file: Recording;
   try {
@@ -45,11 +45,10 @@ export async function openRecording(path: string, at?: number) {
   body.innerHTML = html(recording);
   initPlayer();
   initMarkers();
-  initLevel(file);
   initFind();
   $("#insertBtn").onclick = insertSelection;
   requestAnimationFrame(drawOverview);
-  if (!recording.words.length && !file.transcript?.hidden) return showTranscription(file, () => openRecording(path));
+  if (!recording.words.length) return showTranscription(file, () => openRecording(path));
   renderTranscript();
   initWords();
   initSpeakers();
@@ -74,13 +73,13 @@ function prepare(file: Recording): OpenRecording {
   };
 }
 
-function html({ file, duration }: OpenRecording) {
-  const facts = [hms(duration), `<span id="wordCount">${wordCount(file)}</span>`, esc(file.transcript?.language || "")];
+function html({ file, words, duration }: OpenRecording) {
+  const facts = [hms(duration), `${words.length.toLocaleString()} words`, esc(file.transcript?.language || "")];
   return `
     <div class="recHead">
       <h2 title="${esc(file.name)}">${esc(withoutExtension(file.name))}</h2>
       <div class="label">${facts.filter(Boolean).join(" &nbsp;·&nbsp; ")}<span id="speakerFacts"></span></div>
-      ${levelControl(file)}
+      <button class="pill small ghost" id="markBtn" title="Add marker at playhead (M)">+ Marker</button>
       <label class="search recSearch">${icon("search", 16)}<input id="recSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript"><span class="hitCount label" id="hitCount"></span></label>
     </div>
     <div class="overview" id="overview" title="Click to jump">
@@ -98,7 +97,7 @@ function html({ file, duration }: OpenRecording) {
       <button class="playBtn" id="playBtn" aria-label="Play (Space)"></button>
       <span class="digits time"><span id="tNow">00:00:00</span> <span class="muted">/ ${hms(duration)}</span></span>
       <label class="selectPill"><select id="rate" aria-label="Playback speed">${SPEEDS.map((s) => `<option value="${s}"${s === 1 ? " selected" : ""}>${s}×</option>`).join("")}</select>${icon("chevron", 12)}</label>
-      <button class="pill small ghost" id="markBtn" title="Add marker at playhead (M)">+ Marker</button>
+
       <span class="selInfo label" id="selInfo"></span>
       <button class="pill small dark" id="insertBtn" title="Insert selection into script at the cursor (⌘↵)" disabled>Insert into script</button>
     </div>`;

@@ -12,11 +12,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import jobs
-import levels
 import meaning_model
-from files import CACHE, audio_files, read_cache, write_json
+import tracks
+from files import CACHE, read_cache, write_json
 from moved import cache_file
-from transcripts import SEARCH_DEPTH, load_transcript, transcript_path
+from transcripts import load_transcript, search_files, transcript_path
 
 INDEX = CACHE / "meaning" / meaning_model.FOLDER.name  # the numbers of one model mean nothing to another
 ENOUGH = 12  # words after which a passage ends with the sentence
@@ -51,8 +51,7 @@ def index_file(p: Path) -> Path | None:
     transcript = transcript_path(p)
     if not transcript:
         return None
-    db = levels.minimum(p)
-    folder = INDEX if db is None else INDEX / f"level{db}"
+    folder = INDEX / tracks.version(p)
     return cache_file(folder, "{}.json", transcript)
 
 
@@ -70,13 +69,13 @@ def prepare(p: Path) -> None:
     write_json(index, found)
 
 
-def missing(folder: Path) -> list[Path]:
+def missing(folder: Path | None) -> list[Path]:
     """Transcribed recordings below a folder that have no index yet."""
-    files = [(p, index_file(p)) for p in audio_files(folder, SEARCH_DEPTH)]
+    files = [(p, index_file(p)) for p in search_files(folder)]
     return [p for p, index in files if index and not index.exists()]
 
 
-def start(folder: Path) -> str | None:
+def start(folder: Path | None) -> str | None:
     """Indexes what is missing in the background; returns the job, or None if everything is ready."""
     name = f"meaning:{folder}"  # the folder's own name belongs to the import from links
     job = jobs.running(name)
@@ -93,10 +92,10 @@ def prepare_all(recordings: list[Path], job: str) -> None:
 
 
 # ---------- search ----------
-def search(folder: Path, query: str) -> dict:
+def search(folder: Path | None, query: str) -> dict:
     """The passages that come closest to a question, best first, from every indexed recording."""
     indexed = []
-    for p in audio_files(folder, SEARCH_DEPTH):
+    for p in search_files(folder):
         index = index_file(p)
         found = read_cache(index, None) if index else None
         if found is not None:

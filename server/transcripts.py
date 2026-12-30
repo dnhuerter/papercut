@@ -6,8 +6,9 @@ import glob
 import re
 from pathlib import Path
 
-import audio
+import files
 import levels
+import tracks
 from files import CACHE, audio_files, key_for, read_cache
 from moved import cache_file
 
@@ -39,9 +40,8 @@ def load_transcript(p: Path, *, unfiltered: bool = False) -> dict | None:
     if not raw:
         return None
     words = [w for segment in raw.get("segments", []) for w in segment_words(segment)]
-    db = None if unfiltered else levels.minimum(p)
-    kept = words if db is None else levels.audible(words, audio.fine_peaks(p), db)
-    return {"language": raw.get("language"), "words": kept, "file": path.name, "hidden": len(words) - len(kept)}
+    kept, quiet = (words, set()) if unfiltered else levels.separate(p, words)
+    return {"language": raw.get("language"), "words": kept, "file": path.name, "hidden": len(words) - len(kept), "quiet": quiet}
 
 
 def segment_words(segment: dict) -> list[list]:
@@ -59,12 +59,13 @@ def segment_words(segment: dict) -> list[list]:
 
 
 # ---------- search ----------
-_search_cache: dict[str, tuple[str, list, list]] = {}  # path -> (file version, words, plain words)
+_search_cache: dict[str, tuple[tuple[str, str, str], list, list]] = {}  # path -> (file version, words, plain words)
 
 
 def searchable(p: Path) -> tuple[list, list]:
     """The words of a recording, and the same words in lower case without punctuation."""
-    key = f"{key_for(p)}:{levels.minimum(p)}"
+    path = transcript_path(p)
+    key = (key_for(p), key_for(path) if path else "", tracks.version(p))
     hit = _search_cache.get(str(p))
     if not hit or hit[0] != key:
         words = (load_transcript(p) or {"words": []})["words"]
@@ -79,12 +80,30 @@ def phrase_positions(plain: list[str], phrase: list[str]) -> list[int]:
     return [i for i in range(len(plain) - n) if plain[i : i + n] == whole and plain[i + n].startswith(last)]
 
 
-def search_transcripts(folder: Path, query: str) -> dict:
+def search_files(folder: Path | None):
+    """At the top, include known files and projects without walking the entire home folder."""
+    if folder is not None:
+        yield from audio_files(folder, SEARCH_DEPTH)
+        return
+    state = files.read_cache(files.STATE, {}) or {}
+    projects = (state.get("sources") or {}).get("projects", []) or []
+    known = files.read_cache(files.DATA / "places.json", {}) or {}
+    paths = dict.fromkeys(files.picked())
+    paths.update(dict.fromkeys(p for p in map(Path, known) if files.ROOT / "examples" not in p.parents))
+    for root in [*files.roots(), *map(Path, projects)]:
+        if root != Path.home() and root.is_dir() and files.allowed(root):
+            paths.update(dict.fromkeys(audio_files(root, SEARCH_DEPTH)))
+    for p in paths:
+        if files.is_audio(p.name) and p.is_file() and files.allowed(p) and not files.only_in_icloud(p):
+            yield p
+
+
+def search_transcripts(folder: Path | None, query: str) -> dict:
     """Finds a phrase in the spoken text of every transcribed recording below a folder."""
     phrase = re.findall(r"[\w']+", query.lower())
     hits: list[dict] = []
     scanned = 0
-    for p in audio_files(folder, SEARCH_DEPTH) if phrase else ():
+    for p in search_files(folder) if phrase else ():
         if not transcript_path(p):
             continue
         scanned += 1

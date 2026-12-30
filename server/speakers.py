@@ -19,7 +19,7 @@ import jobs
 from files import CACHE, ROOT, STATE, read_cache, read_json, write_json
 from moved import cache_file
 from places import speakers_file
-from speaker_names import Clues, Turn, suggest
+from speaker_names import Clues, Turn, introductions, suggest
 from speech_groups import enough, groups
 from state_store import nodes
 from transcripts import load_transcript
@@ -36,12 +36,24 @@ def load(p: Path, *, unfiltered: bool = False) -> dict | None:
     found = recognised(p)
     words = assign(transcript["words"], found.get("voices"))
     corrected = read_json(speakers_file(p), {})
-    if transcript.get("hidden") and found.get("voices"):
-        words = sustained(words, corrected)
-    names = {speaker: name for speaker, (name, _) in found.get("names", {}).items()}
+    quiet = transcript.pop("quiet")
+    if transcript["hidden"] and found.get("voices"):
+        words = sustained(words, corrected, quiet)
+    guesses = supported(found, [w for w in words if w[1] not in quiet]) if transcript["hidden"] else found.get("names", {})
+    names = {speaker: name for speaker, (name, _) in guesses.items()}
     names.update(corrected)
-    why = {name: reason for speaker, (name, reason) in found.get("names", {}).items() if speaker not in corrected}
+    why = {name: reason for speaker, (name, reason) in guesses.items() if speaker not in corrected}
     return {**transcript, "words": [[*w[:3], names.get(w[3], w[3])] for w in words], "why": why}
+
+
+def supported(found: dict, clear: list[list]) -> dict:
+    """An introduction heard only as bleed cannot identify the person at this microphone."""
+    evidence = {(v.speaker, v.why) for v in introductions(turns(clear))}
+    return {
+        voice: (name, why)
+        for voice, (name, why) in found.get("names", {}).items()
+        if not why.startswith(("says “", "introduced with “")) or (voice, why) in evidence
+    }
 
 
 def found_file(p: Path) -> Path:
@@ -71,15 +83,16 @@ def recognise(p: Path) -> None:
 
     The app asks for this whenever a recording with unnamed speakers is opened. Names from an earlier
     run stay, because their clue may have been in a script that is no longer open."""
+    script = script_text(read_json(STATE, None), p)
     earlier = recognised(p)
-    # Keep voice IDs stable when the level changes or the filter is turned off.
-    words = load_transcript(p, unfiltered=True)["words"]
+    transcript = load_transcript(p)
+    words = [w for w in transcript["words"] if w[1] not in transcript["quiet"]]
     voices = None
     if not any(w[3] for w in words):
         voices = earlier.get("voices") or find_voices(p, pieces(words))
         words = assign(words, voices)
-    clues = Clues(file=f"{p.parent.name}/{p.stem}", tags=audio.tags(p), script=script_text(read_json(STATE, None), p))
-    names = earlier.get("names", {})
+    clues = Clues(file=f"{p.parent.name}/{p.stem}", tags=audio.tags(p), script=script)
+    names = supported(earlier, words) if transcript["hidden"] else earlier.get("names", {})
     taken = {name for name, _ in names.values()}
     for speaker, (name, why) in suggest(turns(words), clues).items():
         if UNNAMED.fullmatch(speaker) and speaker not in names and name not in taken:
@@ -100,7 +113,7 @@ def find_voices(p: Path, spoken: list[list[float]]) -> list[list]:
         if proc.returncode:
             raise RuntimeError(worker_error(proc.stdout, "Recognising speakers", setup["python"]))
         voices = json.loads(out.read_text("utf-8"))
-    return [[start, end, f"SPEAKER_{voice:02}"] for (start, end), voice in zip(spoken, voices)]
+    return [[start, end, f"SPEAKER_{voice:02}" if voice is not None else None] for (start, end), voice in zip(spoken, voices)]
 
 
 # ---------- words, pieces, turns ----------
@@ -109,12 +122,12 @@ def pieces(words: list[list]) -> list[list[float]]:
     return [[g[0][1], g[-1][2]] for g in groups(words)]
 
 
-def sustained(words: list[list], corrected: dict) -> list[list]:
+def sustained(words: list[list], corrected: dict, quiet: set[float]) -> list[list]:
     """Keep loud words, but do not label isolated fragments as extra people."""
     seconds = Counter()
-    for group in groups(words):
+    for group in groups([w for w in words if w[1] not in quiet and w[3]]):
         seconds[group[0][3]] += group[-1][2] - group[0][1]
-    threshold = enough(sum(seconds.values()))
+    threshold = max(0.01, enough(sum(seconds.values())))
     return [[text, a, b, who if who in corrected or seconds[who] >= threshold else None] for text, a, b, who in words]
 
 
@@ -126,14 +139,22 @@ def assign(words: list[list], voices: list[list] | None) -> list[list]:
     for text, start, end, _ in words:
         while at + 1 < len(voices) and voices[at + 1][0] <= start:
             at += 1
-        spoken.append([text, start, end, voices[at][2]])
+        since, until, voice = voices[at]
+        spoken.append([text, start, end, voice if since <= start <= until else None])
     return spoken
 
 
 def turns(words: list[list]) -> list[Turn]:
     """What everyone says until someone else speaks."""
-    groups = itertools.groupby((w for w in words if w[3]), key=lambda w: w[3])
-    return [(speaker, " ".join(w[0] for w in group)) for speaker, group in groups]
+    result = []
+    end = None
+    for speaker, group in itertools.groupby(words, key=lambda w: w[3]):
+        part = list(group)
+        if end is not None and part[0][1] - end > 8:
+            result.append(("", ""))  # a distant response cannot confirm an address
+        result.append((speaker or "", " ".join(w[0] for w in part)))
+        end = part[-1][2]
+    return result
 
 
 # ---------- corrections ----------
@@ -141,8 +162,10 @@ def rename(p: Path, old: str, new: str) -> None:
     """Corrects a name in the whole recording. An empty name brings the recognised one back."""
     found = recognised(p)
     corrected = read_json(speakers_file(p), {})
-    words = assign(load_transcript(p)["words"], found.get("voices"))
-    names = {speaker: name for speaker, (name, _) in found.get("names", {}).items()}
+    transcript = load_transcript(p)
+    words = assign(transcript["words"], found.get("voices"))
+    guesses = supported(found, [w for w in words if w[1] not in transcript["quiet"]]) if transcript["hidden"] else found.get("names", {})
+    names = {speaker: name for speaker, (name, _) in guesses.items()}
     names.update(corrected)
     for speaker in {w[3] for w in words if w[3] and names.get(w[3], w[3]) == old}:
         corrected[speaker] = new.strip()
@@ -156,4 +179,6 @@ def script_text(state: dict | None, p: Path) -> str:
     using = [s for s in scripts if any(n.get("attrs", {}).get("source") == str(p) for n in nodes(s.get("doc")))]
     chosen = using or [s for s in scripts if s.get("id") == state.get("activeId")]
     paragraphs = [n for s in chosen for n in nodes(s.get("doc")) if n.get("type") in ("paragraph", "heading")]
-    return "\n".join("".join(child.get("text", "") for child in n.get("content", [])) for n in paragraphs)
+    return "\n".join(
+        "".join("\n" if child.get("type") == "hardBreak" else child.get("text", "") for child in n.get("content", [])) for n in paragraphs
+    )

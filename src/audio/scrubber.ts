@@ -1,4 +1,5 @@
 // Scrubbing: while an edge is dragged, the sound right at the edge repeats.
+import { playbackGain } from "./loudness";
 import { audioContext, claimOutput, hasOutput, type Sound } from "./output";
 import { recordingDuration } from "./recordings";
 import { type AudioWindow, loadWindow } from "./window";
@@ -74,10 +75,11 @@ export class Scrubber implements Sound {
     const gain = this.context.createGain();
     node.buffer = buffer;
     node.connect(gain).connect(this.context.destination);
+    const level = playbackGain(buffer, start - offset, length);
     const fade = Math.min(FADE, length / 4);
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(1, now + fade);
-    gain.gain.setValueAtTime(1, now + length - fade);
+    gain.gain.linearRampToValueAtTime(level, now + fade);
+    gain.gain.setValueAtTime(level, now + length - fade);
     gain.gain.linearRampToValueAtTime(0, now + length);
     node.onended = () => gain.disconnect();
     node.start(now, start - offset, length);

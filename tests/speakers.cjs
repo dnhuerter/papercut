@@ -90,24 +90,7 @@ run(async () => {
   ok("an empty name brings the recognised one back", (await clips(p))[0].speaker === "Jonas Reed");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
 
-  // The minimum level filters this recording only. Even a completely hidden transcript can be restored.
-  const before = await p.textContent("#wordCount");
-  const level = p.locator("#minLevel");
-  const choose = async (value) => {
-    const done = p.waitForResponse((r) => r.url().endsWith("/api/level") && r.request().method() === "PUT");
-    await level.selectOption(value);
-    ok("level setting accepted", (await done).ok());
-    await p.waitForSelector("#minLevel:enabled");
-  };
-  await choose("-12");
-  ok("quiet passages excluded from the count", (await p.textContent("#wordCount")).includes("hidden"));
-  await p.reload();
-  await p.waitForSelector("#minLevel");
-  ok("minimum level survives reopening", (await level.inputValue()) === "-12");
-  await choose("");
-  await waitForNames("Maya", "Jonas Reed");
-  ok("Off restores the full transcript", (await p.textContent("#wordCount")) === before);
-  ok("filter leaves existing clips alone", (await speakersOfClips()) === "Jonas Reed,Maya");
+  ok("no manual speech filter", !(await p.locator("#minLevel").count()));
 
   // when it fails, a quiet note, and no second try on every opening
   let asked = 0;

@@ -47,6 +47,7 @@ run(async () => {
     });
   const cursor = async (from, to = from) => {
     await p.evaluate(([from, to]) => window.__stp.editor.chain().focus().setTextSelection({ from, to }).run(), [from, to]);
+    await p.waitForFunction(() => window.__stp.editor.view.hasFocus());
     await settle();
   };
   const press = async (...keys) => {

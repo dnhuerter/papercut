@@ -55,6 +55,14 @@ class Assigning(unittest.TestCase):
         spoken = speakers.assign(words("Were you scared? No."), [[0, 1.5, "SPEAKER_00"], [1.5, 2, "SPEAKER_01"]])
         self.assertEqual([w[3] for w in spoken], ["SPEAKER_00"] * 3 + ["SPEAKER_01"])
 
+    def test_a_gap_in_the_analysis_does_not_inherit_the_last_voice(self):
+        found = speakers.assign(words("First missing last"), [[0, 0.4, "A"], [1, 1.5, "B"]])
+        self.assertEqual([w[3] for w in found], ["A", None, "B"])
+
+    def test_a_distant_reply_cannot_verify_a_greeting(self):
+        conversation = words("Hallo Ben", speaker="A") + words("Hi Anna", 30, speaker="B")
+        self.assertIn(("", ""), speakers.turns(conversation))
+
     def test_turns_join_words_of_one_speaker(self):
         spoken = words("Were you scared?", speaker="A") + words("No. Never.", 2, speaker="B")
         self.assertEqual(speakers.turns(spoken), [("A", "Were you scared?"), ("B", "No. Never.")])
@@ -189,6 +197,17 @@ class TellingApart(unittest.TestCase):
 
     def test_short_pieces_join_the_closest_voice(self):
         self.assertEqual(self.tell_apart((0, 4), (90, 4), (60, 0.5), (30, 0.5)), [0, 1, 1, 0])
+
+    def test_an_ambiguous_interjection_needs_two_matching_neighbours(self):
+        import numpy as np
+
+        import speakers_worker
+
+        prints = np.array([[1, 0], [0.707, 0.707], [1, 0], [0, 1]])
+        lengths = np.array([3, 0.4, 3, 3])
+        self.assertEqual(speakers_worker.tell_apart(prints, lengths, np.array([0, 0.1, 0])), [0, 0, 0, 1])
+        self.assertEqual(speakers_worker.tell_apart(prints, lengths, np.array([0, 2, 0])), [0, None, 0, 1])
+        self.assertEqual(self.tell_apart((0, 3), (45, 0.4), (90, 3)), [0, None, 1])
 
     def test_a_cough_is_not_a_person(self):
         self.assertEqual(self.tell_apart((0, 60), (90, 60), (180, 2)), [0, 1, 1])

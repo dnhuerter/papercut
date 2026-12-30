@@ -2,9 +2,9 @@
 // A click into the text is for writing, and Space is a space again. A click in the recordings gives Space to them.
 import { isPlaying } from "../../audio/playback";
 import { $ } from "../../util";
-import { isSpace, take } from "../clip/playback";
-import { active, editor } from "../session";
+import { editor } from "../session";
 import { isInMargin, lineAt, putBeside, setStart, startOf } from "./place";
+import { initSpace } from "./space";
 
 const DRAG = 4; // pixels: further than this is not a click but a selection
 
@@ -35,11 +35,7 @@ export function initStart(toggle: () => void) {
     if (!isPlaying()) setStart(editor.view, line);
     toggle();
   });
-  document.addEventListener("keydown", (e) => {
-    if (!isSpace(e) || e.target !== document.body || inRecordings || !active()) return;
-    take(e); // the recordings listen, too
-    toggle();
-  });
+  initSpace(toggle, () => inRecordings);
 }
 
 /** The line at the height of the pointer when it is in the margin; null anywhere else and above buttons. */

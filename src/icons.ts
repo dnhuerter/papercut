@@ -1,4 +1,4 @@
-// Line icons and the app logo.
+// Line icons.
 
 /** Hairline icons in the current text colour, on a 20 x 20 grid. */
 const ICONS: Record<string, string> = {
@@ -39,9 +39,3 @@ const ICONS: Record<string, string> = {
 export function icon(name: string, size = 18): string {
   return `<svg class="line" viewBox="0 0 20 20" style="width:${size}px;height:${size}px" aria-hidden="true">${ICONS[name]}</svg>`;
 }
-
-/** The app logo: two letters on a square, like avmapper's, in red on black in both looks. Same drawing as assets/logo.svg. */
-const LOGO = `<path d="M194 764V308H272V353H273Q283 336 298 324Q313 313 332 307Q351 301 372 301Q414 301 446 322Q477 344 495 382Q513 421 513 471Q513 522 495 560Q478 598 446 620Q414 641 371 641Q350 641 332 635Q314 629 299 616Q284 604 274 586H273V764ZM352 575Q377 575 395 563Q412 551 423 528Q433 504 433 471Q433 437 423 414Q412 391 395 379Q377 367 352 367Q327 367 308 380Q290 393 279 416Q269 439 269 471Q269 502 279 526Q290 549 308 562Q327 575 352 575ZM681 642Q633 642 597 620Q561 599 541 560Q521 522 521 472Q521 421 541 382Q561 344 597 322Q633 300 681 300Q712 300 738 309Q765 319 784 335Q804 352 816 375Q828 398 830 425H752Q750 412 745 401Q739 390 730 383Q721 375 709 370Q697 366 682 366Q657 366 639 379Q621 392 611 416Q601 439 601 472Q601 503 611 527Q621 550 639 563Q657 576 682 576Q697 576 709 572Q721 568 729 560Q738 552 744 541Q749 530 752 517H830Q828 544 816 567Q805 589 785 606Q765 623 739 633Q712 642 681 642Z" fill="#ff563b"/>`;
-/** Cropped to the square itself; the outer margin is only needed for the icon file. */
-export const logo = (size = 26) =>
-  `<svg class="logo" viewBox="74 74 876 876" style="width:${size}px;height:${size}px" aria-hidden="true"><rect x="74" y="74" width="876" height="876" rx="192" fill="#161614"/>${LOGO}</svg>`;

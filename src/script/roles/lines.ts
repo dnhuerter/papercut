@@ -6,6 +6,7 @@ import { readLabel } from "./label";
 /** A paragraph or heading; `pos` is its place in the script. */
 export interface ScriptLine extends Line {
   pos: number;
+  aiVoice?: string;
 }
 
 const TITLE_WORDS = 8;
@@ -30,11 +31,12 @@ function readLine(node: PMNode, pos: number, quoted: boolean): ScriptLine | null
   return {
     pos,
     text,
+    aiVoice: node.attrs.aiVoice,
     look: [...textLook(node, text), ...paragraphLook(node, text, quoted)].join(" "),
     title: node.type.name === "heading",
     struck: allMarks(node, 0).some((m) => m.type.name === "strike"),
     linked: startsWithLink(node),
-    manual: node.attrs.role,
+    manual: node.attrs.aiVoice ? "host" : node.attrs.role,
   };
 }
 

@@ -1,5 +1,7 @@
 // The list of scripts and folders in the sidebar.
+
 import { icon } from "../icons";
+import { renameInline } from "../rename";
 import { type Script, save } from "../store";
 import { closeMenus, toast } from "../ui";
 import { $, esc, uid } from "../util";
@@ -53,7 +55,20 @@ function onClick(e: MouseEvent) {
     save(state);
     return renderTree();
   }
-  const id = target.closest<HTMLElement>("[data-script]")?.dataset.script;
+  if (target.isContentEditable) return;
+  const item = target.closest<HTMLElement>("[data-script]");
+  const id = item?.dataset.script;
+  if (item && id && e.detail === 2) {
+    const script = state.scripts.find((s) => s.id === id)!;
+    renameInline($(".name", item), (name) => {
+      script.title = name;
+      script.updated = Date.now();
+      if (state.activeId === id) $("#docTitle").textContent = name;
+      save(state);
+      renderTree();
+    });
+    return;
+  }
   if (id && id !== state.activeId) openScript(id);
 }
 

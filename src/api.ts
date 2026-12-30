@@ -71,7 +71,6 @@ export interface Recording {
   name: string;
   size: number;
   duration: number | null;
-  minimumDb?: number | null;
   transcript: { hidden?: number; language: string | null; words: Word[]; file: string; why: Record<string, string> } | null;
   markers: Marker[];
   job: { id: string; started: number } | null;
@@ -112,7 +111,6 @@ export const api = {
   health: () => get<Health>("/api/health"),
   list: (path = "") => get<Listing>("/api/list", { path }),
   recording: (path: string) => get<Recording>("/api/recording", { path }),
-  chooseLevel: (path: string, minimumDb: number | null) => send<Recording>("PUT", "/api/level", { path, minimumDb }),
   clipRecording: (path: string) => get<Recording>("/api/recording", { path, allWords: "1" }),
   /** Where recordings that are gone from their place are now. `folder`: one to look in, too. */
   findMoved: (paths: string[], folder?: string) => send<{ moved: Record<string, string> }>("POST", "/api/moved", { paths, folder }),

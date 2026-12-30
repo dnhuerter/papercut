@@ -30,7 +30,7 @@ def main(plan_file: str) -> None:
         plan = json.load(f)
     pieces = np.array(plan["pieces"], dtype=float).reshape(-1, 2)
     prints = fingerprints(read_audio(plan["ffmpeg"], plan["audio"]), pieces)
-    voices = tell_apart(prints, pieces[:, 1] - pieces[:, 0])
+    voices = tell_apart(prints, pieces[:, 1] - pieces[:, 0], pieces[1:, 0] - pieces[:-1, 1])
     with open(plan["out"], "w", encoding="utf-8") as f:
         json.dump(voices, f)
 
@@ -56,16 +56,31 @@ def fingerprints(audio: np.ndarray, pieces: np.ndarray) -> np.ndarray:
     return prints
 
 
-def tell_apart(prints: np.ndarray, seconds: np.ndarray) -> list[int]:
-    """Groups the clear pieces, then gives every piece the voice it is closest to."""
+def tell_apart(prints: np.ndarray, seconds: np.ndarray, gaps: np.ndarray | None = None) -> list[int | None]:
+    """Learn voices from clear pieces. Resolve short, ambiguous answers only with nearby evidence."""
     if not len(prints):
         return []
     clear = np.flatnonzero((seconds >= CLEAR) & prints.any(axis=1))
     if len(clear) < 2:
-        return [0] * len(prints)
+        return [0 if row.any() else None for row in prints]
     groups = fcluster(linkage(prints[clear], "average", metric="cosine"), 1 - ALIKE, "distance")
     voices = np.array([centre(prints[clear[groups == g]]) for g in people(groups, seconds[clear])])
-    return in_order((prints @ voices.T).argmax(axis=1))
+    scores = prints @ voices.T
+    best = scores.argmax(axis=1)
+    best[~prints.any(axis=1)] = -1
+    if len(voices) > 1:
+        top = np.sort(scores, axis=1)
+        unsure = (seconds < CLEAR) & ((top[:, -1] < 0.55) | (top[:, -1] - top[:, -2] < 0.06))
+        anchors = np.where((top[:, -1] >= ALIKE) & ~unsure, best, -1)
+        best[unsure] = -1
+        for i in np.flatnonzero(unsure):
+            if gaps is None or i == 0 or i + 1 == len(best) or max(gaps[i - 1], gaps[i]) > 0.5:
+                continue
+            left, right = anchors[i - 1], anchors[i + 1]
+            # Require two independent anchors. An inferred label never backs another guess.
+            if left >= 0 and left == right and scores[i, left] >= max(0.45, top[i, -1] - 0.06):
+                best[i] = left
+    return in_order(best)
 
 
 def people(groups: np.ndarray, seconds: np.ndarray) -> list[int]:
@@ -80,10 +95,10 @@ def centre(prints: np.ndarray) -> np.ndarray:
     return mean / np.linalg.norm(mean)
 
 
-def in_order(voices: np.ndarray) -> list[int]:
+def in_order(voices: np.ndarray) -> list[int | None]:
     """Numbers the voices by their first appearance."""
     number: dict[int, int] = {}
-    return [number.setdefault(int(v), len(number)) for v in voices]
+    return [number.setdefault(int(v), len(number)) if v >= 0 else None for v in voices]
 
 
 if __name__ == "__main__":

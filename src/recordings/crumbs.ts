@@ -1,4 +1,4 @@
-// The path at the top of the panel, and the button that leads one step back.
+// The path above the folder list or recording, and the button that leads one step back.
 // Every folder in it is a way back. Those without room are in the "…" menu, so the names stay readable.
 import { health } from "../api";
 import { icon } from "../icons";
@@ -14,13 +14,17 @@ let back: string | null = null; // where the back button leads, null for the sta
 
 export const crumbsHtml = () => `
   <button class="iconBtn" id="srcBack" hidden>${icon("back")}</button>
-  <div class="crumbs" id="srcCrumbs"></div>
-  <div class="menu crumbMenu" id="crumbMenu" hidden></div>`;
+  <div id="trail"><div class="crumbs" id="srcCrumbs"></div>
+  <div class="menu crumbMenu" id="crumbMenu" hidden></div></div>`;
 
 /** `below`: the name of a recording or search that sits inside the folder. */
 export function showCrumbs(path: string | null, below?: string) {
+  const place = document.getElementById("folderPath");
+  if (place && path && !below) place.append($("#trail"));
+  else $(".srcHeadActions").before($("#trail"));
   const root = rootOf(path);
   steps = path && root ? trail(path, root, view().projects || []) : [];
+  steps = steps.map((s) => ({ ...s, name: view().projectNames?.[s.path] || s.name }));
   const ways = below ? steps : steps.slice(0, -1);
   back = ways.at(-1)?.path ?? null;
   const here = below ?? steps.at(-1)?.name;

@@ -4,6 +4,7 @@ import { Extension } from "@tiptap/core";
 import { type EditorState, Plugin, PluginKey } from "@tiptap/pm/state";
 import { type Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { $ } from "../../util";
+import { positionComments } from "./cards";
 import { measure } from "./measure";
 import { type PageStart, paginate, type Sheet } from "./model";
 import { edgesOf, hasNumber, onRunning } from "./running";
@@ -67,6 +68,7 @@ class PageView {
     drawSheets(this.page, sheets);
     fitPage(this.page);
     this.setSpaces(starts);
+    positionComments();
   }
 
   private setSpaces(starts: PageStart[]) {

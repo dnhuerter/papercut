@@ -1,5 +1,5 @@
 // The controls of the table read, in the middle below the page: one button for play and stop, and a menu with
-// the voice, how it says names, and what is left out. What is heard is only told to screen readers.
+// the two voices. What is heard is only told to screen readers.
 import { health } from "../../api";
 import { onOutput, stopSound } from "../../audio/output";
 import { isPlaying } from "../../audio/playback";
@@ -7,18 +7,30 @@ import { icon } from "../../icons";
 import { save } from "../../store";
 import { closeMenus, toast, toggleMenu } from "../../ui";
 import { $, message } from "../../util";
+import { assignVoice } from "../roles/correct";
 import { active, editor, state } from "../session";
 import type { Step } from "./plan";
 import { currentPlan, forgetReading, startReading, stopReading, voice } from "./read";
 import { initStart } from "./start";
 
 export function initReading() {
+  $("#readPlay").addEventListener("mousedown", (e) => e.preventDefault());
   $("#readPlay").addEventListener("click", toggle);
   $("#readMark").addEventListener("click", play);
   $("#readMore").addEventListener("click", openMenu);
-  $("#readLeft").addEventListener("click", showNextLeftOut);
-  $("#readVoice").addEventListener("change", (e) => remember({ name: (e.target as HTMLSelectElement).value }));
-  $("#readWords").addEventListener("input", (e) => remember({ say: (e.target as HTMLTextAreaElement).value }));
+  $("#readMenu").addEventListener("click", (e) => {
+    const name = (e.target as HTMLElement).closest<HTMLElement>("[data-voice-id]")?.dataset.voiceId;
+    if (!name) return;
+    closeMenus();
+    if (editor.state.selection.empty) {
+      state.voice = { ...voice(), name };
+      save(state);
+    } else {
+      assignVoice(editor.view, name);
+      editor.commands.focus();
+    }
+    stopReading();
+  });
   onOutput(showButton);
   showButton();
   initStart(toggle);
@@ -31,7 +43,7 @@ function play() {
   const callbacks = { onStep: showStep, onStop: () => showState("Stopped"), onError: (e: unknown) => toast(message(e)) };
   if (startReading(callbacks)) return showState("Getting ready …");
   showState("");
-  toast("No line is marked as host yet. Put “MOD:” in front of the host lines, or confirm the guesses in the margin.");
+  toast(currentPlan().steps.length ? "End of script" : "No host lines or clips. Mark a paragraph as host or use MOD:");
 }
 
 function showStep(step: Step) {
@@ -50,42 +62,17 @@ function showButton() {
 }
 
 function openMenu() {
-  $<HTMLSelectElement>("#readVoice").value = voice().name;
-  $<HTMLTextAreaElement>("#readWords").value = voice().say;
-  toggleMenu($("#readMenu"), $("#readMore"));
-  refreshReading();
-}
-
-function remember(change: { name?: string; say?: string }) {
-  state.voice = { ...voice(), ...change };
-  save(state);
-  stopReading(); // the next play uses it
-}
-
-/** After an edit: what the table read leaves out. */
-export function refreshReading() {
-  if ($("#readMenu").hidden) return;
-  const { guesses, quotes } = currentPlan();
-  const left = [count(guesses.length, "guess", "guesses"), count(quotes.length, "quote without a clip", "quotes without a clip")];
-  $("#readLeft").textContent = left.filter(Boolean).join(", ");
-  $("#readLeft").hidden = !guesses.length && !quotes.length;
-}
-
-const count = (n: number, one: string, more: string) => (n ? `${n} ${n === 1 ? one : more}` : "");
-
-/** Puts the cursor into the next line that is left out, guesses first. */
-function showNextLeftOut() {
-  const { guesses, quotes } = currentPlan();
-  const places = guesses.length ? guesses : quotes;
-  const next = places.find((pos) => pos >= editor.state.selection.from) ?? places[0];
-  if (next === undefined) return;
-  closeMenus();
-  editor
-    .chain()
-    .focus()
-    .setTextSelection(next + 1)
-    .scrollIntoView()
-    .run();
+  const { selection, doc } = editor.state;
+  const values = new Set<string>();
+  if (selection.empty) values.add(voice().name);
+  else
+    doc.nodesBetween(selection.from, selection.to, (node, pos) => {
+      if (node.isTextblock && node.textContent.trim() && pos + 1 < selection.to) values.add(node.attrs.aiVoice ?? "");
+    });
+  const menu = $("#readMenu");
+  for (const button of menu.querySelectorAll<HTMLButtonElement>("button"))
+    button.setAttribute("aria-pressed", String(values.size === 1 && values.has(button.dataset.voiceId!)));
+  toggleMenu(menu, $("#readMore"));
 }
 
 /** Another script is open. */
@@ -93,5 +80,4 @@ export function resetReading() {
   forgetReading();
   showState("");
   $("#readBar").hidden = !active();
-  refreshReading();
 }

@@ -1,6 +1,6 @@
 // The fixed HTML of the app window. Everything that changes is filled in by the modules
 // in script/ and recordings/.
-import { icon, logo } from "./icons";
+import { icon } from "./icons";
 import scissors from "./pictures/scissors.webp";
 import { COLORS, FONT_SIZES, PARAGRAPH_STYLES } from "./script/formats";
 import { VOICES } from "./script/read/voices";
@@ -12,14 +12,13 @@ const options = (list: [string, string][]) => list.map(([value, label]) => `<opt
 const readBar = () => `
     <div class="readBar" id="readBar" role="group" aria-label="Table read" hidden>
       <span class="srOnly" id="readNow" role="status"></span>
-      <button id="readPlay" title="Play or stop. A click in the margin beside a line plays from there">${icon("play", 20)}</button>
+      <button id="readPlay" title="Play or stop (double Space)">${icon("play", 20)}</button>
       <div class="menuWrap">
-        <button class="iconBtn" id="readMore" title="AI voice and pronunciation" aria-label="AI voice and pronunciation" aria-expanded="false">${icon("more")}</button>
-        <div class="menu" id="readMenu" hidden>
-          <label class="selectPill"><select id="readVoice" aria-label="AI voice">${options(Object.entries(VOICES))}</select>${icon("chevron", 12)}</label>
-          <p>The voice speaks German. Write down how it should say other words, one per line.</p>
-          <textarea id="readWords" aria-label="Pronunciation" placeholder="Signal and Noise = Signal änd Neus" spellcheck="false"></textarea>
-          <button id="readLeft" title="Left out of the table read. Click to go there"></button>
+        <button class="iconBtn" id="readMore" title="AI voice" aria-label="AI voice" aria-expanded="false">${icon("more")}</button>
+        <div class="menu" id="readMenu" role="group" aria-label="AI voice" hidden>
+          ${Object.entries(VOICES)
+            .map(([id, label]) => `<button data-voice-id="${id}">${label}</button>`)
+            .join("")}
         </div>
       </div>
     </div>`;
@@ -46,25 +45,20 @@ export const shell = () => `
   <div class="topLeft">
     <button class="wordmark" id="toStart" title="Start screen · build ${__BUILD__}">papercut</button>
   </div>
+    <button class="iconBtn" id="themeBtn">${icon("contrast", 18)}</button>
 </header>
 <div class="body">
   <!-- Corner controls: small buttons at both edges of the window. The panels open beside them. Left = script and text, right = audio.
        New tools are added as another .corner button in the matching column. -->
   <div class="cornerCol left" role="group" aria-label="Script actions">
-    <button class="corner logoCorner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${logo(32)}</button>
-    <label class="corner" data-label="Import script (.docx, .md, .txt)" aria-label="Import script">${icon("download", 18)}<input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden></label>
+    <button class="corner" id="sidebarBtn" data-label="Scripts (⌘\\)" aria-label="Show or hide scripts">${icon("doc", 18)}</button>
+    <input id="importInput" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" multiple hidden>
     <button class="corner" id="formatToggle" data-label="Formatting (⌥⌘F)" aria-label="Show or hide formatting" aria-pressed="true"><span class="aa">Aa</span></button>
-    <button class="corner" id="rolesBtn" data-label="Who speaks: host, quotes and guesses to check" aria-label="Show or hide who speaks" aria-pressed="true">${icon("speakers", 18)}<span id="rolesOpen"></span></button>
     <div class="menuWrap">
-      <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
-      <div class="menu up" id="exportMenu" role="menu" hidden>
-        <button role="menuitem" data-export="print">${icon("download", 16)}Print or save as PDF (⌘P)</button>
-        <button role="menuitem" data-export="docx">${icon("download", 16)}Word document (.docx)</button>
-        <button role="menuitem" data-export="txt">${icon("download", 16)}Plain text (.txt)</button>
-        <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
-      </div>
+      <button class="corner" id="rolesBtn" data-label="Speakers" aria-label="Speakers" aria-pressed="true" aria-expanded="false" aria-controls="rolesMenu">${icon("speakers", 18)}</button>
+      <div class="menu up" id="rolesMenu" hidden></div>
     </div>
-    <button class="corner" id="themeBtn">${icon("contrast", 18)}</button>
+
   </div>
   <aside class="sidebar" id="sidebar">
     <div class="sideHead">
@@ -132,8 +126,16 @@ export const shell = () => `
   <aside class="sources" id="sources" aria-label="Recordings"></aside>
   <div class="cornerCol right" role="group" aria-label="Audio actions">
     <button class="corner" id="recordingsBtn" data-label="Browse recordings (⌘J)" aria-label="Browse recordings">${icon("wave", 18)}</button>
-    <button class="corner" id="searchRecBtn" data-label="Search what was said (all transcripts)" aria-label="Search transcripts">${icon("search", 18)}</button>
     <button class="corner" id="addRecBtn" data-label="Open folder or files…" aria-label="Open folder or files">${icon("folderPlus", 18)}</button>
+    <div class="menuWrap">
+      <button class="corner" id="exportBtn" data-label="Export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon("upload", 18)}</button>
+      <div class="menu up" id="exportMenu" role="menu" hidden>
+        <button role="menuitem" data-export="print">${icon("download", 16)}Print or save as PDF (⌘P)</button>
+        <button role="menuitem" data-export="docx">${icon("download", 16)}Word document (.docx)</button>
+        <button role="menuitem" data-export="txt">${icon("download", 16)}Plain text (.txt)</button>
+        <button role="menuitem" data-export="aaf">${icon("download", 16)}Rough cut for the audio editor (AAF + WAV)</button>
+      </div>
+    </div>
   </div>
 </div>
 <div class="dropOverlay" id="dropOverlay" hidden><div>Drop to import script</div></div>

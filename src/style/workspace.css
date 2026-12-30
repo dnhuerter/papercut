@@ -40,7 +40,15 @@
 }
 .corner svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .corner:hover, .corner:focus-visible { border-color: var(--ink); }
-.corner.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.corner.on, .formatbar .iconBtn.on, #commentBtn[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 13%, var(--surface)); border-color: var(--ink-3); color: var(--ink); }
+#themeBtn { position: relative; z-index: 6; margin-left: auto; }
+.cornerCol.right { background: transparent; pointer-events: none; padding-right: 6px; }
+.cornerCol.right > * { pointer-events: auto; }
+.cornerCol.right .menu.up { right: calc(100% + 10px); left: auto; }
+@media screen {
+body:not(.srcOpen, .atStart) .scroller { margin-right: calc(-1 * var(--rail)); padding-right: var(--rail); }
+body:not(.srcFull,.atStart) .srcBody { margin-right:calc(-1 * var(--rail)); padding-right:var(--rail); }
+}
 .corner .aa { font: var(--regular) 14px/1 var(--sans); letter-spacing: -0.02em; }
 .corner::after {
   content: attr(data-label); position: absolute; top: 50%; transform: translateY(-50%);

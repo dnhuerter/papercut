@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, "..");
 const FIRST_PORT = Number(process.env.STP_TEST_PORT || 8791);
 const TESTS = [
   "app.cjs",
+  "feedback.cjs",
   "links.cjs",
   "meaning.cjs",
   "moved.cjs",

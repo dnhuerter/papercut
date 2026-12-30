@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Script and recordings**
+- Pinch to zoom. Use Comments to show or hide threads. Enter saves and Shift+Enter adds a line.
+- Assign an AI voice to selected paragraphs. Play starts at the cursor and levels clips and voices for listening.
+- Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
+- Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
+
 **No grey box while the script plays**
 - The line that is playing no longer gets a grey background. In a clip the word that is playing is still highlighted.
 
@@ -30,8 +36,7 @@
   in Recordings. A recording only counts as the same if its name, size and time are.
 
 **Less crosstalk in the transcript**
-- "Min. level" in a recording hides quiet speech from another microphone in the transcript, the counts and the search.
-  "Off" brings every word back. The audio and the clips in your scripts stay as they are.
+- Matching mono WAV tracks are checked for microphone bleed automatically. The source audio and full transcripts stay intact.
 - The waveform no longer shows names and colours of speakers. They are in the transcript.
 - Fewer wrong names: German "im" and two capitalised words in a row no longer count as someone's name.
 
@@ -84,7 +89,7 @@
 - A click in the margin beside a line plays the script from there, the next one stops it. Space then goes on and stops,
   too. In the text Space stays a space; close to the text a click still puts the cursor into the line.
 - One round button for play and stop sits in the middle below the page, also for a single clip. It replaces the
-  button at the right edge. The voice, the pronunciation and what is left out are in the "…" menu beside it.
+  button at the right edge. The voice and what is left out are in the "…" menu beside it.
 
 **Used passages are grey**
 - What is already in a script is marked in a calm grey in the transcript and the waveform, in both looks. Red stays

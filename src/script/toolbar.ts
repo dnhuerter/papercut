@@ -88,5 +88,5 @@ export function syncToolbar() {
   const align = alignment();
   $("#alignBtn").innerHTML = icon(`align${align}`);
   $("#alignBtn").title = `Align ${align} · click to cycle`;
-  $<HTMLButtonElement>("#commentBtn").disabled = editor.state.selection.empty;
+  $("#commentBtn").lastChild!.textContent = editor.state.selection.empty ? "Comments" : "Comment";
 }

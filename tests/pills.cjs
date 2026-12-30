@@ -84,7 +84,7 @@ run(async () => {
   await pause(400); // the panel marks used passages a moment after an edit
   ok("transcript marks the used words", (await p.locator("#transcript .used").count()) === 5);
   await p.keyboard.press("Space");
-  await pause(700);
+  await p.waitForSelector(".wordPlaying");
   const reds = await p.evaluate(() => {
     const probe = document.body.appendChild(document.createElement("i"));
     probe.style.color = "var(--accent)";
@@ -132,16 +132,11 @@ run(async () => {
   ok("edge drag trims the end, keeps the name", c[0].end < 5.9 && c[0].text === "♪ Gong", JSON.stringify([c[0].text, c[0].end]));
   ok("panel closes after an edge drag", !(await isOpen(gong)));
 
-  // 3. a click on an edge opens the panel; Preview plays; a click outside closes it
+  // 3. a click on an edge opens the panel; a click outside closes it
   await p.mouse.click(...(await edge(gong, "start")));
   await pause(700);
   ok("edge click opens the panel", await isOpen(gong));
-  const preview = gong.locator(".cutPreview");
-  await preview.click();
-  await pause(300);
-  ok("preview plays", (await preview.textContent()).includes("Stop"));
-  await pause(1800);
-  ok("preview ends by itself", (await preview.textContent()).includes("Preview"));
+  ok("no preview controls", (await gong.locator(".cutPreview").count()) === 0);
   await p.mouse.click(...(await paragraph(0)));
   ok("outside click closes the panel", !(await isOpen(gong)));
   await clearClips();
@@ -192,13 +187,13 @@ run(async () => {
   await pill.locator(".cutGap").click();
   await pause(700);
   ok("⋮ opens the cut panel with both sides", (await isOpen(pill)) && (await pill.locator(".innerEdges").isVisible()));
-  const canvas = pill.locator("canvas");
+
   const cut = async () => (await clips())[0].segments.map((s) => [s.start, s.end]);
-  const scrubTo = async (x) => {
-    await canvas.scrollIntoViewIfNeeded();
-    const b = await canvas.boundingBox(),
+  const scrubTo = async (side, dx) => {
+    const b = await pill.locator(`[data-inner="${side}"]`).boundingBox();
+    const x = b.x + b.width / 2,
       y = b.y + b.height / 2;
-    await drag([b.x + b.width * 0.5, y], [b.x + b.width * x, y]);
+    await drag([x, y], [x + dx, y]);
     await p.mouse.up();
     await pause(300);
   };
@@ -211,7 +206,7 @@ run(async () => {
       return start.apply(this, args);
     };
   });
-  await scrubTo(0.49);
+  await scrubTo("end", -2);
   const sounds = () => p.evaluate(() => window.__sounds);
   const scrubbed = await sounds();
   await pause(500);
@@ -221,7 +216,7 @@ run(async () => {
   ok("panel stays open in cut mode", await isOpen(pill));
   await pill.locator('[data-inner="start"]').click();
   await pause(600);
-  await scrubTo(0.53);
+  await scrubTo("start", 3);
   const s2 = await cut();
   ok("start after the cut changes", s2[1][0] > s1[1][0] && s2[0][1] === s1[0][1], JSON.stringify([s1, s2]));
   await words.nth(3).click();
@@ -230,7 +225,7 @@ run(async () => {
   await pause(400);
   await p.mouse.click(...(await edge(pill, "start")));
   await pause(700);
-  await pill.locator(".cutStatus").click();
+  await pill.locator(".cutBody").click({ position: { x: 20, y: 5 } });
   ok("a click inside the panel keeps it open", await isOpen(pill));
   await pill.locator(".cutGap").click();
   ok("⋮ switches the open panel to the cut", (await isOpen(pill)) && (await pill.locator(".innerEdges").isVisible()));
@@ -252,7 +247,7 @@ run(async () => {
   await words.nth(3).click();
   const from = Number(await pill.getAttribute("data-seek-start"));
   await p.keyboard.press("Space");
-  await pause(300);
+  await p.waitForSelector(".wordPlaying");
   ok(
     "Space after a word click plays from there",
     from > s2[1][0] && Number(await p.locator(".wordPlaying").first().getAttribute("data-start")) >= from,
@@ -261,6 +256,12 @@ run(async () => {
   await p.keyboard.press("Space");
   await pause(200);
 
+  await words.nth(2).click();
+  const wordStart = Number(await pill.getAttribute("data-seek-start"));
+  await p.click("#readPlay");
+  await p.waitForSelector(".wordPlaying");
+  ok("the play button starts at the word in the clip", Number(await p.locator(".wordPlaying").first().getAttribute("data-start")) === wordStart);
+  await p.click("#readPlay");
   // 6. drag selected words out of a pill into the text -> second pill
   const count = await words.count();
   await selectWords(words, 3, 4);

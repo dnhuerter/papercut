@@ -12,7 +12,7 @@ import { highlightComment, initComments, renderComments } from "./script/comment
 import { initFiles } from "./script/files";
 import { followMovedClips } from "./script/movedClips";
 import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
-import { initReading, refreshReading, resetReading } from "./script/read/bar";
+import { initReading, resetReading } from "./script/read/bar";
 import { lookInRecordings } from "./script/roles/look";
 import { initSession, openScript, state } from "./script/session";
 import { initStart } from "./script/start";
@@ -32,7 +32,6 @@ function onEdited() {
   renderOutline();
   renderStats();
   renderComments();
-  refreshReading();
   clearTimeout(usedTimer);
   usedTimer = window.setTimeout(refreshUsed, USED_DELAY);
 }

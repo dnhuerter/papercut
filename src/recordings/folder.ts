@@ -1,6 +1,7 @@
 // The folder browser: what is on top of a folder, and what a click does. The list itself is in list.ts.
 import { api, detect, type Listing } from "../api";
 import { icon } from "../icons";
+import { renameInline } from "../rename";
 import { dragIntoScript } from "../script/clip/drag";
 import type { ClipAttrs } from "../script/clip/model";
 import { followMovedClips } from "../script/movedClips";
@@ -13,6 +14,7 @@ import { showCrumbs } from "./crumbs";
 import { linkForm, wireLinks } from "./links";
 import { listHtml, markOrigin, wireFilter } from "./list";
 import { leaveQueue, watchQueue } from "./queue";
+import { wireSearch } from "./search";
 import { speedSwitch, wireSpeed } from "./speed";
 
 type FileEntry = Listing["files"][number];
@@ -25,12 +27,13 @@ export async function openFolder(path: string | null) {
   audio.pause();
   saveView();
   const body = $("#srcBody");
+  showCrumbs(null);
   body.innerHTML = `<div class="srcLoading label">Loading…</div>`;
   try {
     const listing = await api.list(path || undefined);
     if (view().folder !== path || view().recording) return; // the user went on meanwhile
+    body.innerHTML = `${head(listing)}${listHtml(listing, view().projects || [], view().projectNames)}<div class="tHits" id="tHits"><div id="exactHits"></div><div id="similarHits"></div></div>`;
     showCrumbs(listing.path);
-    body.innerHTML = `${head(listing)}${listHtml(listing, view().projects || [])}`;
     wire(body, listing);
     if (from !== path) markOrigin(body, from);
     if (path) void followMovedClips(path);
@@ -44,15 +47,13 @@ export async function openFolder(path: string | null) {
 // ---------- html ----------
 const isProject = (path: string) => !!view().projects?.includes(path);
 
-const FILTER = `<label class="search listSearch">${icon("search", 16)}<input id="srcFilter" type="search" placeholder="Filter…" aria-label="Filter this list"></label>`;
+const FILTER = `<label class="search listSearch">${icon("search", 16)}<input id="srcFilter" type="search" placeholder="Search files and transcripts…" aria-label="Search files and transcripts"></label>`;
 
 const head = (listing: Listing) => (listing.path ? folderHead(listing.path, listing.files) : startHead());
 
 function startHead() {
-  const hint = `<p class="startHint">Open the folder of an episode and click “☆ Make project”. It then stays here, one click away.</p>`;
   return `<div class="listHead">
-    <div class="titleRow"><h2>Recordings</h2><button class="pill small dark" id="openBtn">Open folder or files…</button></div>
-    ${view().projects?.length ? "" : hint}
+    <div class="titleRow"><button class="pill small dark" id="openBtn">Open folder or files…</button></div>
     ${FILTER}
   </div>`;
 }
@@ -62,7 +63,7 @@ function folderHead(path: string, files: FileEntry[]) {
   const pinned = isProject(path);
   return `<div class="listHead">
     <div class="titleRow">
-      <h2 title="${esc(path)}">${esc(baseName(path))}</h2>
+      <h2 title="${esc(path)}">${esc(view().projectNames?.[path] || baseName(path))}</h2>
       <button class="pill small${pinned ? " on" : ""}" id="pinBtn" title="Keep this folder at the top of Recordings">${pinned ? "★ Project" : "☆ Make project"}</button>
     </div>
     <div class="label folderFacts">${total ? `<span>${hms(total)}</span>` : ""}<span id="queueInfo"></span></div>
@@ -72,7 +73,7 @@ function folderHead(path: string, files: FileEntry[]) {
       <button class="pill small" id="linkBtn" title="Download a public recording into this folder">Import from link</button>
     </div>
     ${linkForm()}
-    ${FILTER}
+    ${FILTER}<div id="folderPath"></div>
   </div>`;
 }
 
@@ -80,7 +81,22 @@ function folderHead(path: string, files: FileEntry[]) {
 function wire(body: HTMLElement, { path, files, import: running }: Listing) {
   const rows = $(".list", body);
   const rowAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("tr")?.dataset ?? {};
+  let opening = 0;
   rows.addEventListener("click", (e) => {
+    clearTimeout(opening);
+    const label = (e.target as HTMLElement).closest<HTMLElement>(".projectName");
+    if (label) {
+      if (label.isContentEditable) return;
+      const path = rowAt(e).dir!;
+      if (e.detail === 2)
+        renameInline(label, (name) => {
+          view().projectNames = { ...view().projectNames, [path]: name };
+          label.closest<HTMLElement>("tr")!.dataset.name = name.toLowerCase();
+          saveView();
+        });
+      else opening = window.setTimeout(() => label.isConnected && openFolder(path), 360);
+      return;
+    }
     const { dir, file } = rowAt(e);
     if (file && (e.target as HTMLElement).closest(".unlist")) unlist(file);
     else if (dir !== undefined) openFolder(dir);
@@ -92,6 +108,7 @@ function wire(body: HTMLElement, { path, files, import: running }: Listing) {
     if (file && e.button === 0 && !e.shiftKey && !e.metaKey && !e.ctrlKey) dragFile(e, file);
   });
   wireFilter(body);
+  wireSearch(path || "*");
   if (path) {
     $("#pinBtn").onclick = () => togglePin(path);
     watchQueue(path);

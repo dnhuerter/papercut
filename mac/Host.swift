@@ -22,6 +22,10 @@ final class Host: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc func importScript() {
+        view.evaluateJavaScript("document.getElementById('importInput')?.click()")
+    }
+
     private func makeWindow() {
         let settings = WKWebViewConfiguration()
         settings.mediaTypesRequiringUserActionForPlayback = []

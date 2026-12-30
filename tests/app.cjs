@@ -64,7 +64,7 @@ run(async () => {
   // comments
   await p.click("#commentBtn");
   await p.keyboard.type("Louder?");
-  await p.keyboard.press("Control+Enter");
+  await p.keyboard.press("Enter");
   ok("comment is saved", (await text(".commentBody")) === "Louder?" && (await count(".commentAnchor")) === 1);
   await p.click('[data-act="resolve"]');
   ok("comment is resolved", (await count(".commentCard.resolved")) === 1);
@@ -135,7 +135,7 @@ run(async () => {
   );
   ok("the filter hides a heading without rows", !(await p.locator(".groupHead", { hasText: "Folders" }).isVisible()));
   await p.fill("#srcFilter", "nothing like this");
-  ok("the filter says when nothing matches", await p.isVisible("#noMatch"));
+  ok("the filter hides nonmatching names", !(await p.locator("tr[data-name]:visible").count()));
   await p.click('.crumb[data-path=""]');
   await p.click(".projRow");
   await p.click(`tr[data-file="${REC}/Gong.wav"]`);
@@ -152,7 +152,7 @@ run(async () => {
   await p.route("**/api/queue?*", () => {}); // never answers
   const leaving = [
     ["a recording", () => p.click(`tr[data-file="${REC}/Gong.wav"]`)],
-    ["the search", () => p.click("#searchRecBtn")],
+
     ["another folder", () => p.click('.crumb[data-path=""]')],
   ];
   for (const [place, leave] of leaving) {
@@ -170,9 +170,9 @@ run(async () => {
   await p.unroute("**/api/queue?*");
 
   // searching all transcripts
-  await p.click("#searchRecBtn");
-  await until("search starts with every transcript", () => document.querySelectorAll(".tFile").length === 2);
-  await p.fill("#tSearch", "every hum");
+
+  ok("one search field", !(await count("#searchRecBtn")));
+  await p.fill("#srcFilter", "every hum");
   await p.waitForSelector(".tHit .tTime");
   ok("search finds what was said", /1 exact hit in 1 of 2/.test(await text(".tCount")), await text(".tCount"));
   await p.click(".tHit");
@@ -191,6 +191,7 @@ run(async () => {
   ok("no chapters, and no room taken without markers", !(await count(".chapters")) && !(await p.isVisible("#markers")));
   await p.click("#markBtn");
   await p.keyboard.type("Good line");
+  ok("marker action above waveform", (await p.isVisible(".recHead #markBtn")) && !(await count(".player #markBtn")));
   ok("marker with a note", (await p.inputValue(".mNote")) === "Good line");
   await p.click("#playBtn");
   await until("recording plays", () => document.querySelector("#playBtn.playing") && document.querySelector("#tNow").textContent !== "00:00:00");

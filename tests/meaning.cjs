@@ -6,13 +6,13 @@ run(async () => {
   const { page: p, errors } = await openApp();
   p.setDefaultTimeout(5000);
   const text = (selector) => p.locator(selector).first().textContent();
-  const type = (words) => p.locator("#tSearch").pressSequentially(words, { delay: 40 });
+  const type = (words) => p.locator("#srcFilter").pressSequentially(words, { delay: 40 });
   const similar = (words) => p.waitForFunction((w) => document.querySelector("#similarHits:not([aria-busy]) .tText")?.textContent.includes(w), words);
 
   await p.keyboard.press("Control+j");
   await p.click(`tr[data-dir="${process.env.REC}"]`);
   await p.waitForSelector("#queueInfo");
-  await p.click("#searchRecBtn");
+  await p.click("#srcFilter");
   ok("nothing to choose before searching", (await p.locator("#srcBody .searchRow button").count()) === 0);
 
   // a word that was said, and a passage that means the same
@@ -25,26 +25,27 @@ run(async () => {
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
 
   // a word that was never said
-  await p.fill("#tSearch", "Angst");
+  await p.fill("#srcFilter", "Angst");
   await p.waitForFunction(() => /^Not said/.test(document.querySelector("#similarHits:not([aria-busy]) .tCount")?.textContent));
   ok("finds the moment in other words", /Were you scared\?/.test(await text("#similarHits .tText")), await text("#similarHits .tText"));
   ok("only similar ones if nobody said it", (await p.locator("#exactHits .tHit").count()) === 0);
 
   // more exact hits than fit above the similar ones
-  await p.fill("#tSearch", "th");
+  await p.fill("#srcFilter", "th");
   await p.click("#allExact");
   const all = await p.locator("#exactHits .tHit").count();
   ok("all exact hits on request", all > 5 && (await text("#exactHits .tCount")).startsWith(`${all} exact`), String(all));
 
   // open a similar one
-  await p.fill("#tSearch", "Nachbarn");
+  await p.fill("#srcFilter", "Nachbarn");
   await similar("Neighbours");
   await p.click(".tHit >> text=Neighbours");
   await p.waitForSelector("#transcript .now");
   ok("a hit opens the recording at its passage", (await text("#transcript .now")) === "We", await text("#transcript .now"));
 
+  await p.click("#srcBack");
   // an answer that comes late does not replace the newer one
-  await p.click("#searchRecBtn");
+  await p.click("#srcFilter");
   let late;
   const arrived = new Promise((resolve) => (late = resolve));
   await p.route("**/api/meaning?*q=Angst", async (route) => {
@@ -53,22 +54,22 @@ run(async () => {
     late();
   });
   const asked = p.waitForRequest("**/api/meaning?*q=Angst");
-  await p.fill("#tSearch", "Angst");
+  await p.fill("#srcFilter", "Angst");
   await asked;
-  await p.fill("#tSearch", "Nachbarn");
+  await p.fill("#srcFilter", "Nachbarn");
   await similar("Neighbours");
   await arrived;
   await p.waitForTimeout(300);
   ok("the newest question wins", /Neighbours/.test(await text("#similarHits .tText")));
-  await p.fill("#tSearch", "");
-  await p.waitForSelector(".tFile");
-  ok("an empty field lists the transcripts alone", (await text("#similarHits")) === "");
+  await p.fill("#srcFilter", "");
+  await p.waitForSelector("tr[data-file]");
+  ok("an empty field restores the list", (await text("#similarHits")) === "");
 
   // without the language model the exact hits still come
   await p.click('.crumb[data-path]:not([data-path=""])');
-  await p.click("#searchRecBtn");
+  await p.click("#srcFilter");
   await p.route("**/api/meaning", (route) => route.fulfill({ status: 409, json: { error: "No <model>" } }));
-  await p.fill("#tSearch", "quiet");
+  await p.fill("#srcFilter", "quiet");
   await p.waitForSelector("#similarHits .hint");
   ok("a missing model is explained", (await text("#similarHits .hint")) === "No <model>");
   ok("exact hits need no model", (await p.locator("#exactHits .tHit").count()) === 1);

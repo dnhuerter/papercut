@@ -39,7 +39,12 @@ run(async () => {
 
   await script("one.md");
   await p.waitForSelector(".prose .audioPill .inlineWord");
+  const firstScript = await p.getAttribute(".treeItem.active", "data-script");
   await script("two.md"); // a second script with the same clips, which stays closed later
+  await p.waitForFunction(
+    (id) => document.querySelector(".treeItem.active")?.dataset.script !== id && document.querySelectorAll(".treeItem").length === 2,
+    firstScript,
+  );
   await p.waitForSelector(".prose .audioPill .inlineWord");
   const before = (await clips(p)).map(({ source, ...rest }) => JSON.stringify(rest)).join();
   await p.click("#recordingsBtn");

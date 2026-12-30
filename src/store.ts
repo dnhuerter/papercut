@@ -12,6 +12,7 @@ export interface Comment {
   quote: string;
   created: number;
   resolved?: boolean;
+  replies?: string[];
 }
 
 export interface Script {
@@ -38,6 +39,7 @@ export interface SourcesView {
   folder: string | null;
   recording: string | null;
   projects?: string[];
+  projectNames?: Record<string, string>;
 }
 
 export interface State {
