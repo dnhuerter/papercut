@@ -3,6 +3,7 @@ import { api, detect, type Listing } from "../api";
 import { icon } from "../icons";
 import { dragIntoScript } from "../script/clip/drag";
 import type { ClipAttrs } from "../script/clip/model";
+import { followMovedClips } from "../script/movedClips";
 import { lookInRecordings } from "../script/roles/look";
 import { active, editor } from "../script/session";
 import { toast } from "../ui";
@@ -32,6 +33,7 @@ export async function openFolder(path: string | null) {
     body.innerHTML = `${head(listing)}${listHtml(listing, view().projects || [])}`;
     wire(body, listing);
     if (from !== path) markOrigin(body, from);
+    if (path) void followMovedClips(path);
     lookInRecordings(true); // other recordings, or a new transcript
   } catch (e) {
     body.innerHTML = `<div class="srcEmpty"><p>${esc(message(e))}</p><button class="pill small" id="backBtn">Back to start</button></div>`;

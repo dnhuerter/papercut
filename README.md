@@ -60,6 +60,8 @@ long before the real mix.
 - Pinch on the waveform to zoom in around the playhead, down to two seconds, and swipe left and right to move.
   While it plays, the waveform runs below the playhead. The keys + and − zoom, 0 shows everything.
 - Passages already used in the script are marked in the transcript and on the waveform.
+- **Move or rename your folders**: transcripts, markers, corrected names and the clips in your scripts stay with their
+  recording. If Papercut does not find it by itself, open the new folder once in the panel. Keep the names of the files.
 
 **Transcription (local)**
 - Local Whisper with word timestamps. Nothing is uploaded.

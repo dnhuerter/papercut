@@ -10,6 +10,7 @@ import { refreshUsed } from "./recordings/transcript";
 import { initPlayback } from "./script/clip/playback";
 import { highlightComment, initComments, renderComments } from "./script/comments";
 import { initFiles } from "./script/files";
+import { followMovedClips } from "./script/movedClips";
 import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
 import { initReading, refreshReading, resetReading } from "./script/read/bar";
 import { lookInRecordings } from "./script/roles/look";
@@ -94,6 +95,7 @@ async function boot() {
   applyLayout();
   initSources();
   openScript(state.scripts.find((s) => s.id === state.activeId)?.id || state.scripts[0]?.id || null);
+  void followMovedClips().then(refreshUsed);
   window.addEventListener("beforeunload", (event) => beforeClose(state, event));
   initMacApp();
 }

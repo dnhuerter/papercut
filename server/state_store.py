@@ -49,6 +49,14 @@ def decode(raw: bytes) -> dict:
     return state
 
 
+def nodes(node: dict | None):
+    """A node of a script and everything inside it."""
+    if node:
+        yield node
+        for child in node.get("content", []):
+            yield from nodes(child)
+
+
 def current() -> bytes | None:
     try:
         return STATE.read_bytes()
