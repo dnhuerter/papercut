@@ -85,6 +85,7 @@ long before the real mix.
   Backspace selects it before it deletes it.
 - Space plays the clip you are on. Select words inside a clip and press Backspace to cut them.
 - Open a cut to adjust both edges with a waveform, scrubbing and a ▶ Preview of the transition.
+  A click anywhere else in the script, also on the words of the clip, closes it again.
 
 ## A quick tour
 
