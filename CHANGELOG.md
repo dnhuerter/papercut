@@ -28,6 +28,9 @@
 - The waveform no longer shows names and colours of speakers. They are in the transcript.
 - Fewer wrong names: German "im" and two capitalised words in a row no longer count as someone's name.
 
+**Play and pause as fast as you like**
+- Pausing a recording before its sound has loaded no longer causes an error.
+
 **Page breaks stay still**
 - Empty paragraphs and blank lines no longer make the page breaks jump in the Mac app.
 

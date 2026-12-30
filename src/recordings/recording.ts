@@ -10,7 +10,7 @@ import { initLevel, levelControl, wordCount } from "./level";
 import { initMarkers } from "./markers";
 import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
-import { initPlayer, seek } from "./player";
+import { initPlayer, play, seek } from "./player";
 import { leaveQueue } from "./queue";
 import { dragSelection, insertSelection } from "./selection";
 import { initSpeakers } from "./speakers";
@@ -119,7 +119,7 @@ function initWords() {
     const time = timeAt(e);
     if (time === null) return;
     seek(time, true);
-    audio.play();
+    play();
   });
   box.addEventListener("pointerdown", dragSelection);
   box.addEventListener("dragstart", (e) => e.preventDefault());

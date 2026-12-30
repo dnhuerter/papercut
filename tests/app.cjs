@@ -195,6 +195,14 @@ run(async () => {
   await p.click("#playBtn");
   await until("recording plays", () => document.querySelector("#playBtn.playing") && document.querySelector("#tNow").textContent !== "00:00:00");
   await p.click("#playBtn");
+  const before = errors.length;
+  await p.evaluate(() => {
+    const button = document.querySelector("#playBtn");
+    document.querySelector("#transcript [data-i]").click(); // after a jump the sound has to load first
+    for (let i = 0; i < 4; i++) button.click();
+  });
+  await p.waitForTimeout(300);
+  ok("play and pause faster than the sound loads", !(await count("#playBtn.playing")) && errors.length === before, errors.slice(before).join(" | "));
   await p.keyboard.press("Control+Shift+j");
   ok("full view", await has("srcFull"));
   await p.keyboard.press("Control+Shift+j");

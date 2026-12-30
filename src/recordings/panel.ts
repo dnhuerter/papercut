@@ -9,7 +9,7 @@ import { crumbsHtml, initCrumbs } from "./crumbs";
 import { openFolder, pickRecordings } from "./folder";
 import { addMarker } from "./markers";
 import { drawOverview } from "./overview";
-import { initAudio, seek, togglePlay } from "./player";
+import { initAudio, play, seek, togglePlay } from "./player";
 import { openRecording } from "./recording";
 import { openSearch } from "./search";
 import { initSelection, insertSelection } from "./selection";
@@ -143,7 +143,7 @@ const ZOOM_STEP = 1.5;
 const KEYS: Record<string, () => void> = {
   " ": togglePlay,
   k: () => audio.pause(),
-  l: () => (audio.paused ? audio.play() : seek(audio.currentTime + 5, false)),
+  l: () => (audio.paused ? play() : seek(audio.currentTime + 5, false)),
   j: () => seek(audio.currentTime - 5, false),
   m: addMarker,
   "+": () => zoomBy(ZOOM_STEP),
