@@ -16,10 +16,12 @@ from pathlib import Path
 
 import audio
 import jobs
-from files import CACHE, ROOT, STATE, read_cache, read_json, speakers_file, write_json
+from files import CACHE, ROOT, STATE, read_cache, read_json, write_json
 from moved import cache_file
+from places import speakers_file
 from speaker_names import Clues, Turn, suggest
 from speech_groups import enough, groups
+from state_store import nodes
 from transcripts import load_transcript
 from whisper_setup import whisper_setup, worker_error
 
@@ -155,11 +157,3 @@ def script_text(state: dict | None, p: Path) -> str:
     chosen = using or [s for s in scripts if s.get("id") == state.get("activeId")]
     paragraphs = [n for s in chosen for n in nodes(s.get("doc")) if n.get("type") in ("paragraph", "heading")]
     return "\n".join("".join(child.get("text", "") for child in n.get("content", [])) for n in paragraphs)
-
-
-def nodes(node: dict | None):
-    """A node of a script and everything inside it."""
-    if node:
-        yield node
-        for child in node.get("content", []):
-            yield from nodes(child)

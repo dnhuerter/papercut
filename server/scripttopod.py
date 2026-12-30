@@ -17,6 +17,7 @@ import sys
 import threading
 from http.server import ThreadingHTTPServer
 
+import places
 import transcription
 from files import CACHE, DamagedFile, config
 from web import Handler
@@ -50,6 +51,7 @@ def main() -> None:
     except OSError:
         sys.exit(f"Papercut already running? Port {PORT} is busy. Open http://{HOST}:{PORT}/")
     threading.Thread(target=transcription.work, daemon=True).start()
+    threading.Thread(target=places.remember_used, daemon=True).start()
     url = f"http://{HOST}:{PORT}/"
     print(f"Papercut running at {url}  (Ctrl+C to stop)", flush=True)
     if not from_app and "--no-browser" not in sys.argv and sys.platform == "darwin":

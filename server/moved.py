@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import os
 from pathlib import Path
 
 from files import DATA, key_for, read_cache
@@ -28,7 +29,11 @@ def earlier_keys(p: Path) -> list[str]:
     p = p.resolve()
     st = p.stat()
     places = [p.parent, *(f for f in earlier_folders(DATA) if f.name == p.parent.name)]
-    return [hashlib.sha1(f"{f / p.name}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:20] for f in places]
+    return [old_key(f / p.name, st) for f in places]
+
+
+def old_key(place: Path, st: os.stat_result) -> str:
+    return hashlib.sha1(f"{place}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:20]
 
 
 @functools.lru_cache(maxsize=1)

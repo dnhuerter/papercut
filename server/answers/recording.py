@@ -5,16 +5,18 @@ from __future__ import annotations
 import audio
 import jobs
 import levels
+import places
 import speakers
 import transcripts
-from files import markers_file, read_json, write_json
-from params import Refused, recording_param
+from files import read_json, write_json
+from params import Refused, folder_param, recording_param
 
 LONGEST_PART = 600  # seconds
 
 
 def get_recording(q: dict) -> dict:
     p = recording_param(q)
+    places.remember(p)
     return {
         "path": str(p),
         "name": p.name,
@@ -22,7 +24,7 @@ def get_recording(q: dict) -> dict:
         "duration": audio.duration(p),
         "transcript": speakers.load(p, unfiltered=q.get("allWords") == "1"),
         "minimumDb": levels.minimum(p),
-        "markers": read_json(markers_file(p), []),
+        "markers": read_json(places.markers_file(p), []),
     }
 
 
@@ -45,8 +47,14 @@ def get_fine_peaks(q: dict) -> dict:
 
 
 def put_markers(q: dict) -> dict:
-    write_json(markers_file(recording_param(q)), q.get("markers", []))
+    write_json(places.markers_file(recording_param(q)), q.get("markers", []))
     return {"ok": True}
+
+
+def post_moved(q: dict) -> dict:
+    """Where the recordings of clips are now, if their folder was moved. `folder`: the one the user is looking at."""
+    paths = [str(path) for path in q.get("paths") or []]
+    return {"moved": places.find(paths, folder_param({"path": q["folder"]}) if q.get("folder") else None)}
 
 
 def post_speakers(q: dict) -> dict:

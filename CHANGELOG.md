@@ -7,6 +7,12 @@
 - If the service cannot be reached, the browser keeps a draft and offers it as a download the next time.
 - `server/recover.py` lists, checks and restores backups. `server/doctor.py` checks that everything the app needs is there.
 
+**Markers, names and clips survive a move, too**
+- After the folder of a recording was moved or renamed, its markers and the speaker names you corrected come along, and
+  the clips in all your scripts point to the new place.
+- Papercut looks near the old place and in your projects when it starts. If the folder went somewhere else, open it once
+  in Recordings. A recording only counts as the same if its name, size and time are.
+
 **Less crosstalk in the transcript**
 - "Min. level" in a recording hides quiet speech from another microphone in the transcript, the counts and the search.
   "Off" brings every word back. The audio and the clips in your scripts stay as they are.

@@ -13,6 +13,7 @@ const TESTS = [
   "app.cjs",
   "links.cjs",
   "meaning.cjs",
+  "moved.cjs",
   "name.cjs",
   "pages.cjs",
   "pills.cjs",

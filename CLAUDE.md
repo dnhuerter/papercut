@@ -57,6 +57,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/answers/*`, `params.py` | One short function per request, the work is in the other modules; checks of paths in a request |
 | `server/files.py` | Paths, allowed folders, reading and writing JSON |
 | `server/moved.py` | Finds the cached results of a recording again after its folder was moved |
+| `server/places.py`, `src/script/movedClips.ts` | Where recordings were: markers, corrected names and clips follow a moved folder |
 | `server/speakers.py`, `speaker_names.py` | Who speaks: voices and corrections; guessing names from text (pure functions) |
 | `server/whisper_speed.py` | Fast or accurate: which Whisper model runs where on this computer |
 | `server/levels.py`, `speech_groups.py`, `src/recordings/level.ts` | Reversible per-recording level filter and shared speech boundaries |

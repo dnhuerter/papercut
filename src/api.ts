@@ -114,6 +114,8 @@ export const api = {
   recording: (path: string) => get<Recording>("/api/recording", { path }),
   chooseLevel: (path: string, minimumDb: number | null) => send<Recording>("PUT", "/api/level", { path, minimumDb }),
   clipRecording: (path: string) => get<Recording>("/api/recording", { path, allWords: "1" }),
+  /** Where recordings that are gone from their place are now. `folder`: one to look in, too. */
+  findMoved: (paths: string[], folder?: string) => send<{ moved: Record<string, string> }>("POST", "/api/moved", { paths, folder }),
   peaks: (path: string) => get<{ peaks: number[]; duration: number }>("/api/peaks", { path }),
   /** Every hundredth of a second as a byte, in base64; 255 stands for `top`. */
   finePeaks: (path: string, part?: { from: number; length: number }) =>

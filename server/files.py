@@ -125,14 +125,7 @@ def audio_files(folder: Path, depth: int = 6):
         yield from (Path(dirpath) / name for name in sorted(filenames) if is_audio(name))
 
 
-def markers_file(recording: Path) -> Path:
-    return own_file("markers", recording)
-
-
-def speakers_file(recording: Path) -> Path:
-    return own_file("speakers", recording)
-
-
 def own_file(kind: str, recording: Path) -> Path:
-    """What the user adds to a recording. It stays when the file changes, unlike the cache."""
+    """What the user adds to a recording. It stays when the file changes, unlike the cache.
+    places.py brings it along when the recording is moved."""
     return DATA / kind / f"{hashlib.sha1(str(recording).encode()).hexdigest()[:20]}.json"
