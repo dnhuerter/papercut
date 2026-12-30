@@ -41,16 +41,25 @@ function applyCell(el: HTMLElement, { background, widths }: Cell) {
 
 function readTable(table: Element): TableLook {
   const columns = columnWidths(table);
+  return ownCells(table).map((row) =>
+    row.map(({ el, column, span }) => ({
+      background: fill(value(child(child(el, "tcPr"), "shd"), "fill")),
+      widths: columns.slice(column, column + span),
+    })),
+  );
+}
+
+/** The cells of every row, without those that only go on with the one above. */
+export function ownCells(table: Element) {
   const above = new Set<number>(); // columns that have a cell a merged one can belong to
   return children(table, "tr").map((row) => {
-    const cells: Cell[] = [];
+    const cells: { el: Element; column: number; span: number }[] = [];
     let column = 0;
     for (const el of children(row, "tc")) {
       const settings = child(el, "tcPr");
       const span = Number(value(child(settings, "gridSpan"))) || 1;
       const merge = child(settings, "vMerge");
-      const isMerged = !!merge && value(merge) !== "restart" && above.has(column);
-      if (!isMerged) cells.push({ background: fill(value(child(settings, "shd"), "fill")), widths: columns.slice(column, column + span) });
+      if (!merge || value(merge) === "restart" || !above.has(column)) cells.push({ el, column, span });
       above.add(column);
       column += span;
     }

@@ -28,6 +28,7 @@ const TESTS = [
   "word.cjs",
   "word-export.cjs",
   "word-layout.cjs",
+  "word-original.cjs",
   "writing.cjs",
   "zoom.cjs",
 ];

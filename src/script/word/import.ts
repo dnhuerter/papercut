@@ -4,6 +4,7 @@ import mammoth from "mammoth";
 import type { Running } from "../pages/running";
 import { all, child, create, first, openWord, readXml, relationshipsOf, setValue, value, type WordFile } from "./file";
 import { applyLooks, lookStyles, markLooks } from "./looks";
+import { applyOrigins, markOrigins } from "./origins";
 import { applyPictures, markPictures } from "./pictures";
 import { readRunning } from "./running";
 import { applyTables, markTables, tableStyles } from "./tables";
@@ -21,11 +22,13 @@ const STYLES = [
   "br[type='page'] => hr.pageBreak",
 ];
 
-export async function wordToHtml(file: File): Promise<{ html: string; running: Running | null }> {
+export async function wordToHtml(file: File, withOrigins = false): Promise<{ html: string; running: Running | null }> {
   const word = await openWord(await file.arrayBuffer());
   const links = await readXml(word.zip, relationshipsOf(DOCUMENT));
   const running = await readRunning(word, async (part, path) => convert(asDocument(part, word), await readXml(word.zip, path), word));
+  if (withOrigins) markOrigins(word.text);
   const body = await convert(word.text, links, word);
+  if (withOrigins) applyOrigins(body);
   for (const mark of body.querySelectorAll<HTMLElement>("i.pageBreak")) openPage(mark);
   for (const el of body.querySelectorAll<HTMLElement>("p, li, h1, h2, h3, h4")) {
     if (el.textContent?.includes("\t")) el.style.whiteSpace = "pre-wrap"; // otherwise a tab counts as a space
@@ -78,6 +81,7 @@ function openPage(mark: HTMLElement) {
   rest.setEnd(first, first === mark ? 0 : first.childNodes.length);
   let opening = (first.matches("p, h1, h2, h3, h4") ? first.cloneNode() : document.createElement("p")) as HTMLElement;
   opening.append(rest.extractContents());
+  if (first.dataset.origin) opening.dataset.origin = first.dataset.origin;
   if (first.matches("li")) first.append(opening);
   else first.after(opening);
   mark.remove();

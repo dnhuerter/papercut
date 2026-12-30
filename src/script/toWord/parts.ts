@@ -4,8 +4,10 @@ import { type Node, text } from "./xml";
 
 const OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const PACKAGE = "http://schemas.openxmlformats.org/package/2006";
-const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml";
-const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+export const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml";
+export const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+export const TYPES = `${PACKAGE}/content-types`;
+export const COMMENT_STATES = "http://schemas.microsoft.com/office/2011/relationships/commentsExtended";
 export const NAMESPACES = [
   'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',
   `xmlns:r="${OFFICE}"`,
@@ -21,16 +23,24 @@ export const NAMESPACES = [
 /** What one part of the file points to: pictures, web addresses, other parts. */
 export class Links {
   private all: string[] = [];
+  readonly targets: string[] = [];
+
+  /** Links that are added to those of another file need numbers that are free there. */
+  constructor(private prefix = "rId") {}
 
   add(type: string, target: string, external = false) {
     const link = `Type="${type.includes(":") ? type : `${OFFICE}/${type}`}" Target="${text(target)}"${external ? ' TargetMode="External"' : ""}`;
     const at = this.all.indexOf(link);
-    return `rId${at < 0 ? this.all.push(link) : at + 1}`;
+    if (at < 0) this.targets.push(target);
+    return `${this.prefix}${at < 0 ? this.all.push(link) : at + 1}`;
+  }
+
+  get elements() {
+    return this.all.map((link, i) => `<Relationship Id="${this.prefix}${i + 1}" ${link}/>`).join("");
   }
 
   get xml() {
-    const links = this.all.map((link, i) => `<Relationship Id="rId${i + 1}" ${link}/>`);
-    return `${HEAD}<Relationships xmlns="${PACKAGE}/relationships">${links.join("")}</Relationships>`;
+    return `${HEAD}<Relationships xmlns="${PACKAGE}/relationships">${this.elements}</Relationships>`;
   }
 }
 
@@ -65,7 +75,7 @@ export class WordParts {
     };
     const known = Object.entries(defaults).map(([extension, type]) => `<Default Extension="${extension}" ContentType="${type}"/>`);
     const core = '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>';
-    this.zip.file("[Content_Types].xml", `${HEAD}<Types xmlns="${PACKAGE}/content-types">${known.join("")}${core}${this.types.join("")}</Types>`);
+    this.zip.file("[Content_Types].xml", `${HEAD}<Types xmlns="${TYPES}">${known.join("")}${core}${this.types.join("")}</Types>`);
   }
 }
 
@@ -77,7 +87,7 @@ export interface Picture {
 }
 
 /** Puts every picture into the file once. One that cannot be read is left out. */
-export async function addPictures(nodes: Iterable<Node>, zip: JSZip) {
+export async function addPictures(nodes: Iterable<Node>, zip: JSZip, name = "image") {
   const pictures = new Map<string, Picture>();
   for (const { type, attrs } of nodes) {
     if (type !== "image" || pictures.has(attrs!.src)) continue;
@@ -85,7 +95,7 @@ export async function addPictures(nodes: Iterable<Node>, zip: JSZip) {
     if (!image) continue;
     const src = /^data:image\/(png|jpeg|gif);base64,/.test(attrs!.src) ? attrs!.src : asPng(image); // others are unknown to older versions of Word
     const [, extension, data] = /^data:image\/(\w+);base64,(.*)$/s.exec(src)!;
-    const path = `media/image${pictures.size + 1}.${extension}`;
+    const path = `media/${name}${pictures.size + 1}.${extension}`;
     zip.file(`word/${path}`, data, { base64: true });
     pictures.set(attrs!.src, { path, width: image.naturalWidth, height: image.naturalHeight });
   }
