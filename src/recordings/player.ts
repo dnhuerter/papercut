@@ -35,8 +35,15 @@ export function initPlayer() {
   updatePlayer();
 }
 
+/** Pausing before the sound has loaded ends the start with an AbortError. That is no error here. */
+export function play() {
+  audio.play().catch((e) => {
+    if (e.name !== "AbortError") throw e;
+  });
+}
+
 export function togglePlay() {
-  if (audio.paused) audio.play();
+  if (audio.paused) play();
   else audio.pause();
 }
 
@@ -53,8 +60,11 @@ export function seek(time: number, scroll: boolean) {
   drawOverview();
 }
 
+let frame = 0;
+
 /** Runs on every frame while it plays. */
 function onFrame() {
+  cancelAnimationFrame(frame); // after a quick pause and play the one before still waits
   if (!open) return;
   const before = open.now;
   setNow(wordAt(open.words, audio.currentTime + 0.001));
@@ -62,7 +72,7 @@ function onFrame() {
   updatePlayer();
   if (!scrubbing) glide(); // the waveform stays still below the pointer
   drawOverview();
-  if (!audio.paused) requestAnimationFrame(onFrame);
+  if (!audio.paused) frame = requestAnimationFrame(onFrame);
 }
 
 function updatePlayer() {
