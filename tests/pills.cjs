@@ -224,6 +224,19 @@ run(async () => {
   await scrubTo(0.53);
   const s2 = await cut();
   ok("start after the cut changes", s2[1][0] > s1[1][0] && s2[0][1] === s1[0][1], JSON.stringify([s1, s2]));
+  await words.nth(3).click();
+  ok("a click into the clip's own words closes the panel", !(await isOpen(pill)));
+  ok("and puts the cursor there", (await pill.locator(".audioSeekCaret").count()) === 1);
+  await pause(400);
+  await p.mouse.click(...(await edge(pill, "start")));
+  await pause(700);
+  await pill.locator(".cutStatus").click();
+  ok("a click inside the panel keeps it open", await isOpen(pill));
+  await pill.locator(".cutGap").click();
+  ok("⋮ switches the open panel to the cut", (await isOpen(pill)) && (await pill.locator(".innerEdges").isVisible()));
+  const box = await pill.boundingBox();
+  await p.mouse.click(box.x + box.width / 2, box.y + 2);
+  ok("a click on the clip beside its words closes the panel", !(await isOpen(pill)));
   await p.mouse.click(...(await paragraph(0)));
 
   // 5. click a word, Space plays from there

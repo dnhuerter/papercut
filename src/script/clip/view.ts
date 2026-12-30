@@ -124,7 +124,12 @@ export class ClipView implements NodeView, ClipHost {
 
   private onPointerDownAnywhere(e: PointerEvent) {
     this.cursor.clear();
-    if (!this.dom.contains(e.target as Node)) this.panel.closeUnlessDragging();
+    if (!this.isOnControls(e.target as Element)) this.panel.closeUnlessDragging();
+  }
+
+  /** The panel and the buttons that open it. The clip's words count as elsewhere, like the rest of the script. */
+  private isOnControls(target: Element) {
+    return this.dom.contains(target) && !!target.closest("button, .cutPanel");
   }
 
   /** A click into the words places the cursor. */
