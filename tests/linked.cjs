@@ -78,5 +78,24 @@ run(async () => {
   await write(`<p>O-Ton Jonas: ${SAID} ${web.url}/article</p><p>MOD: Good night.</p>`);
   await p.locator("#toast", { hasText: "no recording behind" }).waitFor();
   ok("a link without a recording says so", true);
+
+  // the words are not written yet: all of the recording, and later their passage
+  const label = `<p>O-Ton (<a href="${web.url}/talk.wav?t=5)">${web.url}/talk.wav?t=5)</a></p>`;
+  await write(`${label}${"<p></p>".repeat(5)}<p>MOD: Good night.</p>`);
+  await untilClips(1);
+  const [whole] = await clips(p);
+  ok("a label with a link gets all of the recording, from the time in the link", whole.start === 5 && whole.end > 25, `${whole.start}-${whole.end}`);
+  ok("its bubble shows the name", whole.text === "♪ talk" && (await paragraphs())[1] === "clip", whole.text);
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-whole.png") });
+  const end = await p.evaluate(() => window.__stp.editor.state.doc.firstChild.nodeSize - 1);
+  await p.evaluate((end) => window.__stp.editor.chain().focus(end).run(), end);
+  await p.keyboard.press("Enter");
+  await p.keyboard.type("It was the most peaceful silence I have ever heard.");
+  await p.evaluate(() => window.__stp.editor.commands.focus("end"));
+  await p.waitForFunction(() => /peaceful/.test(document.querySelector(".prose .audioPill")?.textContent));
+  ok(
+    "the passage takes its place when the words are written",
+    (await paragraphs()).slice(0, 3).join() === "text+text,text,clip" && (await clips(p)).length === 1,
+  );
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

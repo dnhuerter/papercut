@@ -13,7 +13,8 @@ export interface ClipAttrs {
   text: string;
   speaker: string | null;
   segments: Part[] | null; // the kept parts, when something was cut out inside
-  meta?: { id?: string; check?: string } | null; // `check`: why the user should listen to it
+  // `check`: why the user should listen to it; `link`: it came as all of the recording behind this link
+  meta?: { id?: string; check?: string; link?: string } | null;
 }
 
 /** A boundary that can be moved: an outer edge, or one side of the cut after part number `cut`. */
@@ -21,6 +22,9 @@ export interface Edge {
   side: "start" | "end";
   cut: number | null;
 }
+
+/** The link of a clip that is still all of its recording; null once it was cut. */
+export const wholeOf = (clip: ClipAttrs) => (clip.segments ? null : (clip.meta?.link ?? null));
 
 const SHORTEST = 0.02; // seconds a part keeps when its edge is moved
 

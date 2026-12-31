@@ -38,6 +38,16 @@ class Quote(unittest.TestCase):
         self.assertIsNone(linked.cut(INTERVIEW, ""))
 
 
+class Whole(unittest.TestCase):
+    def test_from_the_time_in_the_link(self):
+        for time, start in {"": 0, "?t=5": 5, "?v=x&t=0m7s": 7, "#t=4s": 4, "?t=9h": 0, "?t=1735000000": 0, "?part=5": 0}.items():
+            with mock.patch.object(linked, "recording", return_value=INTERVIEW):
+                clip = linked.find(LINK + time, [], print)["clip"]
+            self.assertEqual(clip["parts"][0]["start"], start, time)
+        self.assertAlmostEqual(clip["parts"][0]["end"], linked.audio.duration(INTERVIEW))
+        self.assertEqual(clip["text"], "♪ Interview_Jonas_Reed")
+
+
 class Recording(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -57,8 +67,8 @@ class Recording(unittest.TestCase):
 
     def test_a_link_is_downloaded_once_unless_its_file_is_gone(self):
         fetch = self.patch(links, "fetch", mock.Mock(return_value=self.file))
-        for _ in range(2):
-            self.assertEqual(linked.recording(LINK, print), self.file)
+        for time in ("", "", "?t=90"):
+            self.assertEqual(linked.recording(LINK + time, print), self.file)
         self.assertEqual(fetch.call_count, 1)
         self.file.unlink()
         linked.recording(LINK, print)
