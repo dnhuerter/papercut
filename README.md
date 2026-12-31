@@ -46,7 +46,7 @@ long before the real mix.
   tracked changes, sections, headers and page settings from the imported file. Only what you changed is different. The
   imported file itself is never touched.
 
-- **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
+- **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, German and English, the clips
   play in between. Unconfirmed lines are skipped. The speaker button lists uncertain roles, clips to check and quotes missing a clip.
 - **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.
   Space then goes on and stops, too. In text, double-tap Space to start or stop. A single Space still types a space. Play starts at the cursor, including inside clips.
@@ -147,7 +147,8 @@ Be aware of these gaps before you rely on it:
 - **The AAF has only been checked by reading it back,** not yet by opening it in every DAW. Try
   it in yours with a short script first. Recordings recorded on separate devices are not
   aligned against each other.
-- **The AI voice only speaks German.** It is a placeholder for the table read; the rough cut still leaves silence for the host.
+- **The AI voice speaks German and English.** Common words in a sentence decide which, so an English name inside a German
+  sentence is read by the German voice. It is a placeholder for the table read; the rough cut still leaves silence for the host.
 - **Who speaks can be wrong,** above all in scripts without any label. Guesses are marked, but look through
   the margin before you rely on it. The style of the words is judged by simple rules for German and English.
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
@@ -197,11 +198,12 @@ its language model:
 ./server/get_meaning_model.sh
 ```
 
-The AI voice for the table read needs one package there and its model:
+The AI voice for the table read needs two packages there and its models, one for German and one for English:
 
 ```sh
-~/path/to/venv/bin/python -m pip install safetensors
+~/path/to/venv/bin/python -m pip install safetensors ptts==0.10.2
 ./server/get_voice.sh
+./server/get_english_voice.sh
 ```
 
 Whisper on the graphics chip of Macs with Apple silicon gets its own environment `.venv-gpu`, so yours stays
@@ -227,7 +229,7 @@ PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. `whisper_speed.py` picks the model and the chip, `speech.py` leaves out long pauses. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/meaning.py` | Search by meaning: cuts transcripts into passages and keeps their index. `meaning_model.py` runs `meaning_worker.py`, the process with the language model. |
-| `server/voice.py` | The AI voice: runs `voice_worker.py` and keeps every spoken line. |
+| `server/voice.py` | The AI voice: runs `voice_worker.py` (German) and `voice_english_worker.py`, and keeps every spoken line. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. The steps are in `server/export/`. |
 | `tests/` | Unit tests for the server and the export timeline, and browser tests with the demo episode. |
 
