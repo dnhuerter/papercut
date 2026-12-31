@@ -5,6 +5,8 @@ import { uid } from "../../util";
 import { editor } from "../session";
 import type { ClipAttrs } from "./model";
 
+const FINISHED = 10_000; // without a change, longer than a pause to think of the next word
+
 export interface ClipBelow {
   line: number; // place of the line in the script
   clip: QuoteClip;
@@ -21,15 +23,33 @@ export function insertBelow(clips: ClipBelow[]) {
     tr.insert(endOfLine(line), paragraph.create(null, node.create(attrsOf(clip))));
     if (typeof instead === "number") tr.delete(tr.mapping.map(instead), tr.mapping.map(endOfLine(instead), -1));
   }
-  editor.view.dispatch(tr);
-  editor.view.dispatch(closeHistory(editor.state.tr));
+  inserting = true;
+  try {
+    editor.view.dispatch(tr);
+    editor.view.dispatch(closeHistory(editor.state.tr));
+  } finally {
+    inserting = false;
+  }
 }
 
 export const endOfLine = (pos: number) => pos + editor.state.doc.nodeAt(pos)!.nodeSize;
 
-/** Whether the cursor is in a line: it may not be finished. */
+let writing = 0;
+let inserting = false; // a change by the app, not by the user
+
+/** After every change. Calls back when nothing was written for a while: a line is finished then, even with the cursor in it. */
+export function whenFinished(then: () => void) {
+  if (inserting) return;
+  clearTimeout(writing);
+  writing = window.setTimeout(() => {
+    writing = 0;
+    then();
+  }, FINISHED);
+}
+
+/** Whether a line is being written. The cursor alone does not say so: it also stays where the user clicked or pasted. */
 export function isWriting(line: number) {
-  const cursor = editor.isFocused ? editor.state.selection.head : -1;
+  const cursor = writing && editor.isFocused ? editor.state.selection.head : -1;
   return cursor > line && cursor < endOfLine(line);
 }
 

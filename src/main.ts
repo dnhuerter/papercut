@@ -7,6 +7,7 @@ import { applyLayout, initLayout } from "./layout";
 import { initMacApp } from "./macApp";
 import { initSources } from "./recordings/panel";
 import { refreshUsed } from "./recordings/transcript";
+import { whenFinished } from "./script/clip/below";
 import { initPlayback } from "./script/clip/playback";
 import { highlightComment, initComments, renderComments } from "./script/comments";
 import { initFiles } from "./script/files";
@@ -31,6 +32,7 @@ const USED_DELAY = 400; // marking used passages walks through every script, so 
 let usedTimer = 0;
 
 function onEdited() {
+  whenFinished(getClips);
   lookInRecordings();
   renderOutline();
   renderStats();
@@ -42,6 +44,11 @@ function onEdited() {
 function onSelected() {
   syncToolbar();
   highlightComment();
+  getClips();
+}
+
+/** For quotes that have none yet. */
+function getClips() {
   followLinks();
   placeQuotes();
 }

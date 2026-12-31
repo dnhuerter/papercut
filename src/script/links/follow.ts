@@ -69,7 +69,7 @@ async function ask(link: string, lines: string[]) {
 }
 
 // ---------- the script ----------
-/** The first quote that has no clip yet. The line with the cursor waits, because it may not be finished. */
+/** The first quote that has no clip yet. The line that is being written waits. */
 function nextQuote() {
   const script = active();
   if (!script) return undefined;
