@@ -36,6 +36,7 @@ function belowLabels(lines: Read[]) {
   let label: Label | null = null;
   let look: string | null = null;
   return lines.map((line) => {
+    if (line.wholeClip) return null; // it stands between a label and the words that are still to come
     if (line.label || line.title) {
       label = line.label?.alone ? line.label : null;
       look = null;

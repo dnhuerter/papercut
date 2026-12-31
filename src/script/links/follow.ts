@@ -34,22 +34,27 @@ async function work() {
   }
 }
 
-async function bring({ key, link, lines }: LinkedQuote) {
+async function bring(quote: LinkedQuote) {
+  const { key, link, lines } = quote;
   const script = active()!;
   try {
     const answer = await ask(link, lines);
     if (active() !== script) return; // it is asked for again when the script is open, and then the recording is there
-    if ("clip" in answer && !insert(key, answer.clip)) return; // the quote was changed or deleted meanwhile
+    if ("clip" in answer && !insert(quote, answer.clip)) return; // the quote was changed or deleted meanwhile
     script.linked = [...(script.linked ?? []), key];
     save(state);
-    toast("clip" in answer ? `Inserted a quote from ${answer.clip.name}` : `No clip for “${excerpt(lines[0])}”: ${answer.why}`);
+    if ("clip" in answer) toast(`Inserted ${lines.length ? "a quote from" : "all of"} ${answer.clip.name}`);
+    else if (quote.instead === null) toast(`No clip for “${excerpt(quote)}”: ${answer.why}`); // else all of it is there
   } catch (e) {
     failed.add(key);
-    toast(`No clip for “${excerpt(lines[0])}”: ${message(e)}`);
+    toast(`No clip for “${excerpt(quote)}”: ${message(e)}`);
   }
 }
 
-const excerpt = (text: string) => (text.length > 40 ? `${text.slice(0, 40).trim()}…` : text);
+function excerpt({ lines, link }: LinkedQuote) {
+  const text = lines[0] ?? link;
+  return text.length > 40 ? `${text.slice(0, 40).trim()}…` : text;
+}
 
 async function ask(link: string, lines: string[]) {
   setWork("Quote from link: Connecting");
@@ -73,9 +78,12 @@ function nextQuote() {
 }
 
 /** Below every place where the quote stands. False if there is none any more. */
-function insert(key: string, clip: QuoteClip) {
+function insert({ key, link, lines: words }: LinkedQuote, clip: QuoteClip) {
   const lines = readQuoteLines();
   const places = linkedQuotes(lines).filter((quote) => quote.key === key);
-  if (places.length) insertBelow(places.map(({ at }) => ({ line: lines[at[1]].pos, clip })));
+  if (places.length) {
+    const all = words.length ? {} : { link };
+    insertBelow(places.map(({ at, instead }) => ({ line: lines[at[1]].pos, clip, ...all, instead: instead === null ? null : lines[instead].pos })));
+  }
   return places.length > 0;
 }

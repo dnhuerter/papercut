@@ -70,8 +70,6 @@ export const shell = () => `
       <button class="pill small" id="newFolder">+ Folder</button>
     </div>
     <nav class="tree" id="tree" aria-label="Scripts"></nav>
-    <div class="sideHead contentsHead"><span class="label">Contents</span></div>
-    <ol class="outline" id="outline"></ol>
   </aside>
   <main class="workspace" id="workspace">
     ${readBar()}
@@ -108,6 +106,7 @@ export const shell = () => `
       <span class="stats label"><span id="stats"></span><span id="pageCount"></span></span>
     </div>
     <div class="scroller" id="scroller">
+      <nav class="contents" id="contents" aria-label="Contents" hidden><ol class="outline" id="outline"></ol></nav>
       <div class="pageRow">
         <article class="page" id="page">
           <div id="sheets" aria-hidden="true"></div>

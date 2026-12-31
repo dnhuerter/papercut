@@ -34,7 +34,9 @@ long before the real mix.
   the pages get smaller, with the same breaks.
 - Print or save as PDF (⌘P) with the same pages as on screen.
 - Tab and ⇧Tab in text and lists. Page breaks and tabs from Word files are kept.
-- Outline, comments, folders, word count and an estimated running time (150 words per minute).
+- **Contents beside the page**: the headings stand left of the page, the chapter in view is bright, a click goes there. Without
+  room beside the page they shrink to short lines, and the pointer brings the titles back.
+- Comments, folders, word count and an estimated running time (150 words per minute).
 - A dark look, and a light one on paper (the half-filled circle at the top right). Prints and PDFs are always on white.
 - A collapsible formatting bar (⌥⌘F) and export as `.txt`.
 - **Export as a Word document** (`.docx`) with fonts, colours, lists, tables, pictures, headers, footers, page breaks
@@ -62,7 +64,8 @@ long before the real mix.
 - **Quotes with a link get their clip by themselves**: put a public link next to a quote that is written out in the script,
   as a hyperlink or as an address, in its line or right above or below it. Papercut downloads the recording in the background,
   transcribes it, finds the words and puts the clip below the quote. Your text stays. The recordings are kept in `data/linked`.
-  Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
+  Without the words, "O-Ton (link)" gets all of the recording, from the time in the link (`t=95`). Trim it, or write the
+  words later and their passage takes its place. Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
 - **Quotes from the open folder get their clip by themselves**: open a script and the folder with its recordings. Papercut
   compares every quote with all transcripts, takes the best place and puts the clip below the quote. Nothing asks you
   while you write. Clips to check have a dashed border and a question mark: click it if the clip is right. The speaker
@@ -113,7 +116,7 @@ Most of the time you work with both side panels closed: just the page.
 | ![Script editor](docs/1-script.png) **Start on a clean page.** Write or import a script; clips sit right between the lines. | ![Recordings](docs/2-recordings.png) **Open the recordings panel** on the right (⌘J). |
 | ![Folder](docs/3-folder.png) **Browse a folder** and transcribe it locally, one file or all at once. | ![Transcript](docs/4-transcript.png) **Select words** in a transcript. The waveform shows the selection live. |
 | ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's handles** to open it wider or tighter, with the waveform to guide you. |
-| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder: exact hits first, below them what is similar in meaning. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
+| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder: exact hits first, below them what is similar in meaning. | ![Scripts](docs/8-scripts.png) **Your scripts and folders** live in the left panel (⌘\\). |
 | ![Light look](docs/9-light.png) **Prefer it light?** The half-filled circle at the top right switches to ink on paper. | |
 
 ## A rough cut for the audio editor
