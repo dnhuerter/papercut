@@ -5,6 +5,7 @@
 **Script and recordings**
 - Pinch to zoom. Use Comments to show or hide threads. Enter saves and Shift+Enter adds a line.
 - Assign an AI voice to selected paragraphs. Play starts at the cursor and levels clips and voices for listening.
+- Open a folder with Papercut from the Finder or another app, and it shows in Recordings.
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
