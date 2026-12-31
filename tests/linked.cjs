@@ -20,9 +20,11 @@ const installed = (program, flag) => {
 
 async function serve() {
   const web = { downloads: 0 };
-  const server = http.createServer((request, response) => {
+  web.finished = new Promise((r) => (web.finish = r));
+  const server = http.createServer(async (request, response) => {
     if (request.url === "/article") return response.writeHead(200, { "Content-Type": "text/html" }).end("<p>Only text</p>");
     if (request.method === "GET") web.downloads++;
+    if (request.method === "GET" && request.url === "/slow.wav") await web.finished;
     response.writeHead(200, { "Content-Type": "audio/wav", "Content-Length": TALK.length });
     response.end(request.method === "GET" ? TALK : undefined);
   });
@@ -72,6 +74,13 @@ run(async () => {
   ok("and gets its clip when the cursor leaves it", /torch/.test((await clips(p))[0].text));
   ok("the same link is downloaded once", web.downloads === first, String(web.downloads));
 
+  // the cursor often stays where the link was pasted
+  const pasted = "I knew every hum of that building";
+  await write(`<p>O-Ton ( ${web.url}/talk.wav)</p><p><em>„${pasted}"</em></p><p>MOD: Good night.</p>`);
+  await p.evaluate(() => window.__stp.editor.commands.focus(12));
+  await p.waitForFunction(() => document.querySelector(".prose .audioPill")?.textContent.includes("hum of"));
+  ok("a line with the cursor gets its clip when nothing is written for a while", await p.evaluate(() => window.__stp.editor.isFocused));
+
   await write(`<p>O-Ton Jonas: These words were never said by anyone here. ${web.url}/talk.wav</p><p>MOD: Good night.</p>`);
   await p.locator("#toast", { hasText: "not in the recording" }).waitFor();
   ok("words that were not said get no clip, and a message", (await clips(p)).length === 0);
@@ -98,5 +107,17 @@ run(async () => {
     "the passage takes its place when the words are written",
     (await paragraphs()).slice(0, 3).join() === "text+text,text,clip" && (await clips(p)).length === 2,
   );
+
+  // a download takes a while, and the user goes on in another script
+  await write(`<p>O-Ton ( ${web.url}/slow.wav)</p><p><em>„${pasted}"</em></p>`);
+  await p.waitForFunction(() => /Quote from link/.test(document.querySelector("#pageMeta").textContent));
+  const id = await p.evaluate(() => document.querySelector(".treeItem.active").dataset.script);
+  await p.click("#newScript");
+  web.finish();
+  await p.waitForFunction(() => !/Quote from link/.test(document.querySelector("#pageMeta").textContent));
+  ok("another script stays as it is", (await clips(p)).length === 0);
+  await p.click(`[data-script="${id}"]`);
+  await p.waitForFunction(() => document.querySelector(".prose .audioPill")?.textContent.includes("hum of"));
+  ok("the clip is there when the first script is opened again", true);
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });
