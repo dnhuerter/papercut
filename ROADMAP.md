@@ -17,7 +17,7 @@ Status: December 2026. Order reflects priority.
 - Writing like in Word: A4 pages with clean breaks, page breaks by hand, tabs, printing and PDF.
 - Search by meaning: find a moment by what it means, also across languages, locally.
 - Who speaks each line of a script, host or recording: from labels, look, transcripts and style, with one-click correction.
-- Table read: the host lines with a local AI voice (German), in order with the clips.
+- Table read: the host lines with a local AI voice (German and English), in order with the clips.
 - Import from Word with fonts and sizes, tables, pictures, headers and footers.
 - Export as a Word document, with every clip as a marked quote. A script from Word keeps everything from the imported file.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.

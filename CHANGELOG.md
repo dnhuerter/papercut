@@ -14,6 +14,10 @@
   in a script you already have. A bracket or full stop behind it is not part of the link.
 - A click on a link opens it in the browser. Option (Alt) and a click puts the cursor there, to change it.
 
+**The AI voice speaks English, too**
+- English sentences are read by an English voice, German ones by the German voice, also within one paragraph.
+- Run `Setup Papercut.command` once more to download the English voices (about 65 MB).
+
 **The contents stand beside the page**
 - The headings moved from the list of scripts to the free space left of the page. The chapter in view is bright.
 - With little room, for example beside the recordings, they shrink to short lines. Point at them to see the titles.

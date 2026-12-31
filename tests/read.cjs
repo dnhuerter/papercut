@@ -63,6 +63,7 @@ run(async () => {
     "the male voice speaks first",
     asked.every((a) => a.voice === "m22"),
   );
+  ok("each line in its language", asked.map((a) => a.language).join() === "de,en,de", JSON.stringify(asked));
   ok("nothing stays marked", (await p.locator(".reading, .playing").count()) === 0);
   await p.click("#rolesBtn");
   ok("a missing clip has its own excerpt", (await p.textContent("#rolesMenu [data-pos]")).includes("Missing clipO-Ton Mira"));
