@@ -102,8 +102,11 @@ test("words that are written later take the place of the whole recording", () =>
 test("a clip or a text far below belongs to something else", () => {
   const clip = { text: "", links: [], role: null, hasClip: true };
   const [label, text] = read([`O-Ton (${A})`, QUOTE]);
-  assert.equal(linkedQuotes([label, { ...clip, blanks: 1 }]).length, 0);
-  assert.equal(linkedQuotes([label, { ...clip, blanks: 5 }]).length, 1);
+  assert.equal(linkedQuotes([label, clip]).length, 0);
+  assert.equal(linkedQuotes([label, { ...clip, blanks: 1 }]).length, 1);
+  const found = (clipText) => linkedQuotes([label, text, { ...clip, blanks: 1, clipText }]).flatMap(({ lines }) => lines);
+  assert.deepEqual(found("Something else about the weather."), [QUOTE]);
+  assert.deepEqual(found("Yes, it was dark in that valley."), []);
   assert.deepEqual(
     linkedQuotes([label, { ...text, blanks: 5 }]).map(({ lines }) => lines),
     [[]],

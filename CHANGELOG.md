@@ -33,6 +33,7 @@
   Papercut downloads the recording in the background, transcribes it and finds the words. The clip goes below the quote.
 - "O-Ton (link)" without the words gets all of the recording at once, from the time in the link (`t=95`). When you write the
   words later, their passage takes its place, unless you cut the clip.
+- Another clip further down no longer keeps a quote from getting its own, also with recordings from the open folder.
 - Parts left out with dots are cut out. If the words are not in the recording, a message says so and nothing is inserted.
 - A line you are writing waits until the cursor leaves it. A clip you delete or undo stays away.
 - A quote with its clip in the line below is no longer listed as missing one.

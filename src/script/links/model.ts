@@ -10,6 +10,7 @@ export interface LinkedLine {
   role: Role | null;
   hasClip: boolean;
   wholeOfLink?: string | null; // its clip is all of the recording behind this link
+  clipText?: string; // the words of its clips
   blanks?: number; // empty lines above it
 }
 export interface LinkedQuote {
@@ -56,7 +57,7 @@ function wholeRecording(lines: LinkedLine[], i: number, quote: number, link: str
   const words = withoutAddresses(lines[i].text);
   const label = readLabel(words);
   const isOpen = label ? label.role === "quote" && (label.alone || !hasWords(lines[i])) : NOTE.test(words);
-  const hasClip = [i, quote].some((n) => lines[n].hasClip || isClipAlone(lines[n + 1]));
+  const hasClip = [i, quote].some((n) => lines[n].hasClip || hasClipBelow(lines[n], lines[n + 1]));
   if (!isOpen || hasClip) return [];
   return [{ key: `${link} `, link, lines: [], at: [i, i], instead: null }];
 }
@@ -64,7 +65,7 @@ function wholeRecording(lines: LinkedLine[], i: number, quote: number, link: str
 function passage(lines: LinkedLine[], i: number, quote: number, link: string): LinkedQuote[] {
   const at = [Math.min(i, quote), Math.max(i, quote)];
   const whole = [at[0] + 1, at[1] + 1].find((n) => lines[n]?.wholeOfLink === link) ?? null;
-  const isDone = at.some((n) => lines[n].hasClip) || (at[1] + 1 !== whole && isClipAlone(lines[at[1] + 1]));
+  const isDone = at.some((n) => lines[n].hasClip) || (at[1] + 1 !== whole && hasClipBelow(lines[quote], lines[at[1] + 1]));
   return isDone ? [] : [{ key: `${link} ${said(lines[quote].text)}`, link, lines: readings(lines[quote]), at, instead: whole }];
 }
 
@@ -81,10 +82,19 @@ function quoteFor(lines: LinkedLine[], i: number, taken: Set<number>) {
   return [i - 1, i + 1].find(isFree) ?? null;
 }
 
-/** A clip or a text further down does not belong to the line. */
+/** A text further down does not belong to the label. */
 const isNear = ({ blanks = 0 }: LinkedLine) => blanks <= 1;
-export const isClipAlone = (line: LinkedLine | undefined) => !!line?.hasClip && !line.text.trim() && isNear(line);
-export const hasWords = ({ text }: LinkedLine) => (said(text).match(/[\p{L}\d]+/gu) ?? []).length >= SHORTEST;
+/** Whether the clip of a line stands below it. After empty lines it has to have its words, or it belongs to something else. */
+export function hasClipBelow(line: LinkedLine, below: LinkedLine | undefined) {
+  if (!below?.hasClip || below.text.trim()) return false;
+  if (!below.blanks) return true;
+  const words = wordsOf(said(line.text));
+  const spoken = new Set(wordsOf(below.clipText ?? ""));
+  return words.length > 0 && words.filter((word) => spoken.has(word)).length > words.length / 2;
+}
+
+const wordsOf = (text: string) => text.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
+export const hasWords = ({ text }: LinkedLine) => wordsOf(said(text)).length >= SHORTEST;
 
 /** What is said, without label, address and directions. The brackets of "(…)" are no direction, something is left out there. */
 export const said = (text: string) =>
