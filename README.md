@@ -105,6 +105,7 @@ long before the real mix.
 - Write before, between and after clips like around any other word. Typing never overwrites a clip, and
   Backspace selects it before it deletes it.
 - Space plays the clip you are on. Select words inside a clip and press Space to hear only them. Backspace cuts them.
+- With the cursor in a clip's words and nothing selected, Backspace selects the whole clip. A second press deletes it.
 - Open a cut and drag the two handles on the waveform to adjust the removed interval.
   A click anywhere else in the script, also on the words of the clip, closes it again.
 

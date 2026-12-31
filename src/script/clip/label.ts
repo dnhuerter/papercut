@@ -49,7 +49,7 @@ function spokenWords(shown: ShownWord[], onCut: (cut: number) => void) {
       if (word.part !== part) nodes.push(cutButton(part, onCut));
       if (i && !k) nodes.push(...paragraphBreak());
       if (heading && !k) nodes.push(headingLine(heading, word));
-      nodes.push(wordSpan(word), document.createTextNode(" "));
+      nodes.push(wordSpan(word), spaceAfter(word));
       part = word.part;
     });
   });
@@ -103,6 +103,16 @@ function headingLine(text: string, word: Word) {
   heading.setAttribute("aria-label", text);
   markSpeaker(heading, word);
   return heading;
+}
+
+/** Has the colour of the words. With another one, every space splits the text for macOS: it asks for all of the selected
+ *  text with every ⌘ or ⇧ and converts each piece on its own. With thousands of them the app froze. */
+function spaceAfter(word: Word) {
+  const space = document.createElement("span");
+  space.className = "wordSpace";
+  space.textContent = " ";
+  markSpeaker(space, word);
+  return space;
 }
 
 function wordSpan(word: ShownWord) {

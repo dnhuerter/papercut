@@ -6,6 +6,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import { BackgroundColor, Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import { WritingAroundClips } from "./clip/around";
+import { CaretBesideClips } from "./clip/caret";
 import { Clip } from "./clip/node";
 import { Indent } from "./indent";
 import { WordKeys } from "./keys";
@@ -94,6 +95,7 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
       Picture,
       ...Tables,
       WritingAroundClips,
+      CaretBesideClips,
       Indent,
       WordKeys,
       PageBreak,

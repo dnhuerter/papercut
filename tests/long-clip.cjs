@@ -10,7 +10,10 @@ const said = words.map(({ word }) => word.trim()).join(" ");
 
 run(async () => {
   fs.copyFileSync(`${process.env.REC}/Gong.wav`, LONG);
-  fs.writeFileSync(LONG.replace(".wav", ".json"), JSON.stringify({ language: "en", segments: [{ start: 0, end: WORDS * 0.48, text: "", words }] }));
+  fs.writeFileSync(
+    LONG.replace(".wav", ".json"),
+    JSON.stringify({ language: "en", segments: [{ start: 0, end: WORDS * 0.48, text: "", speaker: "SPEAKER_00", words }] }),
+  );
   const { page: p, errors } = await openApp();
   p.setDefaultTimeout(5000);
   const paragraph = (...content) => ({ type: "paragraph", content });
@@ -59,9 +62,35 @@ run(async () => {
   ok("no word stands outside the margins", (await outside()) === 0, `${await outside()} pieces`);
   ok("the pages stay still", (await redraws()) === 0);
   ok("it starts right below the text before", (await p.locator(".audioPill").boundingBox()).y < (await p.locator(".sheet").nth(1).boundingBox()).y);
+  const pieces = () =>
+    p.evaluate(() => {
+      const colours = [];
+      const texts = document.createTreeWalker(document.querySelector(".pillLabel"), NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) colours.push(getComputedStyle(texts.currentNode.parentElement).color);
+      return colours.filter((colour, i) => colour !== colours[i - 1]).length;
+    });
+  ok("words and spaces have one colour, or macOS converts every one of them", (await pieces()) === 1, `${await pieces()} pieces`);
   ok("it is still one clip with all its words", (await clips(p)).length === 1 && (await p.locator(".inlineWord").count()) === WORDS);
   const pdf = (await p.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page\b/g).length;
   ok("print has the same pages", pdf === count, `${pdf} in print`);
+
+  // the cursor beside it
+  const caret = async (pos) => {
+    await p.evaluate((pos) => window.__stp.editor.chain().focus().setTextSelection(pos).run(), pos);
+    await p.waitForTimeout(150);
+    return p.locator(".clipCaret").boundingBox();
+  };
+  const at = (await clips(p))[0].pos;
+  const pill = () => p.locator(".audioPill").boundingBox();
+  let [cursor, box] = [await caret(at), await pill()];
+  ok("the cursor before it stands at its first line", cursor.height < 30 && cursor.y - box.y < 30 && cursor.x <= box.x, JSON.stringify(cursor));
+  for (const behind of [1, 2]) {
+    [cursor, box] = [await caret(at + behind), await pill()];
+    const isLast = cursor.height < 30 && box.y + box.height - cursor.y < 40 && cursor.x >= box.x + box.width;
+    ok(`the cursor ${behind} behind it stands at its last line`, isLast, JSON.stringify(cursor));
+  }
+  await caret(3).catch(() => null);
+  ok("in the text the browser draws the cursor", await p.locator(".clipCaret").isHidden());
 
   // the parts of a clip can be used as before
   const second = p.locator(".clipSpace + .inlineWord").first();

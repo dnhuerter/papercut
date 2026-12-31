@@ -3,6 +3,7 @@
 // - Backspace or Delete next to a clip selects it first; the next press deletes it.
 // - A selection that runs across clips marks them as a whole, also when it starts inside one.
 import { Extension } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { type EditorState, NodeSelection, Plugin, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import type { ClipView } from "./view";
@@ -18,6 +19,20 @@ export const WritingAroundClips = Extension.create({
 /** Position of the clip that is selected as a whole, or null. */
 export function selectedClip({ selection }: EditorState) {
   return selection instanceof NodeSelection && selection.node.type.name === "clip" ? selection.from : null;
+}
+
+/** Selects a clip as a whole. The window stays where it is: a long clip would jump to its start or end. */
+export function selectClip(editor: EditorView, pos: number) {
+  editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
+  editor.focus();
+}
+
+/** As one step to undo. */
+export function deleteClip(editor: EditorView, pos: number) {
+  const tr = editor.state.tr.delete(pos, pos + 1);
+  editor.dispatch(closeHistory(tr.setSelection(TextSelection.create(tr.doc, pos))));
+  editor.dispatch(closeHistory(editor.state.tr));
+  editor.focus();
 }
 
 /** Puts the text cursor at a position next to a clip. */

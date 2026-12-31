@@ -103,6 +103,8 @@ function inlineBoxes(view: EditorView, el: HTMLElement, onPage: OnPage): Box[] {
   return boxes;
 }
 
+/** Also the space between two words. A heading has no text either, but its place counts. */
+const isBlank = (piece: Node) => !piece.textContent!.trim() && !(piece as HTMLElement).dataset?.label;
 const labelOf = (clip: HTMLElement) => clip.querySelector<HTMLElement>(".pillLabel")!;
 const spaceInside = (label: HTMLElement) => piecesOf(label).reduce((sum, piece) => sum + spaceBefore(piece), 0);
 
@@ -119,7 +121,7 @@ function clipLines(view: EditorView, clip: HTMLElement, onPage: OnPage): Box[] {
   let end = Number.POSITIVE_INFINITY; // of the line so far; the first piece is in the first line
   piecesOf(label).forEach((piece, inside) => {
     spaces += spaceBefore(piece);
-    if (piece.nodeName === "BR" || (piece instanceof Text && !piece.data.trim())) return;
+    if (piece.nodeName === "BR" || isBlank(piece)) return;
     range.selectNode(piece);
     const rects = range.getClientRects();
     if (!rects.length) return;
