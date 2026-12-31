@@ -4,7 +4,13 @@ const assert = require("node:assert/strict");
 const { byLanguage, languageOf } = require("../../src/script/read/language.ts");
 
 test("common words tell the language", () => {
-  for (const text of ["Das war Jonas Reed.", "Heute: eine Nacht ohne Radio.", "Rund 4.800 Haushalte hörten Rauschen.", "Guten Abend.", "Denk an die Nacht mit Jonas."])
+  for (const text of [
+    "Das war Jonas Reed.",
+    "Heute: eine Nacht ohne Radio.",
+    "Rund 4.800 Haushalte hörten Rauschen.",
+    "Guten Abend.",
+    "Denk an die Nacht mit Jonas.",
+  ])
     assert.equal(languageOf(text), "de", text);
   for (const text of ["That was Jonas Reed.", "Welcome back.", "It’s two in the morning.", "He had a small radio station in the valley."])
     assert.equal(languageOf(text), "en", text);
