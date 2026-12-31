@@ -100,6 +100,7 @@ long before the real mix.
 
 **Audio clips in the script**
 - Select words in a transcript and drag them into the script. They become a clip ("pill").
+- **Insert whole transcript** takes all of it, with one clip per paragraph. ⌘A in the recordings panel selects the whole transcript.
 - Drag a whole audio file (a gong, a music bed) into the script as a clip.
 - Write before, between and after clips like around any other word. Typing never overwrites a clip, and
   Backspace selects it before it deletes it.

@@ -5,6 +5,7 @@ import { NodeSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { stopSound } from "../../audio/output";
 import { cardGhost, clipGhost, type Ghost } from "./ghost";
+import { putParagraphs } from "./insert";
 import type { ClipAttrs } from "./model";
 
 /** Where a dragged clip comes from inside the script. */
@@ -24,14 +25,14 @@ const SCROLL_ZONE = 40;
 const SCROLL_STEP = 12;
 const MARGIN = { x: 40, y: 20 }; // how far beside the text a drop still counts
 
-/** Drags a passage or a file from the recordings panel into the script. */
-export function dragIntoScript(editor: EditorView, clip: ClipAttrs, start: Point, onDrop: () => void) {
-  new ClipDrag(editor, clip, null, start, onDrop);
+/** Drags a passage, as one clip per paragraph, or a file from the recordings panel into the script. */
+export function dragIntoScript(editor: EditorView, clips: ClipAttrs[], start: Point, onDrop: () => void) {
+  new ClipDrag(editor, clips, null, start, onDrop);
 }
 
 /** Moves a clip, or some of its words, to another place in the script. */
 export function dragClip(editor: EditorView, origin: Origin, start: Point) {
-  new ClipDrag(editor, origin.clip, origin, start);
+  new ClipDrag(editor, [origin.clip], origin, start);
 }
 
 class ClipDrag {
@@ -48,7 +49,7 @@ class ClipDrag {
 
   constructor(
     private readonly editor: EditorView,
-    private readonly clip: ClipAttrs,
+    private readonly clips: ClipAttrs[],
     private readonly origin: Origin | null,
     private readonly start: Point,
     private readonly onDrop?: () => void,
@@ -56,7 +57,8 @@ class ClipDrag {
     this.doc = editor.state.doc;
     this.scroller = editor.dom.closest<HTMLElement>(".scroller");
     this.pill = origin && (editor.nodeDOM(origin.pos) as HTMLElement);
-    this.ghost = this.pill ? clipGhost(this.pill, origin!.whole ? null : clip.text) : cardGhost(clip.text);
+    const { text } = clips[0];
+    this.ghost = this.pill ? clipGhost(this.pill, origin!.whole ? null : text) : cardGhost(text);
     this.overlay.className = "audioDragOverlay";
     this.caret.className = "audioDropCaret";
     this.overlay.append(this.caret, this.ghost.element);
@@ -135,8 +137,9 @@ class ClipDrag {
     if (!origin) stopSound();
     else if (origin.rest) tr.setNodeMarkup(origin.pos, undefined, origin.rest);
     else tr.delete(origin.pos, origin.pos + 1);
-    const at = tr.mapping.map(target);
-    tr.insert(at, editor.state.schema.nodes.clip.create(this.clip));
+    let at = tr.mapping.map(target);
+    if (this.clips.length > 1) at = putParagraphs(tr, at, this.clips).first;
+    else tr.insert(at, editor.state.schema.nodes.clip.create(this.clips[0]));
     tr.setSelection(NodeSelection.create(tr.doc, at)); // so that Space plays it right away
     editor.dispatch(tr);
     editor.dispatch(closeHistory(editor.state.tr));

@@ -183,7 +183,7 @@ function dragFile(start: PointerEvent, file: FileEntry) {
       meta: { id: uid() },
     };
     audio.pause();
-    dragIntoScript(editor.view, clip, e, () => toast(`Inserted ${title} · drag the pill edges to trim`));
+    dragIntoScript(editor.view, [clip], e, () => toast(`Inserted ${title} · drag the pill edges to trim`));
   };
   document.addEventListener("pointermove", onMove, { signal });
   document.addEventListener("pointerup", () => gesture.abort(), { signal });

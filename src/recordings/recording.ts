@@ -11,7 +11,7 @@ import { drawOverview } from "./overview";
 import { readTranscript } from "./paragraphs";
 import { initPlayer, play, seek } from "./player";
 import { leaveQueue } from "./queue";
-import { dragSelection, insertSelection } from "./selection";
+import { dragSelection, insertSelection, showInsertButton } from "./selection";
 import { initSpeakers } from "./speakers";
 import { showTranscription } from "./transcribe";
 import { renderTranscript } from "./transcript";
@@ -46,7 +46,8 @@ export async function openRecording(path: string, at?: number) {
   initPlayer();
   initMarkers();
   initFind();
-  $("#insertBtn").onclick = insertSelection;
+  $("#insertBtn").onclick = (e) => e.detail < 2 && insertSelection(); // the first click ends the selection, a double click would then insert everything
+  showInsertButton();
   requestAnimationFrame(drawOverview);
   if (!recording.words.length) return showTranscription(file, () => openRecording(path));
   renderTranscript();
@@ -99,7 +100,7 @@ function html({ file, words, duration }: OpenRecording) {
       <label class="selectPill"><select id="rate" aria-label="Playback speed">${SPEEDS.map((s) => `<option value="${s}"${s === 1 ? " selected" : ""}>${s}×</option>`).join("")}</select>${icon("chevron", 12)}</label>
 
       <span class="selInfo label" id="selInfo"></span>
-      <button class="pill small dark" id="insertBtn" title="Insert selection into script at the cursor (⌘↵)" disabled>Insert into script</button>
+      <button class="pill small dark" id="insertBtn"></button>
     </div>`;
 }
 

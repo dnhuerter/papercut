@@ -32,6 +32,7 @@ const TESTS = [
   "theme.cjs",
   "used.cjs",
   "web.cjs",
+  "whole.cjs",
   "word.cjs",
   "word-export.cjs",
   "word-layout.cjs",

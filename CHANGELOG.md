@@ -10,6 +10,11 @@
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
+**Whole transcripts in the script**
+- Without a selection, the button below a transcript inserts all of it. Every paragraph becomes a clip of its own, so each one can
+  be played, moved, cut or deleted. A selection over several paragraphs does the same, also when you drag it.
+- ⌘A in the recordings panel selects the whole transcript, and only that.
+
 **Addresses in the script are links**
 - Every address that starts with `https://`, `http://` or `www.`, and every mail address, is a link: typed, pasted, imported or
   in a script you already have. A bracket or full stop behind it is not part of the link.
