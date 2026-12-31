@@ -104,7 +104,7 @@ long before the real mix.
 - Drag a whole audio file (a gong, a music bed) into the script as a clip.
 - Write before, between and after clips like around any other word. Typing never overwrites a clip, and
   Backspace selects it before it deletes it.
-- Space plays the clip you are on. Select words inside a clip and press Backspace to cut them.
+- Space plays the clip you are on. Select words inside a clip and press Space to hear only them. Backspace cuts them.
 - Open a cut and drag the two handles on the waveform to adjust the removed interval.
   A click anywhere else in the script, also on the words of the clip, closes it again.
 

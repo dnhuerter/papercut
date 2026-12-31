@@ -1,7 +1,7 @@
 // The rules for clip times: moving edges, cutting words, taking a passage out. No browser needed.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { cutWords, edgeTime, hasCut, isValid, moveEdge, takeOut } = require("../../src/script/clip/model.ts");
+const { cutWords, edgeTime, hasCut, isValid, moveEdge, takeOut, within } = require("../../src/script/clip/model.ts");
 
 // one word per second: "a" from 10 to 11, "b" from 11 to 12 …
 const words = [..."abcdef"].map((word, i) => ({ word, start: 10 + i, end: 11 + i }));
@@ -47,6 +47,14 @@ test("taking a passage out leaves the rest, taking everything leaves nothing", (
   const { taken, rest } = takeOut(cut, { start: 11, end: 14 }, words);
   assert.deepEqual([taken.text, taken.segments.length, rest.text], ["b d", 2, "e"]);
   assert.equal(takeOut(clip, clip, words).rest, null);
+});
+
+test("a passage plays without what was cut inside it, and no further than the clip", () => {
+  assert.deepEqual(within(cut, { start: 11, end: 14 }), [
+    { start: 11, end: 12 },
+    { start: 13, end: 14 },
+  ]);
+  assert.deepEqual(within(clip, { start: 13, end: Number.POSITIVE_INFINITY }), [{ start: 13, end: 15 }]);
 });
 
 test("broken times are recognised", () => {

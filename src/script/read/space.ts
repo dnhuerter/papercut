@@ -1,6 +1,7 @@
 // One space types normally. A quick pair plays the script, including the lines after a focused clip.
+// Selected words of a clip play at once, and nothing else.
 import { isPlaying } from "../../audio/playback";
-import { clipInFocus, playClip, take } from "../clip/playback";
+import { clipInFocus, playClip, selectedPassage, take } from "../clip/playback";
 import { active, editor } from "../session";
 
 const DOUBLE = 280;
@@ -25,24 +26,26 @@ export function initSpace(toggle: () => void, inRecordings: () => boolean) {
 
   function onKey(e: KeyboardEvent) {
     if (!plainSpace(e) || !active()) return finish();
-    const target = e.target as HTMLElement;
-    const body = target === document.body && !inRecordings();
-    const clip = clipInFocus(editor.view, target);
-    if (!body && clip === null && target !== editor.view.dom) return reset();
+    const place = placeOfKey(e.target as HTMLElement, inRecordings());
+    if (!place) return reset();
     if (e.repeat) {
-      if (body || clip !== null || isPlaying()) take(e);
+      if (!place.inText || isPlaying()) take(e);
       return reset();
     }
     const pair = second;
     reset();
     if (pair?.()) return take(e);
-    first(e, body, clip);
+    first(e, place);
     timer = window.setTimeout(finish, DOUBLE);
   }
 
-  function first(e: KeyboardEvent, body: boolean, clip: number | null) {
+  function first(e: KeyboardEvent, { body, clip, passage }: Place) {
     const { doc, selection } = editor.state;
-    if (isPlaying() || body) {
+    if (passage && !isPlaying()) {
+      take(e);
+      playClip(passage.pos, passage);
+      second = () => true; // a second tap by habit does not stop it again
+    } else if (isPlaying() || body) {
       take(e);
       toggle();
       second = () => editor.state.doc === doc; // the first tap already toggled playback
@@ -63,6 +66,17 @@ export function initSpace(toggle: () => void, inRecordings: () => boolean) {
     } else second = afterTypingSpace(toggle);
   }
 }
+
+/** What Space belongs to in the script. Null when it belongs to something else, for example a button or a comment. */
+function placeOfKey(target: HTMLElement, inRecordings: boolean) {
+  const body = target === document.body && !inRecordings;
+  const clip = clipInFocus(editor.view, target);
+  if (!body && clip === null && target !== editor.view.dom) return null;
+  const passage = target === document.body && !body ? null : selectedPassage(editor.view, target);
+  return { body, clip, passage, inText: !body && clip === null && !passage };
+}
+
+type Place = NonNullable<ReturnType<typeof placeOfKey>>;
 
 const plainSpace = (e: KeyboardEvent) => e.code === "Space" && !(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing);
 

@@ -80,11 +80,15 @@ export function cutWords(clip: ClipAttrs, chosen: Word[], words: Word[]): ClipAt
   return kept.length ? withParts(clip, kept, words) : null;
 }
 
-/** Takes a passage out as its own clip; `rest` is null when it was the whole clip. */
-export function takeOut(clip: ClipAttrs, passage: Part, words: Word[]) {
-  const taken = parts(clip)
+/** What of a passage is in the clip. Cuts inside it stay cut. */
+export const within = (clip: ClipAttrs, passage: Part) =>
+  parts(clip)
     .map((p) => ({ start: Math.max(passage.start, p.start), end: Math.min(passage.end, p.end) }))
     .filter((p) => p.end > p.start);
+
+/** Takes a passage out as its own clip; `rest` is null when it was the whole clip. */
+export function takeOut(clip: ClipAttrs, passage: Part, words: Word[]) {
+  const taken = within(clip, passage);
   const kept = parts(clip).flatMap((p) => without(p, passage));
   return { taken: withParts(clip, taken, words), rest: kept.length ? withParts(clip, kept, words) : null };
 }
