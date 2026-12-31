@@ -1,6 +1,6 @@
-// Around the text: the title, the outline in the sidebar, word count and save status.
+// Around the text: the title, word count and save status.
 import { save } from "../store";
-import { $, esc } from "../util";
+import { $ } from "../util";
 import { isInMargin } from "./read/place";
 import { active, editor, state, UNTITLED } from "./session";
 import { renderTree } from "./tree";
@@ -9,7 +9,6 @@ const WORDS_PER_MINUTE = 150;
 
 export function initPage() {
   initTitle();
-  $("#outline").addEventListener("click", onOutlineClick);
   $("#page").addEventListener("click", onMarginClick);
 }
 
@@ -41,34 +40,6 @@ function onMarginClick(e: MouseEvent) {
   if (e.target !== $("#page") || isInMargin(editor.view, e.clientX) || e.clientY < top || !window.getSelection()?.isCollapsed) return;
   const line = editor.view.posAtCoords({ left: Math.max(left + 1, Math.min(right - 1, e.clientX)), top: e.clientY });
   if (line) editor.chain().focus().setTextSelection(line.pos).run();
-}
-
-/** The contents from the headings. */
-export function renderOutline() {
-  const out = $("#outline");
-  const items: { text: string; level: number; pos: number }[] = [];
-  editor.state.doc.descendants((n, pos) => {
-    if (n.type.name === "heading" && n.textContent.trim()) items.push({ text: n.textContent.trim(), level: n.attrs.level, pos });
-    return n.type.name === "doc";
-  });
-  out.innerHTML = active()
-    ? items.map((h) => `<li data-pos="${h.pos}" class="lvl${h.level}"><span class="t">${esc(h.text)}</span></li>`).join("")
-    : "";
-  // No headings, no Contents block at all.
-  out.hidden = !out.innerHTML;
-  $(".contentsHead").hidden = out.hidden;
-}
-function onOutlineClick(e: MouseEvent) {
-  const li = (e.target as HTMLElement).closest<HTMLElement>("[data-pos]");
-  if (!li) return;
-  const pos = Number(li.dataset.pos);
-  const dom = editor.view.nodeDOM(pos) as HTMLElement | null;
-  dom?.scrollIntoView({ block: "start", behavior: "smooth" });
-  editor
-    .chain()
-    .focus()
-    .setTextSelection(pos + 1)
-    .run();
 }
 
 let saveStatus = "Saved in this browser";

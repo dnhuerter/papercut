@@ -8,6 +8,10 @@
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
+**The contents stand beside the page**
+- The headings moved from the list of scripts to the free space left of the page. The chapter in view is bright.
+- With little room, for example beside the recordings, they shrink to short lines. Point at them to see the titles.
+
 **Quotes from the open folder get their clip by themselves**
 - With a script and a folder open, every quote that was said in a recording gets its clip, without a click or a question.
 - If the words differ, or were said more than once, the best place goes in and is marked with a question mark. The speaker
