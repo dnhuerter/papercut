@@ -16,6 +16,7 @@ import { ReadingPlace } from "./read/place";
 import { SpeakerRole } from "./roles/correct";
 import { RoleMargin } from "./roles/margin";
 import { Tables } from "./table";
+import { Hyperlink, WebLinks } from "./web/view";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -74,7 +75,7 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4] },
-        link: { openOnClick: false, autolink: true },
+        link: false, // Hyperlink takes its place
         codeBlock: false,
         code: false,
       }),
@@ -87,6 +88,8 @@ export function createEditor(el: HTMLElement, onUpdate: () => void, onSelection:
       Placeholder.configure({ placeholder: "Start writing, or drop a script file here…" }),
       CharacterCount,
       CommentMark,
+      Hyperlink,
+      WebLinks,
       Clip,
       Picture,
       ...Tables,

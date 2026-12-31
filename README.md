@@ -44,6 +44,8 @@ long before the real mix.
   tracked changes, sections, headers and page settings from the imported file. Only what you changed is different. The
   imported file itself is never touched.
 
+- **Addresses are links**: a web or mail address in the script is a link as soon as it is written, also in scripts you already
+  have. A click opens it in the browser. To change it, hold Option (Alt) while you click. In the Word document it is a link, too.
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
   play in between. Unconfirmed lines are skipped. The speaker button lists uncertain roles, clips to check and quotes missing a clip.
 - **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.

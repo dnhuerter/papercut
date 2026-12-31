@@ -8,6 +8,11 @@
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
+**Addresses in the script are links**
+- Every address that starts with `https://`, `http://` or `www.`, and every mail address, is a link: typed, pasted, imported or
+  in a script you already have. A bracket or full stop behind it is not part of the link.
+- A click on a link opens it in the browser. Option (Alt) and a click puts the cursor there, to change it.
+
 **Quotes from the open folder get their clip by themselves**
 - With a script and a folder open, every quote that was said in a recording gets its clip, without a click or a question.
 - If the words differ, or were said more than once, the best place goes in and is marked with a question mark. The speaker

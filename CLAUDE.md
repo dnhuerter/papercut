@@ -53,6 +53,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/roles/guessed.ts`, `spoken.ts` | The recognised lines, once per version of the script; what of a host line is said |
 | `src/script/links/model.ts`, `follow.ts` | Which quotes have a link to their recording, as pure functions; gets their clips in the background |
 | `src/script/links/lines.ts`, `clip/below.ts` | Reads the lines with their links and clips; puts clips below their quotes as one undo step |
+| `src/script/web/model.ts`, `view.ts` | Which addresses are written out in the text, as pure functions; shows them as links, opens them, makes them hyperlinks for Word |
 | `src/script/nearby/model.ts`, `place.ts` | Which quotes are looked for in the open folder, as pure functions; inserts their clips in the background |
 | `src/script/read/plan.ts` | Every rule for what the table read plays and leaves out, as pure functions |
 | `src/script/read/read.ts`, `place.ts`, `bar.ts` | Plays the plan; marks where it is and where it starts; play, stop and the menu |

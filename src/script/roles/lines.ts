@@ -72,5 +72,5 @@ function paragraphLook({ attrs }: PMNode, text: string, quoted: boolean) {
 
 function startsWithLink({ children }: PMNode) {
   const first = children.find((c) => c.isText && c.text!.trim());
-  return !!first && (first.marks.some((m) => m.type.name === "link") || /^\s*https?:\/\//.test(first.text!));
+  return !!first && (first.marks.some((m) => m.type.name === "link") || /^\s*(https?:\/\/|www\.)/.test(first.text!));
 }

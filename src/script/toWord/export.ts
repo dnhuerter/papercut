@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import { wordsNear } from "../../audio/recordings";
 import type { Script } from "../../store";
 import type { ClipAttrs } from "../clip/model";
+import { withHyperlinks } from "../web/view";
 import { Blocks, paragraph } from "./blocks";
 import { clipWord, describeClip } from "./clips";
 import { Comments } from "./comments";
@@ -18,7 +19,8 @@ import { el, type Node, walk } from "./xml";
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** `title` is empty for a script without one. With the file it was imported from, only the changes are written into that. */
-export async function toWord(script: Script, title: string, doc: Node, schema: Schema, original?: File): Promise<Blob> {
+export async function toWord(script: Script, title: string, written: Node, schema: Schema, original?: File): Promise<Blob> {
+  const doc: Node = withHyperlinks(schema.nodeFromJSON(written)).toJSON();
   const edges = readEdges(script.running, schema);
   const nodes = [...walk(doc), ...nodesOf(edges)];
   const word = clipWord(nodes.map((n) => n.text ?? n.attrs?.text ?? "").join(" "));

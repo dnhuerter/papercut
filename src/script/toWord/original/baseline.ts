@@ -3,6 +3,7 @@
 import { elementFromString } from "@tiptap/core";
 import { type Schema, DOMParser as ScriptParser } from "@tiptap/pm/model";
 import { importFile } from "../../import";
+import { withHyperlinks } from "../../web/view";
 import { all } from "../../word/file";
 import { type Unit, unitsOf } from "./units";
 
@@ -30,7 +31,7 @@ export async function readBaseline(file: File, text: Document, schema: Schema): 
     ),
     ...[...body.querySelectorAll("table")].map((el) => ({ node: el, offset: 0, element: tables[Number(/table(\d+)/.exec(el.className)?.[1])] })),
   ];
-  const doc = ScriptParser.fromSchema(schema).parse(body, { findPositions: marks });
+  const doc = withHyperlinks(ScriptParser.fromSchema(schema).parse(body, { findPositions: marks })); // as in the script, so they are no change
   const places = (marks as (Partial<Place> & { element: Element })[]).filter((m): m is Place => m.pos !== undefined && !!m.element);
   return { title, titleIn: paragraphs[Number(titleOrigin ?? -1)], blocks: locate(unitsOf(doc), places), places };
 }
