@@ -149,7 +149,7 @@ export const api = {
   job: (id: string) => get<Job>(`/api/jobs/${id}`),
   importLink: (path: string, link: string) => send<{ job: string }>("POST", "/api/import", { path, link }),
   /** The AI voice speaks a line; the key leads to its sound. */
-  speak: (text: string, voice: string) => send<{ key: string }>("POST", "/api/voice", { text, voice }),
+  speak: (text: string, voice: string, language: "de" | "en") => send<{ key: string }>("POST", "/api/voice", { text, voice, language }),
   spokenUrl: (key: string) => `/api/voice?${new URLSearchParams({ key })}`,
   exportRoughCut: (title: string, items: unknown[]) => send<{ job: string }>("POST", "/api/export", { title, items }),
   reveal: (path: string) => send("POST", "/api/reveal", { path }),

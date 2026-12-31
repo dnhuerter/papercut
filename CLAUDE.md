@@ -80,7 +80,8 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/nearby.py` | Quotes from the open folder: the best place for each, and why it should be checked |
 | `server/linked.py` | Quotes with a link: one download per link, its transcript, the quote as a clip |
 | `server/originals.py` | The Word files that scripts were imported from |
-| `server/voice.py` | The AI voice: keeps every spoken line. `get_voice.sh` downloads the model |
+| `src/script/read/language.ts` | German or English, sentence by sentence, as pure functions |
+| `server/voice.py` | The AI voices, German and English: keeps every spoken line. `get_voice.sh` and `get_english_voice.sh` download the models |
 | `server/helper.py` | A process with a model that stays for the next request: search by meaning, voice |
 | `server/meaning.py`, `meaning_model.py` | Search by meaning: passages, index and search; the language model |
 | `server/export_worker.py`, `export/*` | The rough cut in order; one file per step. `timeline.py` places the clips, as pure functions |
