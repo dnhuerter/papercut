@@ -4,7 +4,7 @@ const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const { ok, skip, openApp, clips, run } = require("./lib.cjs");
+const { ok, skip, openApp, clips, cursorAt, run } = require("./lib.cjs");
 const TALK = fs.readFileSync(path.resolve(__dirname, "../examples/demo/audio/Interview_Jonas_Reed.wav"));
 const CONFIG = path.join(path.dirname(process.env.REC), "data", "config.json");
 const SAID = "It was the most peaceful silence I have ever heard.";
@@ -61,7 +61,7 @@ run(async () => {
   ok("undo takes the clip away, and it stays away", (await clips(p)).length === 0);
 
   // typed by hand: nothing happens before the line is finished
-  await p.evaluate(() => window.__stp.editor.chain().focus("end").run());
+  await cursorAt(p, "end");
   await p.keyboard.press("Enter");
   await p.keyboard.type(`O-Ton Jonas: ${web.url}/talk.wav I walked up to the roof`);
   await p.waitForTimeout(2500);

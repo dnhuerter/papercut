@@ -2,7 +2,7 @@
 // Which place is the best one is checked in test_nearby.py. Run: npm run test:e2e nearby.cjs
 const fs = require("node:fs");
 const path = require("node:path");
-const { ok, openApp, clips, run } = require("./lib.cjs");
+const { ok, openApp, clips, cursorAt, run } = require("./lib.cjs");
 const CONFIG = path.join(path.dirname(process.env.REC), "data", "config.json");
 
 const SCRIPT = `
@@ -62,8 +62,7 @@ run(async () => {
   ok("the list brings them back", true);
 
   // typed by hand: nothing happens before the line is finished
-  await p.evaluate(() => window.__stp.editor.chain().focus("end").run());
-  await p.waitForFunction(() => window.__stp.editor.isFocused); // it takes until the next frame
+  await cursorAt(p, "end");
   await p.keyboard.press("Enter");
   await p.keyboard.type("O-Ton Jonas: It was the most peaceful silence I have ever heard.");
   await wait();

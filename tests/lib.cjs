@@ -32,6 +32,12 @@ const clips = (page) =>
     return found;
   });
 
+/** Puts the cursor at the "start" or "end" of the script. The editor takes the focus a moment later, keys pressed before are lost. */
+async function cursorAt(page, place) {
+  await page.evaluate((to) => window.__stp.editor.commands.focus(to), place);
+  await page.waitForFunction(() => window.__stp.editor.view.hasFocus());
+}
+
 const NAMESPACES = [
   'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',
   'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',
@@ -63,4 +69,4 @@ function run(test) {
     });
 }
 
-module.exports = { ok, skip, openApp, clips, word, NAMESPACES, run };
+module.exports = { ok, skip, openApp, clips, cursorAt, word, NAMESPACES, run };
