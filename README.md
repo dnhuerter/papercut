@@ -35,7 +35,7 @@ long before the real mix.
 - Print or save as PDF (⌘P) with the same pages as on screen.
 - Tab and ⇧Tab in text and lists. Page breaks and tabs from Word files are kept.
 - Outline, comments, folders, word count and an estimated running time (150 words per minute).
-- A dark look, and a light one on paper (the half-filled circle at the bottom left). Prints and PDFs are always on white.
+- A dark look, and a light one on paper (the half-filled circle at the top right). Prints and PDFs are always on white.
 - A collapsible formatting bar (⌥⌘F) and export as `.txt`.
 - **Export as a Word document** (`.docx`) with fonts, colours, lists, tables, pictures, headers, footers, page breaks
   and comments. Every clip is in it as a marked block: who speaks, the words, the recording and the times. A short
@@ -104,7 +104,7 @@ Most of the time you work with both side panels closed: just the page.
 | ![Folder](docs/3-folder.png) **Browse a folder** and transcribe it locally, one file or all at once. | ![Transcript](docs/4-transcript.png) **Select words** in a transcript. The waveform shows the selection live. |
 | ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's handles** to open it wider or tighter, with the waveform to guide you. |
 | ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder: exact hits first, below them what is similar in meaning. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
-| ![Light look](docs/9-light.png) **Prefer it light?** The half-filled circle at the bottom left switches to ink on paper. | |
+| ![Light look](docs/9-light.png) **Prefer it light?** The half-filled circle at the top right switches to ink on paper. | |
 
 ## A rough cut for the audio editor
 
