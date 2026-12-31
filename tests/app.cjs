@@ -248,5 +248,10 @@ run(async () => {
   await p.click(`tr[data-file$="Interview_Jonas_Reed.wav"]`);
   await p.waitForSelector(".mNote");
   ok("marker persists", (await p.inputValue(".mNote")) === "Good line");
+  // a folder from the Finder or another app
+  const demo = await p.evaluate(async () => `${(await (await fetch("/api/health")).json()).home}/examples/demo`);
+  await p.evaluate((path) => window.scripttopod.showFolder(path), demo);
+  await p.waitForSelector("#pinBtn");
+  ok("a folder from outside opens the panel", (await count("body.srcOpen")) === 1 && (await p.locator("#srcBody h2").getAttribute("title")) === demo);
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });

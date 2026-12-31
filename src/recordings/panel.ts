@@ -64,6 +64,14 @@ export function toggleSources(show = !view().open) {
   saveView();
 }
 
+/** Opens the panel with this folder. macOS may spell umlauts in a path differently than the saved projects. */
+export function showFolder(path: string) {
+  const v = view();
+  if (!v.open) Object.assign(v, { open: true, width: SPLIT });
+  applySize();
+  void openFolder(v.projects?.find((p) => p.normalize() === path.normalize()) ?? path);
+}
+
 function toggleFull() {
   const v = view();
   v.full = !v.full;
