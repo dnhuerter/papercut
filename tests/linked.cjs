@@ -48,7 +48,7 @@ run(async () => {
   await untilClips(1);
   const [clip] = await clips(p);
   ok("the clip has the words of the recording", clip.text.toLowerCase().includes("most peaceful silence") && clip.end > clip.start, clip.text);
-  ok("it stands below the quote, and the text stays", (await paragraphs()).join() === "text+text,text+text,clip,text", (await paragraphs()).join());
+  ok("it stands below the quote, and the text stays", (await paragraphs()).join() === "text,text+text,clip,text", (await paragraphs()).join());
   ok("the message names the recording", /Inserted a quote from talk\.wav/.test(await p.textContent("#toast")));
   const played = await p.evaluate((path) => fetch(`/api/audio?${new URLSearchParams({ path })}`).then((r) => r.ok), clip.source);
   ok("its sound can be played", played);

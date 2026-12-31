@@ -6,6 +6,7 @@ import { load, type Script, type State, save } from "../store";
 import { $, uid } from "../util";
 import { createEditor } from "./editor";
 import { setRunning } from "./pages/running";
+import { withoutGrownLinks } from "./web/model";
 
 export const UNTITLED = "Untitled script";
 export const state: State = load();
@@ -44,7 +45,7 @@ export function openScript(id: string | null) {
   document.body.classList.toggle("atStart", !s);
   if (s) {
     $("#docTitle").textContent = s.title === UNTITLED ? "" : s.title;
-    editor.commands.setContent(s.doc || "", { emitUpdate: false });
+    editor.commands.setContent(s.doc ? withoutGrownLinks(s.doc) : "", { emitUpdate: false });
     // fresh undo history per script, so ⌘Z never jumps into another script
     const { doc, plugins, schema } = editor.state;
     editor.view.updateState(EditorState.create({ doc, plugins, schema }));
