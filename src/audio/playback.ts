@@ -54,12 +54,12 @@ class Playback implements Sound {
         this.schedule(piece, buffer, offset);
       }
       this.complete = true;
-      if (!this.spans.length) stopSound();
+      this.finishIfPlayed();
     } catch (e) {
       if (!hasOutput(this)) return;
       this.failed = e;
       this.complete = true;
-      if (!this.spans.length) this.finish(); // otherwise what is ready plays to its end first
+      this.finishIfPlayed(); // otherwise what is ready plays to its end first
     }
   }
 
@@ -68,6 +68,11 @@ class Playback implements Sound {
     for (const node of this.nodes) node.stop();
     this.nodes.clear();
     this.callbacks.onStop?.();
+  }
+
+  /** Also when nobody sees the page: it draws no pictures then, and report() stands still. */
+  private finishIfPlayed() {
+    if (this.complete && !this.nodes.size && hasOutput(this)) this.finish();
   }
 
   private finish() {
@@ -91,7 +96,10 @@ class Playback implements Sound {
     const gain = this.context.createGain();
     gain.gain.value = playbackGain(buffer, piece.start - offset, piece.end === Infinity ? buffer.duration : piece.end - piece.start);
     node.connect(gain).connect(this.context.destination);
-    node.onended = () => this.nodes.delete(node);
+    node.onended = () => {
+      this.nodes.delete(node);
+      this.finishIfPlayed();
+    };
     this.nodes.add(node);
     const length = (piece.end === Infinity ? offset + buffer.duration : piece.end) - piece.start;
     const at = Math.max(this.startedAt + this.scheduled + (first ? 0 : piece.gap), this.context.currentTime + 0.02); // later, if loading took too long
