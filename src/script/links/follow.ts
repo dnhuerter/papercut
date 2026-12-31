@@ -1,17 +1,19 @@
 // Quotes with a link get their clip by themselves: the service downloads the recording behind the link,
-// transcribes it and finds the quote, and the clip goes below it. One quote after the other, in the background.
+// transcribes it and finds the quote, and the clip takes the place of its words. One quote after the other, in the background.
 import { type LinkedQuote as Answer, api, health, type QuoteClip } from "../../api";
 import { save } from "../../store";
 import { toast } from "../../ui";
 import { message } from "../../util";
 import { insertBelow, isWriting } from "../clip/below";
 import { setWork } from "../page";
-import { active, state } from "../session";
+import { active, editor, state } from "../session";
 import { readQuoteLines } from "./lines";
-import { type LinkedQuote, linkedQuotes } from "./model";
+import { type LinkedQuote, linkedQuotes, wholeKey } from "./model";
+import { quoteIn } from "./replace";
 
 const PAUSE = 1000; // without a change before the script is read
 const POLL = 1000;
+const STAYED = ". Your text stays, because it differs or has a link or comment";
 
 let timer = 0;
 let working = false;
@@ -40,10 +42,12 @@ async function bring(quote: LinkedQuote) {
   try {
     const answer = await ask(link, lines);
     if (active() !== script) return; // it is asked for again when the script is open, and then the recording is there
-    if ("clip" in answer && !insert(quote, answer.clip)) return; // the quote was changed or deleted meanwhile
-    script.linked = [...(script.linked ?? []), key];
+    const inserted = "clip" in answer ? insert(quote, answer.clip) : null;
+    if ("clip" in answer && !inserted) return; // the quote was changed or deleted meanwhile
+    // without the words, a label stays behind: when the user deletes the clip, all of the recording must not come instead
+    script.linked = [...(script.linked ?? []), key, ...(inserted?.stayed === false ? [wholeKey(link)] : [])];
     save(state);
-    if ("clip" in answer) toast(`Inserted ${lines.length ? "a quote from" : "all of"} ${answer.clip.name}`);
+    if ("clip" in answer) toast(`Inserted ${lines.length ? "a quote from" : "all of"} ${answer.clip.name}${inserted?.stayed ? STAYED : ""}`);
     else if (quote.instead === null) toast(`No clip for “${excerpt(quote)}”: ${answer.why}`); // else all of it is there
   } catch (e) {
     failed.add(key);
@@ -77,13 +81,29 @@ function nextQuote() {
   return linkedQuotes(lines).find(({ key, at }) => !script.linked?.includes(key) && !failed.has(key) && !at.some((n) => isWriting(lines[n].pos)));
 }
 
-/** Below every place where the quote stands. False if there is none any more. */
-function insert({ key, link, lines: words }: LinkedQuote, clip: QuoteClip) {
+/** In place of the words, everywhere the quote stands. Null if there is none any more, else whether the words stayed somewhere. */
+function insert({ key, link, lines: readings }: LinkedQuote, clip: QuoteClip): { stayed: boolean } | null {
   const lines = readQuoteLines();
   const places = linkedQuotes(lines).filter((quote) => quote.key === key);
-  if (places.length) {
-    const all = words.length ? {} : { link };
-    insertBelow(places.map(({ at, instead }) => ({ line: lines[at[1]].pos, clip, ...all, instead: instead === null ? null : lines[instead].pos })));
-  }
-  return places.length > 0;
+  if (!places.length) return null;
+  const from = readings.length ? { passageOf: link } : { link };
+  const clips = places.map(({ at, quote, instead }) => ({
+    line: lines[at[1]].pos,
+    clip,
+    ...from,
+    words: quote === null ? null : wordsAt(lines[quote], readings, clip),
+    instead: instead === null ? null : lines[instead].pos,
+  }));
+  insertBelow(clips);
+  return { stayed: readings.length > 0 && clips.some(({ words }) => !words) };
+}
+
+/** Null if the words stay: they differ from the recording, or a link or comment is on them. */
+function wordsAt({ pos, text }: { pos: number; text: string }, readings: string[], clip: QuoteClip) {
+  const found = quoteIn(text, readings, clip.text);
+  if (!found) return null;
+  const [from, to] = [pos + 1 + found.from, pos + 1 + found.to];
+  const { doc, schema } = editor.state;
+  const isMarked = [schema.marks.link, schema.marks.comment].some((mark) => doc.rangeHasMark(from, to, mark));
+  return isMarked ? null : { from, to };
 }

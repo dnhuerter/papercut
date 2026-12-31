@@ -31,7 +31,8 @@
 
 **Quotes with a link get their clip by themselves**
 - A quote that is written out and has a public link, in its line or right above or below it, gets its clip without a click:
-  Papercut downloads the recording in the background, transcribes it and finds the words. The clip goes below the quote.
+  Papercut downloads the recording in the background, transcribes it and finds the words. The clip takes the place of the words, the label and
+  the link stay. Undo brings the words back. If they differ from the recording or have a comment, they stay above the clip.
 - "O-Ton (link)" without the words gets all of the recording at once, from the time in the link (`t=95`). When you write the
   words later, their passage takes its place, unless you cut the clip.
 - Another clip further down no longer keeps a quote from getting its own, also with recordings from the open folder.

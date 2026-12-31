@@ -14,7 +14,7 @@ export interface ClipAttrs {
   speaker: string | null;
   segments: Part[] | null; // the kept parts, when something was cut out inside
   // `check`: why the user should listen to it; `link`: it came as all of the recording behind this link
-  meta?: { id?: string; check?: string; link?: string } | null;
+  meta?: { id?: string; check?: string; link?: string; passageOf?: string } | null;
 }
 
 /** A boundary that can be moved: an outer edge, or one side of the cut after part number `cut`. */

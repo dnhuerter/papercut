@@ -14,10 +14,11 @@ export function readQuoteLines(): (NearbyLine & { pos: number })[] {
     const clips = node.children.filter((child) => child.type.name === "clip");
     const hasClip = clips.length > 0;
     const wholeOfLink = clips.length === 1 ? wholeOf(clips[0].attrs as ClipAttrs) : null;
+    const passageOf = (clips[0]?.attrs as ClipAttrs | undefined)?.meta?.passageOf ?? null;
     const blanks = blankLines(doc, end, pos);
     end = pos + node.nodeSize;
     const clipText = clips.map((clip) => clip.attrs.text).join(" ");
-    return { pos, blanks, clipText, wholeOfLink, text, links: linksIn(node), role: guess?.role ?? null, sure: !!guess?.sure, hasClip };
+    return { pos, blanks, clipText, wholeOfLink, passageOf, text, links: linksIn(node), role: guess?.role ?? null, sure: !!guess?.sure, hasClip };
   });
 }
 
