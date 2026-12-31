@@ -3,6 +3,7 @@
 ## Unreleased
 
 **Script and recordings**
+- Select words inside a clip and press Space: exactly these words play, and the page stays where it is.
 - Pinch to zoom. Use Comments to show or hide threads. Enter saves and Shift+Enter adds a line.
 - Assign an AI voice to selected paragraphs. Play starts at the cursor and levels clips and voices for listening.
 - Open a folder with Papercut from the Finder or another app, and it shows in Recordings.

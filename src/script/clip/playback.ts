@@ -1,4 +1,4 @@
-// Space in or on a clip plays exactly that clip, with the spoken word highlighted.
+// Space in or on a clip plays exactly that clip, or only its selected words, with the spoken word highlighted.
 import type { EditorView } from "@tiptap/pm/view";
 import { health } from "../../api";
 import { playParts } from "../../audio/playback";
@@ -7,7 +7,8 @@ import { toast } from "../../ui";
 import { message } from "../../util";
 import { editor } from "../session";
 import { selectedClip } from "./around";
-import { type ClipAttrs, parts } from "./model";
+import { type ClipAttrs, type Part, within } from "./model";
+import { selectedWords } from "./words";
 
 export function initPlayback() {
   // captured, because a clip keeps its own key events
@@ -31,21 +32,29 @@ function onUndo(e: KeyboardEvent) {
 /** Position of the clip the cursor is in, or of the selected one (for example right after dropping it). */
 export function clipInFocus(view: EditorView, target: HTMLElement) {
   const pill = target.closest?.(".pillLabel") && target.closest(".audioPill");
-  if (pill && window.getSelection()?.isCollapsed) return view.posAtDOM(pill, 0, -1);
+  if (pill) return view.posAtDOM(pill, 0, -1);
   return view.hasFocus() ? selectedClip(view.state) : null;
 }
 
-export function playClip(pos: number) {
+/** The selected words of a clip: where the clip is, and from when to when they are spoken. The keyboard may be elsewhere. */
+export function selectedPassage(view: EditorView, target: HTMLElement) {
+  const { anchorNode, focusNode } = window.getSelection()!;
+  const around = anchorNode?.parentElement?.closest<HTMLElement>(".pillLabel");
+  const label = target.closest<HTMLElement>(".pillLabel") ?? (around?.contains(focusNode) ? around : null);
+  const words = label ? selectedWords(label) : [];
+  if (!label || !words.length) return null;
+  return { pos: view.posAtDOM(label.closest(".audioPill")!, 0, -1), start: Number(words[0].dataset.start), end: Number(words.at(-1)!.dataset.end) };
+}
+
+/** Without a passage it plays from the word the cursor is at to the end. */
+export function playClip(pos: number, passage?: Part) {
   if (!health) return toast("Start the Papercut service to play recordings");
   const pill = editor.view.nodeDOM(pos) as HTMLElement;
   const clip = editor.state.doc.nodeAt(pos)!.attrs as ClipAttrs;
-  const from = Number(pill.dataset.seekStart ?? 0); // the word the cursor is at
-  const rest = parts(clip)
-    .filter((p) => p.end > from)
-    .map((p) => ({ ...p, start: Math.max(p.start, from) }));
+  const { start, end } = passage ?? { start: Number(pill.dataset.seekStart ?? 0), end: Number.POSITIVE_INFINITY };
   pauseRecording();
   playParts(
-    { source: clip.source, parts: rest },
+    { source: clip.source, parts: within(clip, { start, end }) },
     { onProgress: (time) => highlight(pill, time), onStop: clearHighlight, onError: (e) => toast(message(e)) },
   );
 }
