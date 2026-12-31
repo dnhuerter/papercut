@@ -8,6 +8,7 @@ final class Host: NSObject, NSApplicationDelegate {
     private var window: NSWindow!
     private var view: WKWebView!
     private var pageColour: NSKeyValueObservation?
+    private var folder: URL?  // another app or the Finder opened it, and the page does not show it yet
 
     func applicationDidFinishLaunching(_: Notification) {
         makeWindow()
@@ -19,6 +20,22 @@ final class Host: NSObject, NSApplicationDelegate {
                 ask("Papercut could not start", error.localizedDescription, ["Quit"])
                 exit(1)
             }
+        }
+    }
+
+    func application(_: NSApplication, open urls: [URL]) {
+        folder = urls.first { $0.hasDirectoryPath }
+        Task { await showFolder() }
+    }
+
+    /// At the start the page is not there yet, then showPage() comes back to it.
+    private func showFolder() async {
+        guard let path = folder?.path, view != nil, !view.isHidden else { return }
+        folder = nil
+        do {
+            _ = try await view.callAsyncJavaScript("window.scripttopod.showFolder(path)", arguments: ["path": path], contentWorld: .page)
+        } catch {
+            ask("The folder could not be opened", error.localizedDescription, ["OK"])
         }
     }
 
@@ -73,6 +90,7 @@ final class Host: NSObject, NSApplicationDelegate {
         await followPageColour()
         view.isHidden = false
         window.makeFirstResponder(view)
+        await showFolder()
     }
 
     /// The title bar has the colour of the page, also after a change between light and dark.

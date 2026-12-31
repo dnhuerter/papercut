@@ -18,6 +18,7 @@ const TESTS = [
   "moved.cjs",
   "name.cjs",
   "nearby.cjs",
+  "outline.cjs",
   "pages.cjs",
   "pills.cjs",
   "read.cjs",

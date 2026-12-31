@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spokenText } = require("../../src/script/roles/spoken.ts");
-const { planRead, pronunciation } = require("../../src/script/read/plan.ts");
+const { planRead, pronunciation, usualLanguage } = require("../../src/script/read/plan.ts");
 
 const clip = (pos) => ({ pos, clip: { source: `${pos}.wav`, start: 0, end: 1 } });
 const line = (pos, role, parts, sure = true) => ({ pos, guess: role && { role, sure, why: "" }, parts });
@@ -66,6 +66,18 @@ test("the assigned voice stays on its paragraph, clips retain their source", () 
     steps.map((s) => s.aiVoice),
     ["f01", undefined, "f01", undefined],
   );
+});
+
+test("each language has its voice, and a line that does not tell goes with the script", () => {
+  const script = (lines) => lines.map((text, i) => line(i * 100, "host", [text]));
+  const spoken = (lines, usual) => planRead(script(lines), "radio = Rahdio", usual).steps.map((s) => [s.language, s.text]);
+  assert.deepEqual(spoken(["MOD: Das ist radio, und wir hören es nicht. This is the radio.", "MOD: Okay."]), [
+    ["de", "Das ist Rahdio, und wir hören es nicht."],
+    ["en", "This is the radio."],
+    ["de", "Okay."],
+  ]);
+  const english = script(["HOST: This was the night of the storm.", "HOST: Okay."]);
+  assert.deepEqual(spoken(["HOST: Okay."], usualLanguage(english)), [["en", "Okay."]]); // read from its last line on
 });
 
 test("words are said as written down", () => {

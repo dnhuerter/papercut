@@ -34,7 +34,9 @@ long before the real mix.
   the pages get smaller, with the same breaks.
 - Print or save as PDF (⌘P) with the same pages as on screen.
 - Tab and ⇧Tab in text and lists. Page breaks and tabs from Word files are kept.
-- Outline, comments, folders, word count and an estimated running time (150 words per minute).
+- **Contents beside the page**: the headings stand left of the page, the chapter in view is bright, a click goes there. Without
+  room beside the page they shrink to short lines, and the pointer brings the titles back.
+- Comments, folders, word count and an estimated running time (150 words per minute).
 - A dark look, and a light one on paper (the half-filled circle at the top right). Prints and PDFs are always on white.
 - A collapsible formatting bar (⌥⌘F) and export as `.txt`.
 - **Export as a Word document** (`.docx`) with fonts, colours, lists, tables, pictures, headers, footers, page breaks
@@ -44,7 +46,7 @@ long before the real mix.
   tracked changes, sections, headers and page settings from the imported file. Only what you changed is different. The
   imported file itself is never touched.
 
-- **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
+- **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, German and English, the clips
   play in between. Unconfirmed lines are skipped. The speaker button lists uncertain roles, clips to check and quotes missing a clip.
 - **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.
   Space then goes on and stops, too. In text, double-tap Space to start or stop. A single Space still types a space. Play starts at the cursor, including inside clips.
@@ -62,7 +64,8 @@ long before the real mix.
 - **Quotes with a link get their clip by themselves**: put a public link next to a quote that is written out in the script,
   as a hyperlink or as an address, in its line or right above or below it. Papercut downloads the recording in the background,
   transcribes it, finds the words and puts the clip below the quote. Your text stays. The recordings are kept in `data/linked`.
-  Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
+  Without the words, "O-Ton (link)" gets all of the recording, from the time in the link (`t=95`). Trim it, or write the
+  words later and their passage takes its place. Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
 - **Quotes from the open folder get their clip by themselves**: open a script and the folder with its recordings. Papercut
   compares every quote with all transcripts, takes the best place and puts the clip below the quote. Nothing asks you
   while you write. Clips to check have a dashed border and a question mark: click it if the clip is right. The speaker
@@ -113,7 +116,7 @@ Most of the time you work with both side panels closed: just the page.
 | ![Script editor](docs/1-script.png) **Start on a clean page.** Write or import a script; clips sit right between the lines. | ![Recordings](docs/2-recordings.png) **Open the recordings panel** on the right (⌘J). |
 | ![Folder](docs/3-folder.png) **Browse a folder** and transcribe it locally, one file or all at once. | ![Transcript](docs/4-transcript.png) **Select words** in a transcript. The waveform shows the selection live. |
 | ![Drag into the script](docs/5-drag-into-script.png) **Drag the selection into the script.** It becomes a playable clip. | ![Stretch a clip](docs/6-stretch-clip.png) **Pull a clip's handles** to open it wider or tighter, with the waveform to guide you. |
-| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder: exact hits first, below them what is similar in meaning. | ![Scripts](docs/8-scripts.png) **Your scripts and their outline** live in the left panel (⌘\\). |
+| ![Search](docs/7-search.png) **Search what was said** across every transcript in a folder: exact hits first, below them what is similar in meaning. | ![Scripts](docs/8-scripts.png) **Your scripts and folders** live in the left panel (⌘\\). |
 | ![Light look](docs/9-light.png) **Prefer it light?** The half-filled circle at the top right switches to ink on paper. | |
 
 ## A rough cut for the audio editor
@@ -144,7 +147,8 @@ Be aware of these gaps before you rely on it:
 - **The AAF has only been checked by reading it back,** not yet by opening it in every DAW. Try
   it in yours with a short script first. Recordings recorded on separate devices are not
   aligned against each other.
-- **The AI voice only speaks German.** It is a placeholder for the table read; the rough cut still leaves silence for the host.
+- **The AI voice speaks German and English.** Common words in a sentence decide which, so an English name inside a German
+  sentence is read by the German voice. It is a placeholder for the table read; the rough cut still leaves silence for the host.
 - **Who speaks can be wrong,** above all in scripts without any label. Guesses are marked, but look through
   the margin before you rely on it. The style of the words is judged by simple rules for German and English.
 - **Search by meaning can miss.** In a small test with 60 English and German questions, the right passage came
@@ -194,11 +198,12 @@ its language model:
 ./server/get_meaning_model.sh
 ```
 
-The AI voice for the table read needs one package there and its model:
+The AI voice for the table read needs two packages there and its models, one for German and one for English:
 
 ```sh
-~/path/to/venv/bin/python -m pip install safetensors
+~/path/to/venv/bin/python -m pip install safetensors ptts==0.10.2
 ./server/get_voice.sh
+./server/get_english_voice.sh
 ```
 
 Whisper on the graphics chip of Macs with Apple silicon gets its own environment `.venv-gpu`, so yours stays
@@ -224,7 +229,7 @@ PYTHON=python3.12 ./server/get_whisper_extras.sh   # Python 3.11 or newer
 | `server/whisper_worker.py` | Runs Whisper for one file and writes the transcript into the app cache. `whisper_speed.py` picks the model and the chip, `speech.py` leaves out long pauses. |
 | `server/speakers.py` | Who speaks: starts `speakers_worker.py`, which tells the voices apart, lets `speaker_names.py` guess the names, and keeps your corrections. |
 | `server/meaning.py` | Search by meaning: cuts transcripts into passages and keeps their index. `meaning_model.py` runs `meaning_worker.py`, the process with the language model. |
-| `server/voice.py` | The AI voice: runs `voice_worker.py` and keeps every spoken line. |
+| `server/voice.py` | The AI voice: runs `voice_worker.py` (German) and `voice_english_worker.py`, and keeps every spoken line. |
 | `server/export_worker.py` | Builds the rough cut (AAF, track WAVs, mix, cut list) in its own process. The steps are in `server/export/`. |
 | `tests/` | Unit tests for the server and the export timeline, and browser tests with the demo episode. |
 

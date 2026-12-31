@@ -1,6 +1,6 @@
-"""The AI voice of the table read. Every spoken line is kept, so the next table read starts at once.
+"""The AI voices of the table read. Every spoken line is kept, so the next table read starts at once.
 
-The model is Kartoffel-TinyVoca (German). voice_worker.py runs it in the Whisper environment.
+German is spoken by Kartoffel-TinyVoca, English by Phonon. Each has its own worker in the Whisper environment.
 """
 
 from __future__ import annotations
@@ -16,39 +16,52 @@ from files import CACHE, DATA, ROOT
 from helper import Helper
 from whisper_setup import whisper_setup
 
+VOICES = ("m22", "f01")  # the male and the female voice, as scripts name them
 FOLDER = ROOT / "models" / "kartoffel-tinyvoca-0.6"  # from get_voice.sh
-VOICES = ("m22", "f01")
+ENGLISH_FOLDER = ROOT / "models" / "phonon-31m-en"  # from get_english_voice.sh
+ENGLISH = {"m22": "russell", "f01": "harper"}
+WORKERS = {"de": ("voice_worker.py", FOLDER), "en": ("voice_english_worker.py", ENGLISH_FOLDER)}
 STAND_IN = os.environ.get("SCRIPTTOPOD_VOICE_WORKER")  # for the tests: a worker that needs no model
-NO_VOICE = "The table read needs its AI voice. Run 'Setup Papercut.command' once more."
+NO_VOICE = "The table read needs its AI voices. Run 'Setup Papercut.command' once more."
 SPOKEN = CACHE / "voice"
 LOG = DATA / "voice.log"
+ENGLISH_LOG = DATA / "voice-english.log"
 KEPT = 30 * 24 * 3600  # seconds a line stays after it was last used
 
 
-def command() -> list[str] | None:
-    """What starts the worker. None while the model or the Whisper environment is missing."""
+def command(language: str) -> list[str] | None:
+    """What starts the worker of a language. None while the model or the Whisper environment is missing."""
     if STAND_IN:
         return [sys.executable, STAND_IN]
     setup = whisper_setup()
-    if not setup or not FOLDER.is_dir():
+    worker, folder = WORKERS[language]
+    if not setup or not folder.is_dir():
         return None
-    return [setup["python"], str(ROOT / "server" / "voice_worker.py"), str(FOLDER)]
+    return [setup["python"], str(ROOT / "server" / worker), str(folder)]
 
 
-_helper = Helper("The AI voice", lambda: command(), lambda: LOG)
-stop = _helper.stop
+_helpers = {
+    "de": Helper("The AI voice", lambda: command("de"), lambda: LOG),
+    "en": Helper("The English AI voice", lambda: command("en"), lambda: ENGLISH_LOG),
+}
 
 
-def speak(text: str, voice: str) -> str:
+def stop() -> None:
+    for helper in _helpers.values():
+        helper.stop()
+
+
+def speak(text: str, voice: str, language: str) -> str:
     """The key of the spoken line, from the cache if it is there."""
-    key = hashlib.sha1(f"{FOLDER.name}|{voice}|{text}".encode()).hexdigest()
+    name = ENGLISH[voice] if language == "en" else voice
+    key = hashlib.sha1(f"{WORKERS[language][1].name}|{name}|{text}".encode()).hexdigest()
     file = SPOKEN / f"{key}.wav"
     if file.exists():
         file.touch()  # still in use
     else:
         SPOKEN.mkdir(parents=True, exist_ok=True)
         forget_old()
-        _helper.ask({"text": text, "voice": voice, "out": str(file)})
+        _helpers[language].ask({"text": text, "voice": name, "out": str(file)})
     return key
 
 
