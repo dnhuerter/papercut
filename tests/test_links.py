@@ -109,6 +109,20 @@ class Download(TemporaryFolder):
         self.assertEqual(list(self.target.iterdir()), [])
 
 
+class JavaScript(unittest.TestCase):
+    def found(self, line: str) -> bool:
+        with (
+            mock.patch.object(links, "downloader", return_value=["yt-dlp"]),
+            mock.patch.object(links.subprocess, "run", return_value=mock.Mock(stderr=line)),
+        ):
+            return links.runs_javascript()
+
+    def test_youtube_needs_a_program_for_javascript(self):
+        self.assertTrue(self.found("[debug] JS runtimes: deno-2.9.10\n"))
+        self.assertTrue(self.found("[debug] JS runtimes: node-22.1.0\n"))
+        self.assertFalse(self.found("[debug] JS runtimes: none\n"))
+
+
 class Start(TemporaryFolder):
     def import_a_file(self, whisper):
         """Runs an import whose download is replaced by an empty file; returns the job and the queue."""

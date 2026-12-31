@@ -46,6 +46,7 @@ def checks():
     setup = whisper_setup()
     yield "Audio", "" if audio.ffmpeg() else "missing ffmpeg"
     yield "Link import", "" if links.downloader() else "missing yt-dlp"
+    yield "YouTube", "" if links.runs_javascript() else "missing Deno, some videos will fail"
     if not setup:
         yield "Workers", "missing Python environment"
         return
