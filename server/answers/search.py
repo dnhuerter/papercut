@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import audio
+import linked
+import links
 import meaning
 import meaning_model
 import quotes
@@ -32,3 +35,13 @@ def get_meaning(q: dict) -> dict:
 def post_quotes(q: dict) -> dict:
     """Which lines of a script were said in the recordings of a folder."""
     return {"found": quotes.find_quotes(folder_param(q), [str(line) for line in q.get("lines", [])])}
+
+
+def post_linked(q: dict) -> dict:
+    """Gets a quote of a script from the recording behind its link."""
+    link = links.web_address(q.get("link") or "")
+    if not link:
+        raise Refused("This is not a web link")
+    if not links.downloader() or not audio.ffmpeg():
+        raise Refused(links.NOT_READY, 409)
+    return {"job": linked.start(link, [str(line) for line in q.get("lines", [])])}

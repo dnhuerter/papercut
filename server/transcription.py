@@ -87,6 +87,19 @@ def add_files(files) -> int:
     return len(new)
 
 
+def finish(p: Path) -> str | None:
+    """Transcribes a recording before all others that wait, and waits for it. Returns what went wrong."""
+    with _lock:
+        q = _read()
+        q["items"] = [str(p), *(item for item in q["items"] if item != str(p))]
+        q["errors"].pop(str(p), None)
+        write_json(QUEUE, q)
+    _wake.set()
+    while str(p) in _read()["items"]:
+        time.sleep(1)
+    return None if transcript_path(p) else _read()["errors"].get(str(p), "The transcription was stopped")
+
+
 def cancel(folder: Path) -> None:
     with _lock:
         q = _read()

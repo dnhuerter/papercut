@@ -23,7 +23,7 @@ export function planRead(lines: PlannedLine[], say: string): Plan {
   return {
     steps: lines.flatMap((line) => stepsOf(line, pronounce)),
     guesses: lines.filter(({ guess }) => guess && !guess.sure).map(({ pos }) => pos),
-    quotes: lines.filter(({ guess, parts }) => guess?.role === "quote" && guess.sure && !parts.some(isClip)).map(({ pos }) => pos),
+    quotes: lines.filter((line, i) => isQuote(line) && !line.parts.some(isClip) && !isClipAlone(lines[i + 1])).map(({ pos }) => pos),
   };
 }
 
@@ -38,6 +38,10 @@ function stepsOf({ pos, guess, parts, aiVoice }: PlannedLine, pronounce: (text: 
 
 type Part = PlannedLine["parts"][number];
 const isClip = (part: Part): part is Exclude<Part, string> => typeof part !== "string";
+const isQuote = ({ guess }: PlannedLine) => guess?.role === "quote" && guess.sure;
+/** The clip of a quote may stand below its text, in a line that is no quote of its own. */
+const isClipAlone = (line: PlannedLine | undefined) =>
+  !!line && line.guess?.role !== "quote" && line.parts.some(isClip) && line.parts.every((part) => isClip(part) || !part.trim());
 const hasWords = (text: string) => /[\p{L}\d]/u.test(text);
 
 /** Replaces words by how they are said, from lines like "Signal and Noise = Signal änd Neus". */

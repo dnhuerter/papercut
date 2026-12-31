@@ -73,3 +73,8 @@ test("words are said as written down", () => {
   assert.equal(say("Bei signal and noise: Noise, Noisette, C++."), "Bei Signal änd Neus: Neus, Noisette, Ce plus plus.");
   assert.equal(pronunciation("")("Bleibt."), "Bleibt.");
 });
+
+test("a quote with its clip in the line below is not missing one", () => {
+  const { quotes } = planRead([line(0, "quote", ["It was dark."]), line(9, "cue", [clip(10)]), line(12, "quote", ["Very dark."])], "");
+  assert.deepEqual(quotes, [12]);
+});

@@ -77,6 +77,14 @@ export function setSaveStatus(text: string) {
   renderStats();
 }
 
+let work = "";
+/** What runs in the background for the script; empty when it is done. */
+export function setWork(text: string) {
+  if (text === work) return;
+  work = text;
+  renderStats();
+}
+
 export function renderStats() {
   const s = active();
   if (!s) return;
@@ -86,5 +94,5 @@ export function renderStats() {
   const length = minutes === 0 ? "0" : minutes < 1 ? "<1" : Math.round(minutes);
   $("#stats").textContent = `${words} words · ≈ ${length} min`;
   const updated = new Date(s.updated).toLocaleString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-  $("#pageMeta").textContent = `${saveStatus} · ${updated}`;
+  $("#pageMeta").textContent = [saveStatus, updated, work].filter(Boolean).join(" · ");
 }

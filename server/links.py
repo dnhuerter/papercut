@@ -19,6 +19,7 @@ from files import ROOT
 from whisper_setup import whisper_setup
 
 NOTHING_FOUND = "No finished recording found behind this link"
+NOT_READY = "The import needs yt-dlp and ffmpeg. Run 'Setup Papercut.command' once."
 PROGRESS = "at "  # marks the lines with the percentage
 KEEP = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".aif", ".aiff"}  # every browser plays these; the rest becomes .m4a
 OPTIONS = [

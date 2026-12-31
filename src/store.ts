@@ -23,6 +23,7 @@ export interface Script {
   comments: Comment[];
   running?: Running; // header and footer of the pages
   original?: Original; // the Word file it was imported from
+  linked?: string[]; // quotes with a link that are done, see script/links/model.ts; a deleted clip stays deleted
   updated: number;
 }
 

@@ -4,6 +4,7 @@
 // Pure functions: lines in, guesses out. `why` is shown to the user and tells which rule decided.
 
 import { hms } from "../../util";
+import { withoutAddresses } from "../links/model";
 import { type Guess, type Line, maybe, type Read, type Speaker, STRONG, sure } from "./guess";
 import { isCue, type Label, readLabel } from "./label";
 import { fromLook, type Looks, lookRoles } from "./looks";
@@ -13,7 +14,7 @@ import { styleScore } from "./style";
 const CONTRADICTS = 3; // points of style that put another clue in doubt
 
 export function recognise(lines: Line[]): (Guess | null)[] {
-  const read = withoutFalseNames(lines.map((line) => ({ ...line, label: readLabel(line.text) })));
+  const read = withoutFalseNames(lines.map(withoutLinks).map((line) => ({ ...line, label: readLabel(line.text) })));
   const names = nameRoles(read);
   const below = belowLabels(read);
   const marked = read.map((line, i) => fromMarks(line, names) ?? fromLabelAbove(below[i], names));
@@ -26,6 +27,9 @@ export function recognise(lines: Line[]): (Guess | null)[] {
     return doubt(line, guess);
   });
 }
+
+/** An address says nothing about who speaks, and its colon is not the one of a label. */
+const withoutLinks = (line: Line): Line => ({ ...line, text: withoutAddresses(line.text) });
 
 /** For every line the label that stands alone above it, as long as the lines look like the first one below the label. */
 function belowLabels(lines: Read[]) {

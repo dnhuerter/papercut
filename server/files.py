@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent  # the app's folder
 DATA = Path(os.environ.get("SCRIPTTOPOD_DATA") or ROOT / "data")  # scripts, markers, settings; not the recordings
 EXPORTS = Path(os.environ.get("SCRIPTTOPOD_EXPORTS") or ROOT / "exports")  # rough cuts for the audio editor
 CACHE = DATA / "cache"
+LINKED = DATA / "linked"  # recordings behind the links in scripts, see linked.py
 CONFIG = DATA / "config.json"
 STATE = DATA / "state.json"  # the scripts and what is open
 AUDIO_EXT = {".wav", ".wave", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".flac", ".ogg", ".opus", ".mp4", ".mov"}
@@ -86,8 +87,8 @@ def set_picked(recordings: list[Path]) -> None:
 
 def allowed(p: Path) -> bool:
     p = p.resolve()
-    examples = ROOT / "examples"  # the example episode always works
-    return any(p == r or r in p.parents for r in roots()) or examples in p.parents or p in picked()
+    always = [ROOT / "examples", LINKED.resolve()]  # the example episode, and what the app downloaded itself
+    return any(p == r or r in p.parents for r in [*roots(), *always]) or p in picked()
 
 
 # ---------- recordings ----------
