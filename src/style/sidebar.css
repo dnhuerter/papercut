@@ -17,7 +17,6 @@
 .noSidebar .sidebar { margin-left: calc(-1 * var(--side)); }
 .sideHead { padding: 0 4px 12px; }
 .sideHead .label { color: var(--ink); font-size: 14px; font-weight: var(--heavy); }
-.contentsHead { margin-top: 30px; padding-bottom: 6px; }
 .search {
   display: flex; align-items: center; gap: 8px;
   height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-2);
@@ -51,10 +50,3 @@
 .hint { padding: 9px 10px; font-size: 13px; color: var(--ink-3); }
 .dropTarget > .folderRow, .loose.dropTarget { background: var(--accent-soft); }
 .loose { min-height: 24px; }
-
-.outline { list-style: none; margin: 0; padding: 0; }
-.outline li {
-  padding: 7px 4px; cursor: pointer; font-size: 14px;
-}
-.outline li:hover .t { color: var(--accent); }
-.outline .lvl3 .t, .outline .lvl4 .t { color: var(--ink-2); padding-left: 10px; }

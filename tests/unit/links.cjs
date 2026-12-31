@@ -40,7 +40,10 @@ test("the link in the line of the quote", () => {
 
 test("the link in a line of its own", () => {
   assert.deepEqual(found(`O-Ton Jonas: ${QUOTE}`, A), [[A, QUOTE, 1]]);
-  assert.deepEqual(found(`O-Ton Jonas: ${A}`, QUOTE), [[A, QUOTE, 1]]);
+  assert.deepEqual(found(`O-Ton Jonas: ${A}`, QUOTE), [
+    [A, undefined, 0], // at once, until the words are found
+    [A, QUOTE, 1],
+  ]);
   assert.deepEqual(found("MOD: Good evening, everyone.", A, `O-Ton Jonas: ${QUOTE}`), [[A, QUOTE, 2]]);
   const two = [`OT: ${QUOTE}`, A, "OT: And then the light came back.", `(${B})`];
   assert.deepEqual(
@@ -55,7 +58,6 @@ test("the link in a line of its own", () => {
 test("other links are left alone", () => {
   assert.deepEqual(found(`MOD: More about the valley in the north: ${A}`, `O-Ton Jonas: ${QUOTE}`), []);
   assert.deepEqual(found(`O-Ton Jonas: ${QUOTE}`, `Musik: ${A}`), []);
-  assert.deepEqual(found(`O-Ton Jonas about the night: ${A}`), []); // only a note, no words to look for
 });
 
 test("a quote that has its clip gets no second one", () => {
@@ -67,4 +69,43 @@ test("a quote that has its clip gets no second one", () => {
 test("a short hyperlink may be part of the quote or not, and dots stay", () => {
   const [{ lines }] = linkedQuotes(read([`O-Ton Jonas: It was dark (...) in the whole valley. [YouTube](${A})`]));
   assert.deepEqual(lines, ["It was dark… in the whole valley. YouTube", "It was dark… in the whole valley."]);
+});
+
+test("a label without the words gets all of the recording", () => {
+  for (const line of [`O-Ton (${A})`, `O-Ton: ${A}`, `O-Ton Jonas (${A})`, `O-Ton Jonas: Angst ${A}`, `[O-Ton](${A})`]) {
+    assert.deepEqual(found("MOD: Good evening, everyone.", line, "MOD: And now to the weather."), [[A, undefined, 1]], line);
+  }
+  assert.deepEqual(found(`MOD (${A})`), []);
+  assert.deepEqual(found(`Musik (${A})`), []);
+});
+
+test("a note and a label without a colon: all of it first, then the words", () => {
+  const words = [
+    [A, undefined, 0],
+    [A, QUOTE, 0],
+  ];
+  assert.deepEqual(found(`O-Ton (${A}) ${QUOTE}`), [[A, QUOTE, 0]]);
+  assert.deepEqual(found(`O-Ton ${QUOTE} (${A})`), words);
+});
+
+test("words that are written later take the place of the whole recording", () => {
+  const whole = { text: "", links: [], role: null, hasClip: true, wholeOfLink: A };
+  const [label, text] = read([`O-Ton (${A})`, QUOTE]);
+  const places = (...lines) => linkedQuotes(lines).map(({ at, instead }) => [...at, instead]);
+  assert.deepEqual(places(label, whole), []);
+  assert.deepEqual(places(label, whole, text), [[0, 2, 1]]);
+  assert.deepEqual(places(label, text, whole), [[0, 1, 2]]);
+  assert.deepEqual(places(label, { ...whole, wholeOfLink: B }, text), []);
+  assert.deepEqual(places(...read([`O-Ton (${A}) ${QUOTE}`]), whole), [[0, 0, 1]]);
+});
+
+test("a clip or a text far below belongs to something else", () => {
+  const clip = { text: "", links: [], role: null, hasClip: true };
+  const [label, text] = read([`O-Ton (${A})`, QUOTE]);
+  assert.equal(linkedQuotes([label, { ...clip, blanks: 1 }]).length, 0);
+  assert.equal(linkedQuotes([label, { ...clip, blanks: 5 }]).length, 1);
+  assert.deepEqual(
+    linkedQuotes([label, { ...text, blanks: 5 }]).map(({ lines }) => lines),
+    [[]],
+  );
 });

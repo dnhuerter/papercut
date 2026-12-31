@@ -8,6 +8,7 @@ export interface Line {
   struck: boolean; // crossed out completely
   linked: boolean; // starts with a link
   manual: Role | null; // corrected by the user
+  wholeClip?: boolean; // only all of the recording behind a link, until the words of the quote are written
   found?: Found | null; // the same words in a recording
 }
 export interface Found {

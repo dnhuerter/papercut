@@ -13,7 +13,8 @@ import { initFiles } from "./script/files";
 import { followLinks } from "./script/links/follow";
 import { followMovedClips } from "./script/movedClips";
 import { placeQuotes } from "./script/nearby/place";
-import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
+import { initOutline, renderOutline } from "./script/outline";
+import { initPage, renderStats, setSaveStatus } from "./script/page";
 import { initReading, resetReading } from "./script/read/bar";
 import { lookInRecordings } from "./script/roles/look";
 import { initSession, openScript, state } from "./script/session";
@@ -86,6 +87,7 @@ async function boot() {
   initTheme();
   initMenus();
   initPage();
+  initOutline();
   initToolbar();
   initComments();
   initTree();

@@ -1,5 +1,6 @@
 // Reads the lines of a script and what they look like, for the recognition.
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { type ClipAttrs, wholeOf } from "../clip/model";
 import type { Line } from "./guess";
 import { readLabel } from "./label";
 
@@ -26,8 +27,8 @@ export function readLines(doc: PMNode): ScriptLine[] {
 
 function readLine(node: PMNode, pos: number, quoted: boolean): ScriptLine | null {
   const text = node.textBetween(0, node.content.size, "\n", (leaf) => (leaf.type.name === "hardBreak" ? "\n" : " "));
-  const clips = node.children.some((c) => c.type.name === "clip");
-  if (!text.trim()) return clips ? { ...EMPTY, pos } : null; // a clip on its own ends what came before
+  const clips = node.children.filter((c) => c.type.name === "clip");
+  if (!text.trim()) return clips.length ? { ...EMPTY, pos, wholeClip: clips.every((c) => !!wholeOf(c.attrs as ClipAttrs)) } : null; // a clip on its own ends what came before
   return {
     pos,
     text,

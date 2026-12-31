@@ -161,7 +161,7 @@ export const api = {
   findQuotes: (path: string, lines: string[]) => send<{ found: (FoundQuote | null)[] }>("POST", "/api/quotes", { path, lines }),
   /** The quotes as clips from the recordings of a folder. */
   findNearby: (path: string, quotes: { text: string; speaker: string | null }[]) => send<NearbyQuotes>("POST", "/api/nearby", { path, quotes }),
-  /** Gets a quote from the recording behind its link. `lines`: ways to read the same quote. */
+  /** Gets a quote from the recording behind its link. `lines`: ways to read the same quote; none for all of the recording. */
   linkedQuote: (link: string, lines: string[]) => send<{ job: string }>("POST", "/api/linked", { link, lines }),
   queue: (path: string, signal: AbortSignal) => get<QueueStatus>("/api/queue", { path }, signal),
   queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),

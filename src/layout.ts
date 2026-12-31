@@ -104,11 +104,11 @@ function initPeek() {
 }
 
 /**
- * A click on the empty space around the page closes the recordings panel. Only a real click there
+ * A click on the empty space around the page and its contents closes the recordings panel. Only a real click there
  * counts, not the end of a drag or text selection that started elsewhere.
  */
 function initBackgroundClick() {
-  const onBackground = (e: Event) => !(e.target as HTMLElement).closest(".page, .comments");
+  const onBackground = (e: Event) => !(e.target as HTMLElement).closest(".page, .comments, .contents");
   let pressed = false;
   $("#scroller").addEventListener("pointerdown", (e) => (pressed = onBackground(e)));
   $("#scroller").addEventListener("click", (e) => {

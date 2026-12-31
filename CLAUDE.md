@@ -17,11 +17,12 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/api.ts`, `store.ts`, `drafts.ts` | Service requests, serialized saves and per-window browser drafts |
 | `server/state_store.py`, `recover.py` | Revision checks, backups and offline recovery |
 | `server/doctor.py` | Read-only dependency checks. See [AGENTS.md](AGENTS.md) for handoff |
-| `src/macApp.ts` | What the Mac app asks the page before it quits |
+| `src/macApp.ts` | What the Mac app asks of the page: save before it quits, show a folder |
 | `src/audio/*` | Sound for clips. `output.ts` holds the one output: whoever claims it stops the others |
 | `src/script/session.ts` | The open script, the editor and the hooks `opened`, `edited`, `selected` |
 | `src/script/*` | One file per part of the script side: toolbar, comments, tree, import … |
 | `src/script/start.ts` | The start screen, which shows while no script is open; its picture is in `src/pictures/` |
+| `src/script/outline.ts` | The contents beside the page, or as short lines where there is no room |
 | `src/script/keys.ts` | Tab and other keys as in a word processor |
 | `src/script/pages/model.ts` | Every rule for where a page ends, as pure functions |
 | `src/script/pages/measure.ts`, `space.ts`, `view.ts` | Reads the heights of the text, pushes lines to the next page, draws the sheets |

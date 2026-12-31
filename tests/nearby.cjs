@@ -63,6 +63,7 @@ run(async () => {
 
   // typed by hand: nothing happens before the line is finished
   await p.evaluate(() => window.__stp.editor.chain().focus("end").run());
+  await p.waitForFunction(() => window.__stp.editor.view.hasFocus()); // a moment later, the keys would go elsewhere
   await p.keyboard.press("Enter");
   await p.keyboard.type("O-Ton Jonas: It was the most peaceful silence I have ever heard.");
   await wait();

@@ -1,5 +1,6 @@
 // Reads the lines of the open script with their links and clips, for the quotes that get a clip by themselves.
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { type ClipAttrs, wholeOf } from "../clip/model";
 import type { NearbyLine } from "../nearby/model";
 import { guessedLines } from "../roles/guessed";
 import { editor } from "../session";
@@ -7,11 +8,25 @@ import { addresses, type LinkedLine } from "./model";
 
 export function readQuoteLines(): (NearbyLine & { pos: number })[] {
   const { doc } = editor.state;
+  let end = 0;
   return guessedLines(doc).map(({ pos, text, guess }) => {
     const node = doc.nodeAt(pos)!;
-    const hasClip = node.children.some((child) => child.type.name === "clip");
-    return { pos, text, links: linksIn(node), role: guess?.role ?? null, sure: !!guess?.sure, hasClip };
+    const clips = node.children.filter((child) => child.type.name === "clip");
+    const hasClip = clips.length > 0;
+    const wholeOfLink = clips.length === 1 ? wholeOf(clips[0].attrs as ClipAttrs) : null;
+    const blanks = blankLines(doc, end, pos);
+    end = pos + node.nodeSize;
+    return { pos, blanks, wholeOfLink, text, links: linksIn(node), role: guess?.role ?? null, sure: !!guess?.sure, hasClip };
   });
+}
+
+/** Empty lines between two places. */
+function blankLines(doc: PMNode, from: number, to: number) {
+  let count = 0;
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (node.isTextblock && pos >= from && pos < to) count++;
+  });
+  return count;
 }
 
 function linksIn(node: PMNode) {

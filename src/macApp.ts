@@ -1,5 +1,6 @@
-// What the Mac app (mac/) asks the page before it quits. In a browser nobody calls it.
+// What the Mac app (mac/) asks of the page: to save before it quits, and to show a folder. In a browser nobody calls it.
 import { api } from "./api";
+import { showFolder } from "./recordings/panel";
 import { state } from "./script/session";
 import { saveNow } from "./store";
 
@@ -14,5 +15,5 @@ async function leave() {
 }
 
 export function initMacApp() {
-  Object.assign(window, { scripttopod: { leave } });
+  Object.assign(window, { scripttopod: { leave, showFolder } });
 }
