@@ -1,5 +1,5 @@
 // Which quotes of a script are looked for in the open folder. Pure functions: lines in, quotes out.
-import { hasWords, isClipAlone, type LinkedLine, linkedQuotes, said } from "../links/model";
+import { hasClipBelow, hasWords, type LinkedLine, linkedQuotes, said } from "../links/model";
 import { readLabel } from "../roles/label";
 
 export interface NearbyLine extends LinkedLine {
@@ -15,7 +15,7 @@ export function openQuotes(lines: NearbyLine[]): OpenQuote[] {
   const linked = new Set(linkedQuotes(lines).flatMap(({ at }) => at)); // their clip comes from the link
   const names = speakerNames(lines);
   return lines.flatMap((line, at) => {
-    const isOpen = line.role === "quote" && line.sure && hasWords(line) && !line.hasClip && !isClipAlone(lines[at + 1]);
+    const isOpen = line.role === "quote" && line.sure && hasWords(line) && !line.hasClip && !hasClipBelow(line, lines[at + 1]);
     return isOpen && !linked.has(at) ? [{ text: said(line.text), speaker: names[at], at }] : [];
   });
 }

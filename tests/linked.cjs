@@ -80,9 +80,10 @@ run(async () => {
   ok("a link without a recording says so", true);
 
   // the words are not written yet: all of the recording, and later their passage
+  const other = `<p></p><p><span data-clip='${JSON.stringify({ ...clip, text: "Another clip", meta: null })}'></span></p>`;
   const label = `<p>O-Ton (<a href="${web.url}/talk.wav?t=5)">${web.url}/talk.wav?t=5)</a></p>`;
-  await write(`${label}${"<p></p>".repeat(5)}<p>MOD: Good night.</p>`);
-  await untilClips(1);
+  await write(`${label}${other}<p>MOD: Good night.</p>`);
+  await untilClips(2);
   const [whole] = await clips(p);
   ok("a label with a link gets all of the recording, from the time in the link", whole.start === 5 && whole.end > 25, `${whole.start}-${whole.end}`);
   ok("its bubble shows the name", whole.text === "♪ talk" && (await paragraphs())[1] === "clip", whole.text);
@@ -95,7 +96,7 @@ run(async () => {
   await p.waitForFunction(() => /peaceful/.test(document.querySelector(".prose .audioPill")?.textContent));
   ok(
     "the passage takes its place when the words are written",
-    (await paragraphs()).slice(0, 3).join() === "text+text,text,clip" && (await clips(p)).length === 1,
+    (await paragraphs()).slice(0, 3).join() === "text+text,text,clip" && (await clips(p)).length === 2,
   );
   ok("no page errors", errors.length === 0, errors.join(" | "));
 });
