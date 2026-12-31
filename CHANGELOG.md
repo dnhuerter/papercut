@@ -8,6 +8,13 @@
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
+**Quotes with a link get their clip by themselves**
+- A quote that is written out and has a public link, in its line or right above or below it, gets its clip without a click:
+  Papercut downloads the recording in the background, transcribes it and finds the words. The clip goes below the quote.
+- Parts left out with dots are cut out. If the words are not in the recording, a message says so and nothing is inserted.
+- A line you are writing waits until the cursor leaves it. A clip you delete or undo stays away.
+- A quote with its clip in the line below is no longer listed as missing one.
+
 **No grey box while the script plays**
 - The line that is playing no longer gets a grey background. In a clip the word that is playing is still highlighted.
 

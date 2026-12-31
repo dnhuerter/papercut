@@ -107,6 +107,10 @@ export interface FoundQuote {
   speaker: string | null;
 }
 
+/** A quote as a clip, from the recording behind its link. `why`: there is none, and asking again would not help. */
+export type LinkedQuote =
+  { clip: { path: string; name: string; parts: { start: number; end: number }[]; text: string; speaker: string | null } } | { why: string };
+
 export const api = {
   health: () => get<Health>("/api/health"),
   list: (path = "") => get<Listing>("/api/list", { path }),
@@ -141,6 +145,8 @@ export const api = {
   searchMeaning: (path: string, q: string) => get<SearchResult>("/api/meaning", { path, q }),
   /** For every line the place in the recordings of a folder where it is said, or null. */
   findQuotes: (path: string, lines: string[]) => send<{ found: (FoundQuote | null)[] }>("POST", "/api/quotes", { path, lines }),
+  /** Gets a quote from the recording behind its link. `lines`: ways to read the same quote. */
+  linkedQuote: (link: string, lines: string[]) => send<{ job: string }>("POST", "/api/linked", { link, lines }),
   queue: (path: string, signal: AbortSignal) => get<QueueStatus>("/api/queue", { path }, signal),
   queueAdd: (path: string, action: "add" | "cancel") => send<QueueStatus & { added?: number }>("POST", "/api/queue", { path, action }),
   transcripts: (path: string) => get<{ items: { path: string; name: string; folder: string }[] }>("/api/transcripts", { path }),

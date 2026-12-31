@@ -21,6 +21,7 @@ Status: December 2026. Order reflects priority.
 - Import from Word with fonts and sizes, tables, pictures, headers and footers.
 - Export as a Word document, with every clip as a marked quote. A script from Word keeps everything from the imported file.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.
+- Quotes with a link get their clip by themselves.
 
 ## Next
 Every step is its own pull request against `main`, with browser or unit tests, and follows the

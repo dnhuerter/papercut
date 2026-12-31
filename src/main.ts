@@ -10,6 +10,7 @@ import { refreshUsed } from "./recordings/transcript";
 import { initPlayback } from "./script/clip/playback";
 import { highlightComment, initComments, renderComments } from "./script/comments";
 import { initFiles } from "./script/files";
+import { followLinks } from "./script/links/follow";
 import { followMovedClips } from "./script/movedClips";
 import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
 import { initReading, resetReading } from "./script/read/bar";
@@ -39,6 +40,7 @@ function onEdited() {
 function onSelected() {
   syncToolbar();
   highlightComment();
+  followLinks();
 }
 
 function onOpened() {

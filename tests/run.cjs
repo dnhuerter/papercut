@@ -12,6 +12,7 @@ const FIRST_PORT = Number(process.env.STP_TEST_PORT || 8791);
 const TESTS = [
   "app.cjs",
   "feedback.cjs",
+  "linked.cjs",
   "links.cjs",
   "meaning.cjs",
   "moved.cjs",
@@ -101,6 +102,7 @@ async function runTest(file, port) {
     SCRIPTTOPOD_PORT: String(port),
     SCRIPTTOPOD_DATA: dirs.data,
     SCRIPTTOPOD_EXPORTS: dirs.exports,
+    SCRIPTTOPOD_PRIVATE_LINKS: "1", // links to a web server in the test
     SCRIPTTOPOD_MEANING_WORKER: path.join(__dirname, "meaning_stand_in.py"), // no language model needed
     SCRIPTTOPOD_VOICE_WORKER: path.join(__dirname, "voice_stand_in.py"), // and no AI voice
   });

@@ -59,6 +59,10 @@ long before the real mix.
 - Browse any folder of audio, with the path above the list. Pin folders as projects, or open single audio files.
 - **Import from link**: paste a public link (podcast episode or feed, video page, audio file). The
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
+- **Quotes with a link get their clip by themselves**: put a public link next to a quote that is written out in the script,
+  as a hyperlink or as an address, in its line or right above or below it. Papercut downloads the recording in the background,
+  transcribes it, finds the words and puts the clip below the quote. Your text stays. The recordings are kept in `data/linked`.
+  Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
 - Each recording shows an overview waveform, markers (press M) and the transcript
   with the word that is playing highlighted. Click a word to jump, drag on the waveform to scrub.
 - Pinch on the waveform to zoom in around the playhead, down to two seconds, and swipe left and right to move.

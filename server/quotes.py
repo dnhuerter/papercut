@@ -55,7 +55,11 @@ def place(p: Path, hit: Hit) -> dict:
 # ---------- one transcript, as words without punctuation ----------
 def find_lines(lines: list[str], spoken: list[str]) -> dict[int, Hit]:
     """{number of the line: its best place}. A line that leaves something out counts with its longest piece."""
-    pieces = [longest_piece(line) for line in lines]
+    return find_pieces([longest_piece(line) for line in lines], spoken)
+
+
+def find_pieces(pieces: list[list[str]], spoken: list[str]) -> dict[int, Hit]:
+    """The same for lines that are words already."""
     found = {}
     for number, starts in places(pieces, spoken).items():
         hits = filter(None, (compare(pieces[number], spoken, start) for start in starts))
