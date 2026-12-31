@@ -23,6 +23,6 @@
   .sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: #fff; print-color-adjust: exact; } /* covers a line of a table that goes on here */
   .running.footer { top: calc(297mm - 80px); }
   .audioPill { print-color-adjust: exact; }
-  .docTitle:empty, .audioPill .edge { display: none; }
+  .docTitle:empty, .audioPill .edge, .audioPill .question { display: none; }
   .commentAnchor { background: none; border: 0; }
 }

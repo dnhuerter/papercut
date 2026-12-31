@@ -18,6 +18,10 @@
 .audioPill .edge::after { content: ""; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 3px; height: 18px; border-radius: 3px; background: currentColor; }
 .audioPill .edge[data-edge="end"]::after { left: auto; right: 4px; }
 .audioPill .edge:hover { opacity: 1; }
+.audioPill:has(.question:not([hidden])) { padding-right: 34px; border: 1px dashed var(--ink-3); }
+.audioPill .question { position: absolute; top: 5px; right: 14px; width: 18px; padding: 0; color: var(--ink-2); text-decoration: underline dotted; text-underline-offset: 3px; }
+.audioPill .question:hover { color: var(--ink); }
+.audioPill .question[hidden] { display: none; }
 .audioPill .pillLabel { display: block; padding: 0 4px; }
 .audioParagraphLabel { display: block; user-select: none; font: var(--regular) 12px/1.5 var(--sans); margin-bottom: 0.2em; color: color-mix(in srgb, var(--spk) 60%, var(--ink)); }
 .audioParagraphLabel::before { content: attr(data-label); }

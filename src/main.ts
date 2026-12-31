@@ -12,6 +12,7 @@ import { highlightComment, initComments, renderComments } from "./script/comment
 import { initFiles } from "./script/files";
 import { followLinks } from "./script/links/follow";
 import { followMovedClips } from "./script/movedClips";
+import { placeQuotes } from "./script/nearby/place";
 import { initPage, renderOutline, renderStats, setSaveStatus } from "./script/page";
 import { initReading, resetReading } from "./script/read/bar";
 import { lookInRecordings } from "./script/roles/look";
@@ -41,6 +42,7 @@ function onSelected() {
   syncToolbar();
   highlightComment();
   followLinks();
+  placeQuotes();
 }
 
 function onOpened() {

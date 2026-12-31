@@ -8,6 +8,12 @@
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
+**Quotes from the open folder get their clip by themselves**
+- With a script and a folder open, every quote that was said in a recording gets its clip, without a click or a question.
+- If the words differ, or were said more than once, the best place goes in and is marked with a question mark. The speaker
+  button lists these clips and the quotes that were not found, for when you have time.
+- Clips you delete or undo stay away until you choose "Look for missing clips again" in that list.
+
 **Quotes with a link get their clip by themselves**
 - A quote that is written out and has a public link, in its line or right above or below it, gets its clip without a click:
   Papercut downloads the recording in the background, transcribes it and finds the words. The clip goes below the quote.

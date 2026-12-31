@@ -52,9 +52,11 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/roles/margin.ts`, `correct.ts`, `split.ts` | The names in the margin; corrections by hand; labels below each other on import |
 | `src/script/roles/guessed.ts`, `spoken.ts` | The recognised lines, once per version of the script; what of a host line is said |
 | `src/script/links/model.ts`, `follow.ts` | Which quotes have a link to their recording, as pure functions; gets their clips in the background |
+| `src/script/links/lines.ts`, `clip/below.ts` | Reads the lines with their links and clips; puts clips below their quotes as one undo step |
+| `src/script/nearby/model.ts`, `place.ts` | Which quotes are looked for in the open folder, as pure functions; inserts their clips in the background |
 | `src/script/read/plan.ts` | Every rule for what the table read plays and leaves out, as pure functions |
 | `src/script/read/read.ts`, `place.ts`, `bar.ts` | Plays the plan; marks where it is and where it starts; play, stop and the menu |
-| `src/script/roles/review.ts` | Flagged passages and missing clips in the speaker menu |
+| `src/script/roles/review.ts` | Flagged passages, clips to check and missing clips in the speaker menu |
 | `src/script/read/start.ts`, `space.ts` | Clicks in the margin and Space: when Space plays the script and when it does not |
 | `src/recordings/context.ts` | The open recording, the panel's view, and `go` to move between views |
 | `src/recordings/trail.ts` | Every rule for the path at the top of the panel, as pure functions |
@@ -74,6 +76,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `server/levels.py`, `tracks.py`, `speech_groups.py` | Compare microphone envelopes and group speech for transcript and speaker analysis |
 | `server/speech.py` | Leaves out long pauses before Whisper, and puts the times back (pure functions) |
 | `server/quotes.py` | Finds the lines of a script in the transcripts, word by word |
+| `server/nearby.py` | Quotes from the open folder: the best place for each, and why it should be checked |
 | `server/linked.py` | Quotes with a link: one download per link, its transcript, the quote as a clip |
 | `server/originals.py` | The Word files that scripts were imported from |
 | `server/voice.py` | The AI voice: keeps every spoken line. `get_voice.sh` downloads the model |

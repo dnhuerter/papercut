@@ -20,6 +20,7 @@ ROUTES = {
     ("POST", "/api/meaning"): search.post_meaning,
     ("GET", "/api/meaning"): search.get_meaning,
     ("POST", "/api/quotes"): search.post_quotes,
+    ("POST", "/api/nearby"): search.post_nearby,
     ("POST", "/api/linked"): search.post_linked,
     ("GET", "/api/queue"): transcribing.get_queue,
     ("POST", "/api/queue"): transcribing.post_queue,

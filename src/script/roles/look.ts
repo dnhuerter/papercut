@@ -1,6 +1,7 @@
 // Looks for the lines of the open script in the recordings of the open folder, after a pause in writing.
 import { api, health } from "../../api";
 import { isNamed } from "../../speakers";
+import { placeQuotes } from "../nearby/place";
 import { editor, state } from "../session";
 import { addFound, forgetMissing, isUnknown } from "./found";
 import { readLines } from "./lines";
@@ -11,6 +12,7 @@ let asking = false;
 
 export function lookInRecordings(newRecordings = false) {
   if (newRecordings) forgetMissing();
+  placeQuotes(newRecordings);
   clearTimeout(timer);
   timer = window.setTimeout(ask, PAUSE);
 }
@@ -27,6 +29,7 @@ async function ask() {
   try {
     const { found } = await api.findQuotes(folder, lines);
     addFound(lines.map((line, i) => [line, found[i] && { ...found[i], speaker: speakerName(found[i].speaker) }]));
+    placeQuotes(); // a line that was found may be a quote
   } catch (e) {
     console.warn("Could not look for the script in the recordings", e); // the other clues still count
   } finally {

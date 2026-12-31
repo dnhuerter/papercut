@@ -70,11 +70,15 @@ def find_pieces(pieces: list[list[str]], spoken: list[str]) -> dict[int, Hit]:
 
 
 def longest_piece(line: str) -> list[str]:
-    pieces = [re.sub(r"[^\w\s']", "", piece.lower()).split() for piece in LEFT_OUT.split(LABEL.sub("", line))]
-    return max(pieces, key=len)
+    return max(map(plain, LEFT_OUT.split(LABEL.sub("", line))), key=len)
 
 
-def places(pieces: list[list[str]], spoken: list[str]) -> dict[int, list[int]]:
+def plain(text: str) -> list[str]:
+    """The words of a text as they are compared."""
+    return re.sub(r"[^\w\s']", "", text.lower()).split()
+
+
+def places(pieces: list[list[str]], spoken: list[str], most: int = BEST) -> dict[int, list[int]]:
     """Where each line may begin: the transcript is read once for all lines."""
     rows = defaultdict(list)
     for number, piece in enumerate(pieces):
@@ -84,17 +88,48 @@ def places(pieces: list[list[str]], spoken: list[str]) -> dict[int, list[int]]:
     for i, row in enumerate(zip(*(spoken[n:] for n in range(ROW)))):
         for number, at in rows.get(row, ()):
             starts[number][max(0, i - at)] += 1
-    return {number: [start for start, _ in counts.most_common(BEST)] for number, counts in starts.items()}
+    return {number: [start for start, _ in counts.most_common(most)] for number, counts in starts.items()}
 
 
 def compare(piece: list[str], spoken: list[str], start: int) -> Hit | None:
     if len(piece) < LONG:
         same = spoken[start : start + len(piece)] == piece
         return Hit(start, start + len(piece) - 1, 1) if same else None
+    hit = nearest(piece, spoken, start)
+    return hit if hit.score >= ALIKE else None
+
+
+def nearest(piece: list[str], spoken: list[str], start: int) -> Hit:
+    """What comes closest to a piece around a place that shares a row of words with it."""
     room = int(len(piece) * SPREAD)
     start = max(0, start - room)
     around = spoken[start : start + len(piece) + 2 * room]
     blocks = [b for b in SequenceMatcher(None, piece, around, autojunk=False).get_matching_blocks() if b.size]
     first, last = blocks[0].b, blocks[-1].b + blocks[-1].size - 1
     score = sum(b.size for b in blocks) / max(len(piece), last - first + 1)
-    return Hit(start + first, start + last, score) if score >= ALIKE else None
+    return Hit(start + first, start + last, score)
+
+
+# ---------- a clip ----------
+def clip(p: Path, hits: list[Hit], words: list[list]) -> dict:
+    """The clip with these passages of a recording. `words` are its words with their speakers."""
+    parts = [words[hit.first : hit.last + 1] for hit in joined(hits)]
+    voices = {w[3] for part in parts for w in part}
+    return {
+        "path": str(p),
+        "name": p.name,
+        "parts": [{"start": part[0][1], "end": part[-1][2]} for part in parts],
+        "text": " ".join(w[0] for part in parts for w in part),
+        "speaker": voices.pop() if len(voices) == 1 else None,
+    }
+
+
+def joined(hits: list[Hit]) -> list[Hit]:
+    """Pieces that follow each other word for word are one: nothing was left out between them."""
+    rows: list[Hit] = []
+    for hit in hits:
+        if rows and hit.first == rows[-1].last + 1:
+            rows[-1] = rows[-1]._replace(last=hit.last)
+        else:
+            rows.append(hit)
+    return rows
