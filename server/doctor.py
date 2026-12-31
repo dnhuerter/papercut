@@ -63,6 +63,8 @@ def checks():
         "Table read",
         resources(voice.FOLDER / file for file in ("model.safetensors", "kartoffel_tinyvoca_v6.py")) or packages(py, "torch", "safetensors"),
     )
+    english = ("config.json", "tokenizer.json", "model.q8.gguf", "voices/harper.safetensors", "voices/russell.safetensors")
+    yield "English voices", resources(voice.ENGLISH_FOLDER / file for file in english) or packages(py, "ptts")
     yield "AAF export", packages(py, "aaf2")
 
 

@@ -8,6 +8,10 @@
 - Double-click a script or project name to change it. Import scripts via File, ⌘O or drag and drop.
 - Search names, words and meaning in one field. Markers appear as dots. Drag either side of the shaded gap to trim a cut.
 
+**The AI voice speaks English, too**
+- English sentences are read by an English voice, German ones by the German voice, also within one paragraph.
+- Run `Setup Papercut.command` once more to download the English voices (about 65 MB).
+
 **Quotes from the open folder get their clip by themselves**
 - With a script and a folder open, every quote that was said in a recording gets its clip, without a click or a question.
 - If the words differ, or were said more than once, the best place goes in and is marked with a question mark. The speaker

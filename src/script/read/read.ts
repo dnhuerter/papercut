@@ -9,7 +9,7 @@ import { clearHighlight, highlight } from "../clip/playback";
 import { editor, state } from "../session";
 import { plannedLines } from "./lines";
 import { clearPlaces, goToPlace, placeOf, setPlaces, setStart, startOf } from "./place";
-import { planRead, type Step } from "./plan";
+import { planRead, type SpokenStep, type Step, usualLanguage } from "./plan";
 
 export const voice = () => ({ name: "m22", say: "", ...state.voice });
 
@@ -28,7 +28,8 @@ export function startReading({ onStep, onStop, onError }: Callbacks) {
   const pill = document.activeElement?.closest<HTMLElement>(".audioPill");
   const mark = startOf(editor.view);
   const from = pill ? editor.view.posAtDOM(pill, 0, -1) : (mark ?? editor.state.selection.from);
-  const { steps: queue } = planRead(plannedLines(editor.state.doc, from), voice().say);
+  const usual = usualLanguage(plannedLines(editor.state.doc)); // of the whole script, also when only its last line is read
+  const { steps: queue } = planRead(plannedLines(editor.state.doc, from), voice().say, usual);
   if (!queue.length) return false;
   const seek = Number(pill?.dataset.seekStart ?? 0);
   let now = -1;
@@ -46,7 +47,7 @@ export function startReading({ onStep, onStop, onError }: Callbacks) {
                     .map((p) => ({ ...p, start: Math.max(p.start, seek) }))
                 : parts(step.clip),
           }
-        : { speak: () => speak(step.text, step.aiVoice) },
+        : { speak: () => speak(step) },
     ),
     {
       onProgress: (time, item) => {
@@ -87,8 +88,8 @@ export function forgetReading() {
   setStart(editor.view, null);
 }
 
-async function speak(text: string, name = voice().name): Promise<AudioWindow> {
-  const { key } = await api.speak(text, name);
+async function speak({ text, language, aiVoice = voice().name }: SpokenStep): Promise<AudioWindow> {
+  const { key } = await api.speak(text, aiVoice, language);
   const sound = await fetch(api.spokenUrl(key));
   if (!sound.ok) throw Error("The AI voice's line is missing");
   return { buffer: await audioContext().decodeAudioData(await sound.arrayBuffer()), offset: 0 };

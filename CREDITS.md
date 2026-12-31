@@ -36,6 +36,10 @@ long pauses. The setup script downloads the models; they are not part of this re
 ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) reads the host lines, unchanged. It brings the pronunciation
 package dizione (Apache-2.0). The setup script downloads it; it is not part of this repository.
 
+[Phonon 31M](https://huggingface.co/gradium/phonon-31m-en) by Gradium with its voices Harper and Russell (Apache-2.0) reads
+English host lines, run by [ptts](https://github.com/gradium-ai/xn-ptts) (MIT or Apache-2.0). It builds on Kyutai's Pocket TTS.
+The setup script downloads both; they are not part of this repository.
+
 ## Libraries for the audio export
 
 [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT) writes the AAF. ffmpeg converts recordings to 48 kHz WAV.
