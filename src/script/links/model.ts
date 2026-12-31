@@ -10,6 +10,7 @@ export interface LinkedLine {
   role: Role | null;
   hasClip: boolean;
   wholeOfLink?: string | null; // its clip is all of the recording behind this link
+  passageOf?: string | null; // its clip is a passage from the recording behind this link
   clipText?: string; // the words of its clips
   blanks?: number; // empty lines above it
 }
@@ -18,6 +19,7 @@ export interface LinkedQuote {
   link: string;
   lines: string[]; // ways to read it, the best one first; none: all of the recording
   at: number[]; // the lines that belong to it; the clip goes below the last one
+  quote: number | null; // the line with the words, which the clip replaces
   instead: number | null; // the line with all of the recording, which the passage replaces
 }
 
@@ -45,12 +47,14 @@ export function linkedQuotes(lines: LinkedLine[]): LinkedQuote[] {
   const taken = new Set<number>();
   return lines.flatMap((line, i) => {
     const link = line.links[0]?.address;
-    if (!link) return [];
+    if (!link || lines[i + 1]?.passageOf === link) return []; // the clip took the place of the words
     const quote = quoteFor(lines, i, taken);
     if (quote !== null) taken.add(quote);
     return [...wholeRecording(lines, i, quote ?? i, link), ...(quote === null ? [] : passage(lines, i, quote, link))];
   });
 }
+
+export const wholeKey = (link: string) => `${link} `;
 
 /** All of the recording, right below a label like "O-Ton (link)" or a note like "O-Ton Jonas about the night (link)". */
 function wholeRecording(lines: LinkedLine[], i: number, quote: number, link: string): LinkedQuote[] {
@@ -59,14 +63,14 @@ function wholeRecording(lines: LinkedLine[], i: number, quote: number, link: str
   const isOpen = label ? label.role === "quote" && (label.alone || !hasWords(lines[i])) : NOTE.test(words);
   const hasClip = [i, quote].some((n) => lines[n].hasClip || hasClipBelow(lines[n], lines[n + 1]));
   if (!isOpen || hasClip) return [];
-  return [{ key: `${link} `, link, lines: [], at: [i, i], instead: null }];
+  return [{ key: wholeKey(link), link, lines: [], at: [i, i], quote: null, instead: null }];
 }
 
 function passage(lines: LinkedLine[], i: number, quote: number, link: string): LinkedQuote[] {
   const at = [Math.min(i, quote), Math.max(i, quote)];
   const whole = [at[0] + 1, at[1] + 1].find((n) => lines[n]?.wholeOfLink === link) ?? null;
   const isDone = at.some((n) => lines[n].hasClip) || (at[1] + 1 !== whole && hasClipBelow(lines[quote], lines[at[1] + 1]));
-  return isDone ? [] : [{ key: `${link} ${said(lines[quote].text)}`, link, lines: readings(lines[quote]), at, instead: whole }];
+  return isDone ? [] : [{ key: `${link} ${said(lines[quote].text)}`, link, lines: readings(lines[quote]), at, quote, instead: whole }];
 }
 
 /** The line with the words: this one, or for a link on its own the one above, or below its label. */
@@ -93,7 +97,7 @@ export function hasClipBelow(line: LinkedLine, below: LinkedLine | undefined) {
   return words.length > 0 && words.filter((word) => spoken.has(word)).length > words.length / 2;
 }
 
-const wordsOf = (text: string) => text.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
+export const wordsOf = (text: string) => text.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
 export const hasWords = ({ text }: LinkedLine) => wordsOf(said(text)).length >= SHORTEST;
 
 /** What is said, without label, address and directions. The brackets of "(…)" are no direction, something is left out there. */

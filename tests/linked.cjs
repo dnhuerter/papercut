@@ -50,7 +50,13 @@ run(async () => {
   await untilClips(1);
   const [clip] = await clips(p);
   ok("the clip has the words of the recording", clip.text.toLowerCase().includes("most peaceful silence") && clip.end > clip.start, clip.text);
-  ok("it stands below the quote, and the text stays", (await paragraphs()).join() === "text,text+text,clip,text", (await paragraphs()).join());
+  ok(
+    "it takes the place of the words, and the label and link stay",
+    (await paragraphs()).join() === "text,text+text,clip,text",
+    (await paragraphs()).join(),
+  );
+  const label1 = await p.locator(".prose > p").nth(1).textContent();
+  ok("nothing else is left of the line", label1 === "O-Ton Jonas: Link", label1);
   ok("the message names the recording", /Inserted a quote from talk\.wav/.test(await p.textContent("#toast")));
   const played = await p.evaluate((path) => fetch(`/api/audio?${new URLSearchParams({ path })}`).then((r) => r.ok), clip.source);
   ok("its sound can be played", played);
@@ -61,6 +67,7 @@ run(async () => {
   await p.evaluate(() => window.__stp.editor.commands.undo());
   await p.waitForTimeout(2500);
   ok("undo takes the clip away, and it stays away", (await clips(p)).length === 0);
+  ok("and brings the words back", (await p.textContent(".prose")).includes(SAID));
 
   // typed by hand: nothing happens before the line is finished
   await cursorAt(p, "end");
@@ -105,8 +112,18 @@ run(async () => {
   await p.waitForFunction(() => /peaceful/.test(document.querySelector(".prose .audioPill")?.textContent));
   ok(
     "the passage takes its place when the words are written",
-    (await paragraphs()).slice(0, 3).join() === "text+text,text,clip" && (await clips(p)).length === 2,
+    (await paragraphs()).slice(0, 2).join() === "text+text,clip" && (await clips(p)).length === 2,
   );
+
+  // the words are the user's: they only go when the clip has them all
+  const differs = "I knew every single hum of that old building";
+  await write(`<p>O-Ton Jonas (${web.url}/talk.wav?a):</p><p>${differs}</p><p>MOD: Good night.</p>`);
+  await p.locator("#toast", { hasText: "Your text stays" }).waitFor();
+  ok("words that differ stay above the clip", (await p.textContent(".prose")).includes(differs) && (await clips(p)).length === 1);
+
+  await write(`<p>O-Ton Jonas: <a href="${web.url}/talk.wav?b">${SAID}</a></p><p>MOD: Good night.</p>`);
+  await untilClips(1);
+  ok("words that are the link stay, or it would be lost", (await p.textContent(".prose")).includes(`Jonas: ${SAID}`));
 
   // a download takes a while, and the user goes on in another script
   await write(`<p>O-Ton ( ${web.url}/slow.wav)</p><p><em>„${pasted}"</em></p>`);

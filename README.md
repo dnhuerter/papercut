@@ -65,7 +65,8 @@ long before the real mix.
   sound lands in the open folder and its transcript follows. Only use recordings you may use.
 - **Quotes with a link get their clip by themselves**: put a public link next to a quote that is written out in the script,
   as a hyperlink or as an address, in its line or right above or below it. Papercut downloads the recording in the background,
-  transcribes it, finds the words and puts the clip below the quote. Your text stays. The recordings are kept in `data/linked`.
+  transcribes it and finds the words. The clip takes the place of the written quote, the label and the link stay, and one undo
+  brings the text back. If your words differ from the recording, or have a comment, they stay above the clip. The recordings are kept in `data/linked`.
   Without the words, "O-Ton (link)" gets all of the recording, from the time in the link (`t=95`). Trim it, or write the
   words later and their passage takes its place. Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
 - **Quotes from the open folder get their clip by themselves**: open a script and the folder with its recordings. Papercut

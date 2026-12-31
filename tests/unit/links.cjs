@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { addresses, linkedQuotes, withoutAddresses } = require("../../src/script/links/model.ts");
+const { quoteIn } = require("../../src/script/links/replace.ts");
 const { recognise } = require("../../src/script/roles/recognise.ts");
 
 const A = "https://example.com/a";
@@ -111,4 +112,32 @@ test("a clip or a text far below belongs to something else", () => {
     linkedQuotes([label, { ...text, blanks: 5 }]).map(({ lines }) => lines),
     [[]],
   );
+});
+
+test("the clip takes the place of the words, with their quotation marks", () => {
+  const left = (text, spoken = QUOTE, readings = [QUOTE]) => {
+    const found = quoteIn(text, readings, spoken);
+    return found && text.slice(0, found.from) + text.slice(found.to);
+  };
+  assert.equal(left(`„ ${QUOTE.toLowerCase()}"`), "");
+  assert.equal(left(`O-Ton Jonas: „${QUOTE}“ (${A})`), `O-Ton Jonas: (${A})`);
+  assert.equal(left(`O-Ton (${A}) ${QUOTE}`), `O-Ton (${A}) `);
+  assert.equal(left(`O-Ton Jonas: ${QUOTE} YouTube`, QUOTE, [`${QUOTE} YouTube`, QUOTE]), "O-Ton Jonas: YouTube");
+  const long = "One two three four five six seven eight nine ten.";
+  assert.equal(left(`${long} YouTube`, long, [`${long} YouTube`, long]), "YouTube");
+});
+
+test("words stay when the clip has others, or when they are not in one piece", () => {
+  assert.equal(quoteIn(QUOTE, [QUOTE], "It was dark in the city."), null);
+  assert.equal(quoteIn(QUOTE, [QUOTE], "It was dark in the valley, and then the light came back."), null);
+  assert.equal(quoteIn("It was dark (laughs) in the valley.", [QUOTE], QUOTE), null);
+  const long = "One two three four five six seven eight nine ten eleven.";
+  assert.deepEqual(quoteIn(long, [long], long.replace("five", "hive")), { from: 0, to: long.length });
+});
+
+test("a label whose words were replaced is done", () => {
+  const clip = { text: "", links: [], role: null, hasClip: true, passageOf: A };
+  const lines = read([`O-Ton Mia: ${QUOTE}`, A, `O-Ton Jonas (${A})`]);
+  assert.deepEqual(linkedQuotes([lines[0], lines[1], clip]), []);
+  assert.deepEqual(linkedQuotes([lines[2], { ...clip, blanks: 1 }]), []);
 });
