@@ -16,7 +16,8 @@ export function readQuoteLines(): (NearbyLine & { pos: number })[] {
     const wholeOfLink = clips.length === 1 ? wholeOf(clips[0].attrs as ClipAttrs) : null;
     const blanks = blankLines(doc, end, pos);
     end = pos + node.nodeSize;
-    return { pos, blanks, wholeOfLink, text, links: linksIn(node), role: guess?.role ?? null, sure: !!guess?.sure, hasClip };
+    const clipText = clips.map((clip) => clip.attrs.text).join(" ");
+    return { pos, blanks, clipText, wholeOfLink, text, links: linksIn(node), role: guess?.role ?? null, sure: !!guess?.sure, hasClip };
   });
 }
 
