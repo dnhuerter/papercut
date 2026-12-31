@@ -44,6 +44,6 @@ export const Clip = Node.create({
     return node.attrs.text;
   },
   addNodeView() {
-    return ({ node, view, getPos }) => new ClipView(node, view, getPos);
+    return ({ node, view, getPos, decorations }) => new ClipView(node, view, getPos, decorations);
   },
 });

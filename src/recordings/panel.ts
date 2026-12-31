@@ -12,7 +12,7 @@ import { drawOverview } from "./overview";
 import { initAudio, play, seek, togglePlay } from "./player";
 import { openRecording } from "./recording";
 
-import { initSelection, insertSelection } from "./selection";
+import { initSelection, insertSelection, selectTranscript } from "./selection";
 import { showAll, zoomBy } from "./wave";
 
 const SPLIT = 50; // percent of the window: half
@@ -157,19 +157,22 @@ const KEYS: Record<string, () => void> = {
   "alt+arrowleft": () => seek(audio.currentTime - 30, true),
 };
 
+const isTextField = (target: HTMLElement) => !!target.matches?.("input, textarea, [contenteditable='true'], .ProseMirror");
+/** In the panel or nowhere in particular, and not in a text field. */
+const isForPanel = (target: HTMLElement) => !isTextField(target) && (!!target.closest?.("#sources") || target === document.body);
+
 function onKey(e: KeyboardEvent) {
   const key = e.key.toLowerCase();
   if (e.metaKey || e.ctrlKey) return onCommandKey(e, key);
-  const target = e.target as HTMLElement;
-  if (!view().open || !open || target.matches?.("input, textarea, [contenteditable='true'], .ProseMirror")) return;
+  if (!view().open || !open || isTextField(e.target as HTMLElement)) return;
   if (key === "escape" && view().full) return toggleFull();
   const action = KEYS[key.startsWith("arrow") && e.altKey ? `alt+${key}` : key];
-  if (!action || !(target.closest?.("#sources") || target === document.body)) return;
+  if (!action || !isForPanel(e.target as HTMLElement)) return;
   e.preventDefault();
   action();
 }
 
-/** ⌘J, ⇧⌘J and ⌘↵ also work while writing. */
+/** ⌘J, ⇧⌘J and ⌘↵ also work while writing. ⌘A in the panel takes the transcript. */
 function onCommandKey(e: KeyboardEvent, key: string) {
   if (key === "j") {
     e.preventDefault();
@@ -178,5 +181,8 @@ function onCommandKey(e: KeyboardEvent, key: string) {
   } else if (key === "enter" && view().open && open?.selection) {
     e.preventDefault();
     insertSelection();
+  } else if (key === "a" && !e.shiftKey && !e.altKey && view().open && open?.words.length && isForPanel(e.target as HTMLElement)) {
+    e.preventDefault();
+    selectTranscript();
   }
 }

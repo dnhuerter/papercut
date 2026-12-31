@@ -23,6 +23,14 @@
   .sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: #fff; print-color-adjust: exact; } /* covers a line of a table that goes on here */
   .running.footer { top: calc(297mm - 80px); }
   .audioPill { print-color-adjust: exact; }
+  /* a clip that goes on over several pages: only a block can do that, and its background fills the page to the edge.
+     So the space covers it: down to the end of the page (24px is what lies between two sheets), and above the next line. */
+  .audioPill.split { display: block; margin-bottom: 0; clip-path: none !important; }
+  .prose p:has(> .split) { white-space: normal; } /* or the space behind the clip would be a line of its own */
+  .split .cutPanel, .split ~ br { display: none; }
+  .clipSpace { height: auto; margin: 0 -18px; }
+  .clipSpace::before { content: ""; display: block; height: calc(var(--space) - 24px - 88px - 4px); background: #fff; box-shadow: 0 80px #fff; }
+  .clipSpace::after { content: ""; display: block; height: 88px; break-before: page; background: #fff; }
   .docTitle:empty, .audioPill .edge, .audioPill .question { display: none; }
   .commentAnchor { background: none; border: 0; }
 }

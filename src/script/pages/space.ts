@@ -8,7 +8,8 @@ export const SPACE = "pageSpace";
 const HEIGHT = "--space";
 
 /** Marks the paragraph, or the text from the middle of one, that starts a page. */
-export function spaceAbove(doc: PMNode, { pos, space }: PageStart) {
+export function spaceAbove(doc: PMNode, { pos, space, inside }: PageStart) {
+  if (inside !== undefined) return Decoration.node(pos, pos + 1, {}, { space, inside }); // the clip makes the space itself
   const attrs = { class: SPACE, style: `${HEIGHT}: ${space.toFixed(1)}px` };
   const $pos = doc.resolve(pos);
   if ($pos.parent.type.name === "table") return Decoration.widget(pos, () => emptyRow(space), { space, side: -1, ignoreSelection: true });

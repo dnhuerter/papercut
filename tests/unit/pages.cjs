@@ -69,3 +69,9 @@ test("a clip that is higher than a page, in the middle of text, comes to an end"
   assert.deepEqual(starts({ heights: [10, 150, 10] }), [1, 2]);
   assert.deepEqual(starts({ heights: [150, 10, 10] }), [1]);
 });
+
+test("a line in the middle of a clip opens a page, and says where in the clip it is", () => {
+  const [clip] = script(14);
+  const lines = clip.lines().map((line, i) => (i ? { ...line, pos: 0, inside: i } : line));
+  assert.deepEqual(paginate([{ ...clip, lines: () => lines }], PAPER).starts, [{ pos: 0, space: 50, inside: 10 }]);
+});

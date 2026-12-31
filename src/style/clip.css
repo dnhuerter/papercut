@@ -12,6 +12,10 @@
 .audioPill.dragged { opacity: 0.5; }
 .audioPill.playing { border-color: var(--ink-2); }
 .audioPill button { font: inherit; color: inherit; border: 0; background: transparent; cursor: pointer; }
+/* a clip that goes on over several pages, see script/clip/pages.ts */
+.audioPill.split { vertical-align: bottom; }
+.clipSpace { display: block; height: var(--space); user-select: none; }
+.audioDragGhost .clipSpace { display: none; }
 .audioPill .edge { position: absolute; top: 0; bottom: 0; width: 14px; padding: 0; opacity: 0.4; touch-action: none; cursor: ew-resize; z-index: 1; color: color-mix(in srgb, var(--spk) 70%, var(--ink)); }
 .audioPill .edge[data-edge="start"] { left: 0; }
 .audioPill .edge[data-edge="end"] { right: 0; }

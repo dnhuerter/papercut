@@ -12,6 +12,7 @@ const ROUNDING = 0.5;
 export interface Line {
   pos: number;
   top: number;
+  inside?: number; // for a line in the middle of a clip, which is the position: the number of its first word
 }
 /** A paragraph, heading or list entry. `lines` is only asked for when the block does not fit. */
 export interface Block extends Line {
@@ -28,6 +29,7 @@ export interface Sheet {
 export interface PageStart {
   pos: number;
   space: number;
+  inside?: number;
 }
 
 export function paginate(blocks: Block[], paper = PAPER) {
@@ -80,12 +82,12 @@ class Pages {
     this.limit = paper.height - paper.bottom;
   }
 
-  start({ pos, top }: Line) {
+  start({ pos, top, inside }: Line) {
     const last = this.sheets[this.sheets.length - 1];
     const sheet = { top: last.top + last.height + this.paper.gap, height: this.paper.height };
     const space = sheet.top + this.paper.top - (top + this.shift);
     this.sheets.push(sheet);
-    this.starts.push({ pos, space });
+    this.starts.push(inside === undefined ? { pos, space } : { pos, space, inside });
     this.shift += space;
     this.from = top;
     this.limit = sheet.top + sheet.height - this.paper.bottom - this.shift;
