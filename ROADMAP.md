@@ -22,6 +22,7 @@ Status: December 2026. Order reflects priority.
 - Export as a Word document, with every clip as a marked quote. A script from Word keeps everything from the imported file.
 - Import from public media links: paste a link in a folder, get the audio and its transcript.
 - Quotes with a link get their clip by themselves.
+- Quotes from the open folder get their clip by themselves; the uncertain ones are marked and listed.
 
 ## Next
 Every step is its own pull request against `main`, with browser or unit tests, and follows the
@@ -46,6 +47,5 @@ rules in [CLAUDE.md](CLAUDE.md).
 - Projects on disk: a project is a real folder with scripts, recordings, sounds and exports.
 - Script cues: link `[SFX: …]` or `[Music: …]` to sounds automatically.
 - Suggesting mode for script feedback.
-- Table read: play a quote without a clip from the recording it was found in.
-- Turn a line that was found in a recording into its clip with one click.
+- Host lines that are already recorded get their clip, too, also when there are several takes.
 - Cloud folders (Google Drive, Dropbox) last.

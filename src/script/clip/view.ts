@@ -9,7 +9,7 @@ import { selectBeyondClip, selectedClip } from "./around";
 import { dragClip } from "./drag";
 import { insideKeys } from "./inside";
 import { bare, clipSpeaker, renderLabel } from "./label";
-import { type ClipAttrs, cutWords, isValid, takeOut } from "./model";
+import { type ClipAttrs, checked, cutWords, isValid, takeOut } from "./model";
 import { type ClipHost, CutPanel } from "./panel";
 import { isOnText, isOnWords, selectedWords, WordCursor } from "./words";
 
@@ -18,6 +18,7 @@ export class ClipView implements NodeView, ClipHost {
   readonly label = document.createElement("span");
   readonly cursor = new WordCursor(this.dom, this.label);
   readonly panel = new CutPanel(this);
+  private readonly question = this.questionButton();
   words: Word[];
   private draft: ClipAttrs | null = null;
   private readonly lifetime = new AbortController();
@@ -53,7 +54,7 @@ export class ClipView implements NodeView, ClipHost {
   commit(clip: ClipAttrs) {
     if (!isValid(clip)) return;
     const { editor } = this;
-    editor.dispatch(closeHistory(editor.state.tr.setNodeMarkup(this.pos, undefined, clip)));
+    editor.dispatch(closeHistory(editor.state.tr.setNodeMarkup(this.pos, undefined, checked(clip))));
     editor.dispatch(closeHistory(editor.state.tr));
   }
 
@@ -78,7 +79,17 @@ export class ClipView implements NodeView, ClipHost {
     this.label.className = "pillLabel";
     this.label.tabIndex = 0;
     this.label.setAttribute("aria-label", "Select audio words");
-    this.dom.append(this.handle("start"), this.label, this.handle("end"), this.panel.element);
+    this.dom.append(this.handle("start"), this.label, this.handle("end"), this.question, this.panel.element);
+  }
+
+  private questionButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "question";
+    button.textContent = "?";
+    button.setAttribute("aria-label", "This clip is right");
+    button.addEventListener("click", () => this.commit(this.saved));
+    return button;
   }
 
   private handle(side: "start" | "end") {
@@ -94,6 +105,8 @@ export class ClipView implements NodeView, ClipHost {
   private render() {
     const { clip, words } = this;
     this.dom.dataset.block = clip.meta?.id || "";
+    this.question.hidden = !clip.meta?.check;
+    this.question.title = `${clip.meta?.check}. Click if the clip is right`;
     const speaker = clipSpeaker(clip, words);
     if (speaker) this.dom.style.setProperty("--spk", speakerColor(speaker));
     else this.dom.style.removeProperty("--spk");

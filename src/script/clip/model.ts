@@ -13,7 +13,7 @@ export interface ClipAttrs {
   text: string;
   speaker: string | null;
   segments: Part[] | null; // the kept parts, when something was cut out inside
-  meta?: { id?: string } | null;
+  meta?: { id?: string; check?: string } | null; // `check`: why the user should listen to it
 }
 
 /** A boundary that can be moved: an outer edge, or one side of the cut after part number `cut`. */
@@ -38,6 +38,9 @@ export function isValid(clip: ClipAttrs) {
     kept.every((p, i) => p.end > p.start && p.start >= (i ? kept[i - 1].end : clip.start) && p.end <= clip.end)
   );
 }
+
+/** The user has listened to it, or changed it. */
+export const checked = (clip: ClipAttrs): ClipAttrs => (clip.meta?.check ? { ...clip, meta: { ...clip.meta, check: undefined } } : clip);
 
 /** The same clip with other parts. A sound without a transcript keeps its name as text. */
 export function withParts(clip: ClipAttrs, kept: Part[], words: Word[]): ClipAttrs {

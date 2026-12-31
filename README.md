@@ -45,7 +45,7 @@ long before the real mix.
   imported file itself is never touched.
 
 - **Table read**: hear the script before anything is recorded. A local AI voice reads the host lines, the clips
-  play in between. Unconfirmed lines are skipped. The speaker button lists uncertain roles and quotes missing a clip.
+  play in between. Unconfirmed lines are skipped. The speaker button lists uncertain roles, clips to check and quotes missing a clip.
 - **One click plays the script**: click in the margin beside a line to hear it from there, and once more to stop.
   Space then goes on and stops, too. In text, double-tap Space to start or stop. A single Space still types a space. Play starts at the cursor, including inside clips.
 - Select paragraphs and use the voice menu beside Play. Their voices are saved in the script and shown in the margin.
@@ -63,6 +63,12 @@ long before the real mix.
   as a hyperlink or as an address, in its line or right above or below it. Papercut downloads the recording in the background,
   transcribes it, finds the words and puts the clip below the quote. Your text stays. The recordings are kept in `data/linked`.
   Links in host lines are left alone. Needs local Whisper, and only use recordings you may use.
+- **Quotes from the open folder get their clip by themselves**: open a script and the folder with its recordings. Papercut
+  compares every quote with all transcripts, takes the best place and puts the clip below the quote. Nothing asks you
+  while you write. Clips to check have a dashed border and a question mark: click it if the clip is right. The speaker
+  button lists them together with the quotes that were not found, and offers to transcribe the recordings that have no
+  transcript yet. One undo takes back everything that was inserted together. "Look for missing clips again" in the list
+  brings deleted clips back.
 - Each recording shows an overview waveform, markers (press M) and the transcript
   with the word that is playing highlighted. Click a word to jump, drag on the waveform to scrub.
 - Pinch on the waveform to zoom in around the playhead, down to two seconds, and swipe left and right to move.

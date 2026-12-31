@@ -53,11 +53,11 @@ function quoteFor(lines: LinkedLine[], i: number, taken: Set<number>) {
   return [i - 1, i + 1].find(isFree) ?? null;
 }
 
-const isClipAlone = (line: LinkedLine | undefined) => !!line?.hasClip && !line.text.trim();
-const hasWords = ({ text }: LinkedLine) => (said(text).match(/[\p{L}\d]+/gu) ?? []).length >= SHORTEST;
+export const isClipAlone = (line: LinkedLine | undefined) => !!line?.hasClip && !line.text.trim();
+export const hasWords = ({ text }: LinkedLine) => (said(text).match(/[\p{L}\d]+/gu) ?? []).length >= SHORTEST;
 
 /** What is said, without label, address and directions. The brackets of "(…)" are no direction, something is left out there. */
-const said = (text: string) => spokenText(withoutAddresses(text).replace(/[[(]\s*(\.{3}|…)\s*[\])]/g, "…"));
+export const said = (text: string) => spokenText(withoutAddresses(text).replace(/[[(]\s*(\.{3}|…)\s*[\])]/g, "…"));
 
 /** A short hyperlink like "YouTube" may be part of the quote or not. */
 function readings({ text, links }: LinkedLine) {

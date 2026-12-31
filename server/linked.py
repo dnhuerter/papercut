@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import ipaddress
 import os
-import re
 import socket
 import threading
 import urllib.parse
@@ -93,34 +92,14 @@ def cut(p: Path, line: str) -> dict | None:
     hits = passages(quotes.LEFT_OUT.split(line), spoken) or passages([quotes.LEFT_OUT.sub(" ", line)], spoken)
     if not hits:
         return None
-    words = speakers.load(p)["words"]
-    parts = [words[hit.first : hit.last + 1] for hit in hits]
-    voices = {w[3] for part in parts for w in part}
-    return {
-        "path": str(p),
-        "name": p.name,
-        "parts": [{"start": part[0][1], "end": part[-1][2]} for part in parts],
-        "text": " ".join(w[0] for part in parts for w in part),
-        "speaker": voices.pop() if len(voices) == 1 else None,
-    }
+    return quotes.clip(p, hits, speakers.load(p)["words"])
 
 
 def passages(texts: list[str], spoken: list[str]) -> list[quotes.Hit]:
     """Where the pieces of a quote are said. Empty unless every piece is there, in this order."""
-    pieces = [words for words in (re.sub(r"[^\w\s']", "", text.lower()).split() for text in texts) if words]
+    pieces = [words for words in map(quotes.plain, texts) if words]
     found = quotes.find_pieces(pieces, spoken)
     hits = [found[number] for number in sorted(found)]
     if len(hits) < len(pieces) or any(b.first <= a.last for a, b in zip(hits, hits[1:])):
         return []
-    return joined(hits)
-
-
-def joined(hits: list[quotes.Hit]) -> list[quotes.Hit]:
-    """Pieces that follow each other word for word are one: nothing was left out between them."""
-    rows: list[quotes.Hit] = []
-    for hit in hits:
-        if rows and hit.first == rows[-1].last + 1:
-            rows[-1] = rows[-1]._replace(last=hit.last)
-        else:
-            rows.append(hit)
-    return rows
+    return hits

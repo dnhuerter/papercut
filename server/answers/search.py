@@ -7,6 +7,7 @@ import linked
 import links
 import meaning
 import meaning_model
+import nearby
 import quotes
 import transcripts
 from params import Refused, folder_param
@@ -35,6 +36,12 @@ def get_meaning(q: dict) -> dict:
 def post_quotes(q: dict) -> dict:
     """Which lines of a script were said in the recordings of a folder."""
     return {"found": quotes.find_quotes(folder_param(q), [str(line) for line in q.get("lines", [])])}
+
+
+def post_nearby(q: dict) -> dict:
+    """The quotes of a script as clips from the recordings of a folder."""
+    wanted = [{"text": str(quote["text"]), "speaker": quote.get("speaker")} for quote in q.get("quotes", [])]
+    return nearby.find_clips(folder_param(q), wanted)
 
 
 def post_linked(q: dict) -> dict:

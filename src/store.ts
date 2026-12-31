@@ -24,6 +24,7 @@ export interface Script {
   running?: Running; // header and footer of the pages
   original?: Original; // the Word file it was imported from
   linked?: string[]; // quotes with a link that are done, see script/links/model.ts; a deleted clip stays deleted
+  placed?: string[]; // the same for quotes from the open folder, see script/nearby/place.ts
   updated: number;
 }
 

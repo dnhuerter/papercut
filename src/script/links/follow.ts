@@ -1,16 +1,14 @@
 // Quotes with a link get their clip by themselves: the service downloads the recording behind the link,
 // transcribes it and finds the quote, and the clip goes below it. One quote after the other, in the background.
-import { closeHistory } from "@tiptap/pm/history";
-import type { Node as PMNode } from "@tiptap/pm/model";
-import { type LinkedQuote as Answer, api, health } from "../../api";
+import { type LinkedQuote as Answer, api, health, type QuoteClip } from "../../api";
 import { save } from "../../store";
 import { toast } from "../../ui";
-import { message, uid } from "../../util";
-import type { ClipAttrs } from "../clip/model";
+import { message } from "../../util";
+import { insertBelow, isWriting } from "../clip/below";
 import { setWork } from "../page";
-import { guessedLines } from "../roles/guessed";
-import { active, editor, state } from "../session";
-import { addresses, type LinkedLine, type LinkedQuote, linkedQuotes } from "./model";
+import { active, state } from "../session";
+import { readQuoteLines } from "./lines";
+import { type LinkedQuote, linkedQuotes } from "./model";
 
 const PAUSE = 1000; // without a change before the script is read
 const POLL = 1000;
@@ -70,44 +68,14 @@ async function ask(link: string, lines: string[]) {
 function nextQuote() {
   const script = active();
   if (!script) return undefined;
-  const lines = guessedLines(editor.state.doc);
-  const cursor = editor.isFocused ? editor.state.selection.head : -1;
-  const isWriting = (n: number) => cursor > lines[n].pos && cursor < endOf(lines[n].pos);
-  return quotes().find(({ key, at }) => !script.linked?.includes(key) && !failed.has(key) && !at.some(isWriting));
+  const lines = readQuoteLines();
+  return linkedQuotes(lines).find(({ key, at }) => !script.linked?.includes(key) && !failed.has(key) && !at.some((n) => isWriting(lines[n].pos)));
 }
 
-const quotes = () => linkedQuotes(guessedLines(editor.state.doc).map(readLine));
-const endOf = (pos: number) => pos + editor.state.doc.nodeAt(pos)!.nodeSize;
-
-function readLine({ pos, text, guess }: ReturnType<typeof guessedLines>[number]): LinkedLine {
-  const node = editor.state.doc.nodeAt(pos)!;
-  return { text, links: linksIn(node), role: guess?.role ?? null, hasClip: node.children.some((child) => child.type.name === "clip") };
-}
-
-function linksIn(node: PMNode) {
-  const links: LinkedLine["links"] = [];
-  for (const { text, marks } of node.children) {
-    const address = marks.find((mark) => mark.type.name === "link")?.attrs.href;
-    const written = addresses(text ?? "");
-    if (/^https?:/i.test(address ?? "") && !written.length) links.push({ address, text: text! });
-    else links.push(...written.map((found) => ({ address: found, text: "" })));
-  }
-  return links;
-}
-
-/** Below every place where the quote stands, as one step to undo. False if there is none any more. */
-function insert(key: string, { path, name, parts, text, speaker }: Extract<Answer, { clip: unknown }>["clip"]) {
-  const lines = guessedLines(editor.state.doc);
-  const places = quotes().filter((quote) => quote.key === key);
-  const { clip, paragraph } = editor.schema.nodes;
-  const tr = closeHistory(editor.state.tr);
-  for (const { at } of places.reverse()) {
-    const segments = parts.length > 1 ? parts : null;
-    const attrs: ClipAttrs = { source: path, name, start: parts[0].start, end: parts.at(-1)!.end, text, speaker, segments, meta: { id: uid() } };
-    tr.insert(endOf(lines[at[1]].pos), paragraph.create(null, clip.create(attrs)));
-  }
-  if (!places.length) return false;
-  editor.view.dispatch(tr);
-  editor.view.dispatch(closeHistory(editor.state.tr));
-  return true;
+/** Below every place where the quote stands. False if there is none any more. */
+function insert(key: string, clip: QuoteClip) {
+  const lines = readQuoteLines();
+  const places = linkedQuotes(lines).filter((quote) => quote.key === key);
+  if (places.length) insertBelow(places.map(({ at }) => ({ line: lines[at[1]].pos, clip })));
+  return places.length > 0;
 }

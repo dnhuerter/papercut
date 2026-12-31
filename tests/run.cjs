@@ -17,6 +17,7 @@ const TESTS = [
   "meaning.cjs",
   "moved.cjs",
   "name.cjs",
+  "nearby.cjs",
   "pages.cjs",
   "pills.cjs",
   "read.cjs",
