@@ -2,7 +2,7 @@
 import { closeHistory } from "@tiptap/pm/history";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
-import type { EditorView, NodeView } from "@tiptap/pm/view";
+import type { Decoration, EditorView, NodeView } from "@tiptap/pm/view";
 import { onRecordingLoaded, type Word, wordsNear } from "../../audio/recordings";
 import { speakerColor } from "../../speakers";
 import { selectBeyondClip, selectedClip } from "./around";
@@ -10,6 +10,7 @@ import { dragClip } from "./drag";
 import { insideKeys } from "./inside";
 import { bare, clipSpeaker, renderLabel } from "./label";
 import { type ClipAttrs, checked, cutWords, isValid, takeOut } from "./model";
+import { type InsideStart, splitClip, startsIn } from "./pages";
 import { type ClipHost, CutPanel } from "./panel";
 import { isOnText, isOnWords, selectedWords, WordCursor } from "./words";
 
@@ -21,13 +22,16 @@ export class ClipView implements NodeView, ClipHost {
   private readonly question = this.questionButton();
   words: Word[];
   private draft: ClipAttrs | null = null;
+  private pageStarts: InsideStart[];
   private readonly lifetime = new AbortController();
 
   constructor(
     private node: PMNode,
     readonly editor: EditorView,
     private readonly getPos: () => number | undefined,
+    decorations: readonly Decoration[],
   ) {
+    this.pageStarts = startsIn(decorations);
     this.words = wordsNear(this.saved);
     this.build();
     this.listen();
@@ -112,6 +116,7 @@ export class ClipView implements NodeView, ClipHost {
     else this.dom.style.removeProperty("--spk");
     this.cursor.clear();
     renderLabel(this.label, clip, words, (cut) => this.panel.open({ side: "end", cut }));
+    splitClip(this.dom, this.label, this.pageStarts);
     this.panel.refresh();
   }
 
@@ -195,13 +200,21 @@ export class ClipView implements NodeView, ClipHost {
     return true;
   }
 
-  update(next: PMNode) {
+  update(next: PMNode, decorations: readonly Decoration[]) {
     if (next.type !== this.node.type) return false;
+    this.goOnPages(startsIn(decorations));
     if (next === this.node) return true; // only the look around it changed
     this.node = next;
     this.words = wordsNear(this.saved);
     if (!this.draft) this.render();
     return true;
+  }
+
+  private goOnPages(starts: InsideStart[]) {
+    if (JSON.stringify(starts) === JSON.stringify(this.pageStarts)) return;
+    this.pageStarts = starts;
+    this.cursor.clear(); // it would stand where the word was
+    splitClip(this.dom, this.label, starts);
   }
 
   destroy() {

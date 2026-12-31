@@ -14,6 +14,7 @@ const TESTS = [
   "feedback.cjs",
   "linked.cjs",
   "links.cjs",
+  "long-clip.cjs",
   "meaning.cjs",
   "moved.cjs",
   "name.cjs",

@@ -32,6 +32,7 @@ the Python standard library in `server/`. What comes next is in [ROADMAP.md](ROA
 | `src/script/clip/model.ts` | Every rule for a clip's times and words, as pure functions |
 | `src/script/clip/view.ts` | Puts one clip together from `label`, `words`, `panel`, `waveform` and `drag` |
 | `src/script/clip/insert.ts` | Clips from the recordings: one into the line, several as paragraphs of their own |
+| `src/script/clip/pages.ts` | A clip longer than a page: the spaces between its lines at every page end |
 | `src/script/clip/around.ts`, `inside.ts` | Keys and selection next to clips, and with the cursor in one |
 | `src/script/word/import.ts` | Word files: marks what mammoth would lose, converts, puts it back |
 | `src/script/word/file.ts` | The XML inside a Word file and its styles |

@@ -14,6 +14,7 @@
 - Without a selection, the button below a transcript inserts all of it. Every paragraph becomes a clip of its own, so each one can
   be played, moved, cut or deleted. A selection over several paragraphs does the same, also when you drag it.
 - ⌘A in the recordings panel selects the whole transcript, and only that.
+- A clip that is longer than a page goes on over several A4 pages, on screen, in print and in the PDF.
 
 **Addresses in the script are links**
 - Every address that starts with `https://`, `http://` or `www.`, and every mail address, is a link: typed, pasted, imported or
