@@ -25,6 +25,7 @@ const TESTS = [
   "roles.cjs",
   "saving.cjs",
   "roughcut.cjs",
+  "sound.cjs",
   "speakers.cjs",
   "speed.cjs",
   "start.cjs",
