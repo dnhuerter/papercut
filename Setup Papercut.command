@@ -18,7 +18,8 @@ echo "== Creating .venv with $($PY --version)"
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install openai-whisper imageio-ffmpeg certifi pyaaf2
 # Websites change often, so the download for links is always brought up to date.
-.venv/bin/python -m pip install --upgrade "yt-dlp[default]"
+# Deno comes with it, because YouTube needs a program that runs JavaScript.
+.venv/bin/python -m pip install --upgrade "yt-dlp[default,deno]"
 
 echo "== Speaker recognition"
 .venv/bin/python -m pip install librosa scipy webrtcvad-wheels

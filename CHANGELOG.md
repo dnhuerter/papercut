@@ -37,6 +37,7 @@
 - Parts left out with dots are cut out. If the words are not in the recording, a message says so and nothing is inserted.
 - A line you are writing waits until the cursor leaves it. A clip you delete or undo stays away.
 - A quote with its clip in the line below is no longer listed as missing one.
+- YouTube works more reliably: the setup script also installs Deno, which `yt-dlp` needs for some videos. Run it once more.
 
 **No grey box while the script plays**
 - The line that is playing no longer gets a grey background. In a clip the word that is playing is still highlighted.

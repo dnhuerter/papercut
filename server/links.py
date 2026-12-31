@@ -30,7 +30,7 @@ OPTIONS = [
     *("--format", "bestaudio[ext=m4a]/bestaudio/best"),
     *("--output", "%(title).150B.%(ext)s"),
     *("--socket-timeout", "30"),
-    *("--js-runtimes", "node"),  # YouTube needs one; Node.js is already there for the build
+    *("--js-runtimes", "node"),  # YouTube needs one: Deno from the setup script, which is always allowed, or Node.js
     "--newline",
     *("--progress-template", f"download:{PROGRESS}%(progress._percent_str)s"),
 ]
@@ -58,6 +58,15 @@ def downloader() -> list[str] | None:
         if any(python.parent.parent.glob("lib/python*/site-packages/yt_dlp")):
             return [str(python), "-m", "yt_dlp"]
     return None
+
+
+def runs_javascript() -> bool:
+    """Whether yt-dlp finds a program for JavaScript. Without one, some YouTube videos fail."""
+    command = downloader()
+    if not command:
+        return False
+    run = subprocess.run([*command, *OPTIONS, "--verbose"], capture_output=True, text=True, errors="replace")
+    return bool(re.search(r"JS runtimes: (deno|node)-", run.stderr))
 
 
 def start(link: str, folder: Path) -> str:
