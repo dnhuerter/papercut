@@ -1,6 +1,6 @@
 // Who speaks: the names in the margin, correcting them with one click, and scripts from Word and plain text.
 // The rules themselves are in unit/roles.cjs.
-const { ok, openApp, word, run } = require("./lib.cjs");
+const { ok, openApp, cursorAt, word, run } = require("./lib.cjs");
 
 const text = (words, look = "") => `<w:r><w:rPr>${look}</w:rPr><w:t xml:space="preserve">${words}</w:t></w:r>`;
 const paragraph = (runs, look = "") => `<w:p><w:pPr>${look}</w:pPr>${runs}</w:p>`;
@@ -51,7 +51,7 @@ run(async () => {
   await p.reload();
   await p.waitForSelector("#roles .role");
   await expect("a correction is saved", "Not spoken", "Host", "Quote", "Not spoken", "Host");
-  await p.evaluate(() => window.__stp.editor.commands.focus("start"));
+  await cursorAt(p, "start");
   await p.keyboard.type("A ");
   await expect("a correction stays with its line", "Not spoken", "Host", "Quote", "Not spoken", "Host");
 
