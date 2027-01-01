@@ -15,6 +15,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import files  # noqa: E402
 import mac  # noqa: E402
+import nearby  # noqa: E402
+import quotes  # noqa: E402
 import transcripts  # noqa: E402
 import web  # noqa: E402
 from answers import folders  # noqa: E402
@@ -124,6 +126,22 @@ class Recordings(unittest.TestCase):
         with mock.patch.object(files.Path, "home", return_value=self.home):
             self.assertEqual(self.names(self.home), ["Take 1.wav", "intro.wav"])
             self.assertEqual(self.names(self.home / "Library"), ["Ping.wav"], "opened on purpose")
+
+    def test_a_link_to_a_deleted_recording_does_not_break_the_rest_of_the_folder(self):
+        interviews = self.home / "Interviews"
+        (interviews / "Gone.wav").symlink_to(self.home / "deleted.wav")
+        (interviews / "Linked.wav").symlink_to(interviews / "Take 1.wav")
+        words = {"segments": [{"start": 0, "end": 4, "text": "The whole valley was dark that night"}]}
+        (interviews / "Take 1.json").write_text(json.dumps(words))
+        (interviews / "Gone.json").write_text(json.dumps(words))
+        self.assertEqual(self.names(interviews), ["Linked.wav", "Take 1.wav"])
+        self.assertEqual([t["name"] for t in transcripts.list_transcripts(interviews)], ["Take 1.wav"])
+        self.assertEqual(len(transcripts.search_transcripts(interviews, "valley")["hits"]), 1)
+        line = "The whole valley was dark that night."
+        self.assertEqual(quotes.find_quotes(interviews, [line])[0]["name"], "Take 1.wav")
+        found = nearby.find_clips(interviews, [{"text": line, "speaker": None}])
+        self.assertEqual(found["clips"][0]["clip"]["name"], "Take 1.wav")
+        self.assertEqual(found["untranscribed"], 1, "only the link that works")
 
     def test_the_search_downloads_nothing_from_icloud(self):
         with self.in_icloud("Talk.key"):

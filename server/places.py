@@ -102,7 +102,7 @@ def nearby(missing: list[Path], opened: Path | None):
     yield from (p for p in picked() if p.is_file())
     for folder in dict.fromkeys(folders):
         if folder and searchable(folder):
-            yield from (p for p in audio_files(folder) if p.is_file())
+            yield from audio_files(folder)
 
 
 def nearest_folder(p: Path) -> Path:

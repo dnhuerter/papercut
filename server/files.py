@@ -118,12 +118,12 @@ def searched(folder: Path) -> bool:
 
 
 def audio_files(folder: Path, depth: int = 6):
-    """Every recording in a folder and below, in order."""
+    """Every recording in a folder and below, in order. A link to a deleted file is none."""
     base = len(folder.parts)
     for dirpath, dirnames, filenames in os.walk(folder):
         deeper = len(Path(dirpath).parts) - base < depth
         dirnames[:] = sorted(d for d in dirnames if deeper and searched(Path(dirpath, d)))
-        yield from (Path(dirpath) / name for name in sorted(filenames) if is_audio(name))
+        yield from (Path(dirpath, name) for name in sorted(filenames) if is_audio(name) and os.path.isfile(Path(dirpath, name)))
 
 
 def own_file(kind: str, recording: Path) -> Path:
