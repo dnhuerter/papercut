@@ -15,6 +15,11 @@
 - Without a selection, the button below a transcript inserts all of it. Every paragraph becomes a clip of its own, so each one can
   be played, moved, cut or deleted. A selection over several paragraphs does the same, also when you drag it.
 - ⌘A in the recordings panel selects the whole transcript, and only that.
+- The cursor before and behind a clip of several lines is as high as a line. Before, it was as high as the clip and looked like its border.
+- A clip is easier to delete: with the cursor in its words, Backspace or ⌘A selects all of it and Backspace deletes it. So does
+  Backspace with all of its words selected.
+- A long clip no longer keeps the Mac app busy when it is selected and you press ⌘ or ⇧. Before, macOS converted every word on
+  its own, and Papercut could freeze.
 - A clip that is longer than a page goes on over several A4 pages, on screen, in print and in the PDF.
 
 **Addresses in the script are links**

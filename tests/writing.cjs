@@ -136,6 +136,35 @@ run(async () => {
   await press("Enter");
   await expect("Enter inside a clip starts a paragraph after it", "abA / |so cd / ef");
 
+  // deleting from inside a clip
+  await write(["ab", "A", "cd"], ["ef"]);
+  await word(2).click();
+  await press("Backspace");
+  await expect("Backspace in the words selects the clip", "ab<A>cd / ef");
+  await press("Backspace");
+  await expect("and deletes it with the next press", "ab|cd / ef");
+  await write(["ab", "A", "cd"], ["ef"]);
+  await word(2).click();
+  await press("ControlOrMeta+a");
+  await expect("⌘A in the words selects the clip", "ab<A>cd / ef");
+  await press("ControlOrMeta+a");
+  const isAll = await p.evaluate(() => window.__stp.editor.state.selection.toJSON().type === "all");
+  ok("and then the script", isAll);
+  await word(2).click();
+  await press("Backspace");
+  await expect("a click on the words ends that, so Backspace takes only the clip", "ab<A>cd / ef");
+  await write(["ab", "A", "cd"], ["ef"]);
+  await word(2).click();
+  await p.evaluate(() => {
+    const words = document.querySelectorAll(".inlineWord");
+    const last = words[words.length - 1].firstChild;
+    document.getSelection().setBaseAndExtent(words[0].firstChild, 0, last, last.length);
+  });
+  await press("Backspace");
+  await expect("Backspace with all words selected deletes the clip", "ab|cd / ef");
+  await press("ControlOrMeta+z");
+  ok("undo brings the clip back", (await p.locator(".audioPill").count()) === 1);
+
   // 5. mouse: beside a clip, on its border, and selecting across it
   await write(["A"], ["text"]);
   let box = await pillBox();

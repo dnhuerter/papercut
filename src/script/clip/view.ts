@@ -5,7 +5,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { Decoration, EditorView, NodeView } from "@tiptap/pm/view";
 import { onRecordingLoaded, type Word, wordsNear } from "../../audio/recordings";
 import { speakerColor } from "../../speakers";
-import { selectBeyondClip, selectedClip } from "./around";
+import { deleteClip, selectBeyondClip, selectClip } from "./around";
 import { dragClip } from "./drag";
 import { insideKeys } from "./inside";
 import { bare, clipSpeaker, renderLabel } from "./label";
@@ -66,14 +66,22 @@ export class ClipView implements NodeView, ClipHost {
     return selectedWords(this.label).map((el) => this.words[Number(el.dataset.word)]);
   }
 
-  /** Cuts the selected words. The last word stays: a whole clip is deleted in the script. */
+  /** Cuts the selected words, or deletes the clip with all of them. Without a selection it selects the clip, the next press deletes it. */
   cutSelection() {
     const chosen = this.selectedWords();
-    const shorter = chosen.length ? cutWords(this.saved, chosen, this.words) : null;
-    if (!shorter) return;
+    if (!chosen.length) return this.select();
+    const shorter = cutWords(this.saved, chosen, this.words);
     window.getSelection()?.removeAllRanges();
+    if (!shorter) return deleteClip(this.editor, this.pos);
     this.commit(shorter);
     this.label.focus({ preventScroll: true });
+  }
+
+  /** As a whole, like a click on its border. */
+  select() {
+    window.getSelection()?.removeAllRanges();
+    this.cursor.clear();
+    selectClip(this.editor, this.pos);
   }
 
   // ---------- page ----------
@@ -170,10 +178,11 @@ export class ClipView implements NodeView, ClipHost {
     dragClip(this.editor, { pos: this.pos, clip: this.saved, rest: null, whole: true }, e);
   }
 
-  /** A clip selected as a whole looks to the browser as if all its words were selected. */
+  /** A click on the words ends what is selected in the script, or the next Backspace would delete that. To the browser, all
+   *  words of a selected clip look selected, too. */
   private unselect() {
     const { state } = this.editor;
-    if (selectedClip(state) !== this.pos) return;
+    if (state.selection.empty) return;
     this.editor.dispatch(state.tr.setSelection(TextSelection.create(state.doc, this.pos + 1)));
   }
 

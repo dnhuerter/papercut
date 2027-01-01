@@ -32,7 +32,7 @@
 .pillLabel { user-select: text !important; cursor: text; outline: none !important; box-shadow: none !important; }
 .pillLabel .inlineWord { user-select: text !important; padding: 0; border-radius: 4px; }
 .pillLabel .inlineWord.wordPlaying { background: var(--now); color: var(--on-now); -webkit-text-fill-color: var(--on-now); box-shadow: 0 0 0 1.5px var(--now); }
-.inlineWord[data-speaker] { color: color-mix(in srgb, var(--spk) 45%, var(--ink)); }
+.inlineWord[data-speaker], .wordSpace[data-speaker] { color: color-mix(in srgb, var(--spk) 45%, var(--ink)); }
 .cutGap { opacity: 0.55; padding: 0 3px; cursor: ew-resize !important; user-select: none; }
 .audioPill .cutPanel { contain: inline-size; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s, opacity 0.3s; white-space: normal; }
 .audioPill.open .cutPanel { grid-template-rows: 1fr; opacity: 1; transition-duration: 0.15s; }
@@ -59,4 +59,9 @@
   background: var(--paper); color: var(--ink); font: var(--regular) 12pt/1.6 var(--sans); opacity: 0.92;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
 }
+/* the cursor beside a clip of several lines, see script/clip/caret.ts */
+.clipCaret { display: none; position: absolute; width: 2px; margin-left: -1px; pointer-events: none; background: var(--ink); animation: caret 1.1s steps(1) infinite; }
+.page.atClip .prose { caret-color: transparent; }
+.page.atClip:has(.ProseMirror-focused) .clipCaret { display: block; }
+@keyframes caret { 50% { opacity: 0; } }
 .audioSeekCaret { position: absolute; width: 2px; pointer-events: none; background: var(--ink); }

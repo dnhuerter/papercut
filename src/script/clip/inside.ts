@@ -21,9 +21,15 @@ export function insideKeys(clip: ClipView, e: KeyboardEvent) {
     return clip.cutSelection();
   }
   if (e.key in STEPS && !(e.shiftKey || e.altKey || e.metaKey || e.ctrlKey)) return walk(clip, e);
-  const pasting = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "v";
-  if (isWriting(e) || pasting) writeAfter(clip, e);
+  if (isCommand(e, "a")) {
+    e.preventDefault();
+    e.stopPropagation();
+    return clip.select(); // pressed again, it is the script's and selects all of it
+  }
+  if (isWriting(e) || isCommand(e, "v")) writeAfter(clip, e);
 }
+
+const isCommand = (e: KeyboardEvent, key: string) => (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === key;
 
 function walk(clip: ClipView, e: KeyboardEvent) {
   e.preventDefault();
